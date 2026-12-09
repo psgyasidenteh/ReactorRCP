@@ -9,7 +9,7 @@ from typing import Dict, List
 
 import numpy as np
 
-from catalog.specs.opx_ae_optimix import OPX_AE_CATALOG, ReactorSpec
+from catalog.specs import ALL_REACTORS_CATALOG, AnyReactorSpec
 
 FLUID_PRESETS: Dict[str, dict] = {
     "water_20c": {
@@ -54,12 +54,17 @@ UTILITY_PRESETS: Dict[str, dict] = {
 }
 
 
-def compute_mixing(spec: ReactorSpec, rpm: float, fill_pct: float, fluid_key: str, baffled: bool = True) -> dict:
+def _eff_d4(spec: AnyReactorSpec) -> float:
+    return getattr(spec, "d4", None) or getattr(spec, "d5")
+
+
+def compute_mixing(spec: AnyReactorSpec, rpm: float, fill_pct: float, fluid_key: str, baffled: bool = True) -> dict:
     """Compute impeller Reynolds number, power draw, P/V, tip speed, blend time, and vortex estimate."""
     fl = FLUID_PRESETS.get(fluid_key, FLUID_PRESETS["water_20c"])
     rho = fl["rho"]
     mu = fl["mu"]
-    d4_m = spec.d4 * 0.001
+    d4_val = _eff_d4(spec)
+    d4_m = d4_val * 0.001
     d1_m = spec.d1 * 0.001
     n_rps = max(0.0, rpm) / 60.0
     vol_m3 = max(0.005, (spec.nominal_capacity_l * (fill_pct / 65.0)) * 0.001)
@@ -111,7 +116,7 @@ def compute_mixing(spec: ReactorSpec, rpm: float, fill_pct: float, fluid_key: st
     }
 
 
-def _estimate_overall_u(spec: ReactorSpec, rpm: float, fluid_key: str, utility_key: str) -> float:
+def _estimate_overall_u(spec: AnyReactorSpec, rpm: float, fluid_key: str, utility_key: str) -> float:
     """
     Estimate overall heat-transfer coefficient U (W/m2.K) using glass-lined steel
     wall resistance (1.2 mm enamel k=1.0 W/m.K + 10 mm steel k=45 W/m.K) + Seider-Tate internal h_i.
@@ -119,7 +124,7 @@ def _estimate_overall_u(spec: ReactorSpec, rpm: float, fluid_key: str, utility_k
     fl = FLUID_PRESETS.get(fluid_key, FLUID_PRESETS["water_20c"])
     ut = UTILITY_PRESETS.get(utility_key, UTILITY_PRESETS["steam_140c"])
     d1_m = spec.d1 * 0.001
-    d4_m = spec.d4 * 0.001
+    d4_m = _eff_d4(spec) * 0.001
     n_rps = max(0.05, rpm / 60.0)
     re = max(10.0, (fl["rho"] * n_rps * (d4_m ** 2)) / fl["mu"])
     pr = (fl["cp"] * fl["mu"]) / fl["k"]
@@ -143,7 +148,7 @@ def _vapor_pressure_bar(fl: dict, temp_c: float) -> float:
 
 
 def simulate_thermal_reaction(
-    spec: ReactorSpec,
+    spec: AnyReactorSpec,
     rpm: float,
     fill_pct: float,
     fluid_key: str,
@@ -234,11 +239,11 @@ def simulate_thermal_reaction(
     }
 
 
-def compute_scale_up(base_spec: ReactorSpec, base_rpm: float, target_id: str, rule: str) -> dict:
+def compute_scale_up(base_spec: AnyReactorSpec, base_rpm: float, target_id: str, rule: str) -> dict:
     """Compare heat-transfer A/V ratio and compute scaled RPM under P/V, Tip Speed, or Reynolds rules."""
-    target = OPX_AE_CATALOG[target_id]
-    d4_1 = base_spec.d4 * 0.001
-    d4_2 = target.d4 * 0.001
+    target = ALL_REACTORS_CATALOG[target_id]
+    d4_1 = _eff_d4(base_spec) * 0.001
+    d4_2 = _eff_d4(target) * 0.001
 
     if rule == "const_pv":
         # N2 = N1 * (D1/D2)^(2/3)

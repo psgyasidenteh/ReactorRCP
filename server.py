@@ -1,7 +1,7 @@
 """
 Local Flask server for the Interactive 3D Reactor Catalog Studio & ChE Learning Lab.
-Serves the Three.js WebGL studio, engineering specs API, ChE simulation API,
-and SuperExport STEP/STL/GLB downloads.
+Serves the Three.js WebGL studio, all-series engineering specs API, ChE simulation API,
+and SuperExport STEP/STL/GLB downloads across all 20 OPX AE / CE / BE models.
 """
 
 from pathlib import Path
@@ -15,12 +15,12 @@ from catalog.che_sim import (
     compute_scale_up,
     simulate_thermal_reaction,
 )
-from catalog.specs.opx_ae_optimix import OPX_AE_CATALOG, spec_to_dict
+from catalog.specs import ALL_REACTORS_CATALOG, SERIES_INFO, any_spec_to_dict
 
 ROOT_DIR = Path(__file__).resolve().parent
 SUPER_DIR = ROOT_DIR / "SuperExport"
 LEGACY_DIR = ROOT_DIR / "exports"
-VIEWER_DIR = ROOT_DIR / "viewer"
+VIEWER_DIR = ROOT_DIR / "docs"
 
 app = Flask(__name__, static_folder=str(VIEWER_DIR))
 
@@ -29,7 +29,7 @@ def _resolve_model_dir(model_id: str) -> Path:
     sdir = SUPER_DIR / model_id
     if sdir.exists():
         return sdir
-    return SUPER_DIR / model_id if not (LEGACY_DIR / model_id).exists() else LEGACY_DIR / model_id
+    return LEGACY_DIR / model_id if (LEGACY_DIR / model_id).exists() else sdir
 
 
 @app.route("/")
@@ -57,6 +57,16 @@ def vendor_files(filename):
     return send_from_directory(VIEWER_DIR / "vendor", filename)
 
 
+@app.route("/che_sim.js")
+def che_sim_js():
+    return send_from_directory(VIEWER_DIR, "che_sim.js", mimetype="text/javascript; charset=utf-8")
+
+
+@app.route("/catalog.json")
+def catalog_json():
+    return send_from_directory(VIEWER_DIR, "catalog.json", mimetype="application/json")
+
+
 @app.route("/exports/<path:filename>")
 def export_files(filename):
     super_target = SUPER_DIR / filename
@@ -65,11 +75,16 @@ def export_files(filename):
     return send_from_directory(LEGACY_DIR, filename)
 
 
+@app.route("/SuperExport/<path:filename>")
+def superexport_files(filename):
+    return send_from_directory(SUPER_DIR, filename)
+
+
 @app.route("/api/catalog")
 def api_catalog():
     models = []
-    for mid, spec in OPX_AE_CATALOG.items():
-        d = spec_to_dict(spec)
+    for mid, spec in ALL_REACTORS_CATALOG.items():
+        d = any_spec_to_dict(spec)
         mdir = _resolve_model_dir(mid)
         d["export_tier"] = "SuperExport" if mdir.parent == SUPER_DIR and mdir.exists() else "exports"
         d["available_exports"] = {
@@ -78,7 +93,11 @@ def api_catalog():
             "stl": (mdir / f"{mid}.stl").exists(),
         }
         models.append(d)
-    return jsonify({"family": "De Dietrich OPX AE OptiMix", "models": models})
+    return jsonify({
+        "family": "De Dietrich OptiMix Reactor Catalog",
+        "series": SERIES_INFO,
+        "models": models,
+    })
 
 
 @app.route("/api/che/presets")
@@ -93,9 +112,9 @@ def api_che_presets():
 def api_che_simulate():
     payload = request.get_json(force=True, silent=True) or {}
     model_id = payload.get("model_id", "OPX_AE_160")
-    if model_id not in OPX_AE_CATALOG:
+    if model_id not in ALL_REACTORS_CATALOG:
         return jsonify({"error": f"Unknown model {model_id}"}), 404
-    spec = OPX_AE_CATALOG[model_id]
+    spec = ALL_REACTORS_CATALOG[model_id]
 
     rpm = float(payload.get("rpm", 95.0))
     fill_pct = float(payload.get("fill_pct", 65.0))
@@ -106,7 +125,7 @@ def api_che_simulate():
     reaction_enabled = bool(payload.get("reaction_enabled", False))
     delta_h = float(payload.get("delta_h", -85.0))
     target_id = payload.get("scale_target", "OPX_AE_630")
-    if target_id not in OPX_AE_CATALOG:
+    if target_id not in ALL_REACTORS_CATALOG:
         target_id = "OPX_AE_630"
     scale_rule = payload.get("scale_rule", "const_pv")
 
@@ -133,7 +152,7 @@ def api_che_simulate():
 
 @app.route("/api/generate/<model_id>", methods=["POST"])
 def api_generate(model_id: str):
-    if model_id not in OPX_AE_CATALOG:
+    if model_id not in ALL_REACTORS_CATALOG:
         return jsonify({"error": f"Unknown model {model_id}"}), 404
     from catalog.exporter.export_all import export_reactor_model
 
@@ -143,7 +162,7 @@ def api_generate(model_id: str):
 
 @app.route("/api/download/<model_id>/<fmt>")
 def api_download(model_id: str, fmt: str):
-    if model_id not in OPX_AE_CATALOG or fmt not in ("step", "stl", "glb"):
+    if model_id not in ALL_REACTORS_CATALOG or fmt not in ("step", "stl", "glb"):
         return jsonify({"error": "Invalid model or format"}), 400
     target = SUPER_DIR / model_id / f"{model_id}.{fmt}"
     if not target.exists():
