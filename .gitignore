@@ -1,0 +1,20 @@
+# PDFs and vendor technical documents
+*.pdf
+Technical_Papers/
+
+# Legacy v1 exports (superseded by SuperExport/)
+exports/
+
+# Python cache & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Logs, OS, and IDE scratch files
+*.log
+.DS_Store
+Thumbs.db
+scratch/
