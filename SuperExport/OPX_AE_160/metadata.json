@@ -1,0 +1,218 @@
+{
+  "model_id": "OPX_AE_160",
+  "display_name": "OPX AE 160 OptiMix",
+  "nominal_capacity_l": 160,
+  "total_capacity_l": 210,
+  "jacket_capacity_l": 55,
+  "heating_area_m2": 1.25,
+  "approx_weight_dan": 640,
+  "design_ratings": {
+    "Inside": {
+      "pressure_bar": "-1/+6",
+      "temperature_c": "-25/+200"
+    },
+    "Jacket": {
+      "pressure_bar": "-1/+6",
+      "temperature_c": "-25/+200"
+    },
+    "Half Coil": {
+      "pressure_bar": "-1/+30",
+      "temperature_c": "-25/+235"
+    }
+  },
+  "dimensions_mm": {
+    "d1": 600,
+    "h1": 700,
+    "d2": 700,
+    "d4": 300,
+    "h2": 910,
+    "h3": 70,
+    "h4": 70,
+    "h5": 200,
+    "f": 63,
+    "h6_min": 500,
+    "lug_A": 100,
+    "lug_B": 140,
+    "h7_min": 370,
+    "h8_min": 590,
+    "d7": null,
+    "h11_min": null,
+    "h12_min": null,
+    "dn_M": 50,
+    "dn_L": 80,
+    "mdl_type": 40,
+    "h_drive": 1040
+  },
+  "nozzles": {
+    "N1": {
+      "dn": 100,
+      "h13": 100,
+      "R": 240,
+      "alpha_deg": 0,
+      "beta_deg": 30,
+      "allocation": "Handhole with sight glass"
+    },
+    "N2": {
+      "dn": 50,
+      "h13": 250,
+      "R": 240,
+      "alpha_deg": 65,
+      "beta_deg": 0,
+      "allocation": "Free"
+    },
+    "N4": {
+      "dn": 80,
+      "h13": 90,
+      "R": 240,
+      "alpha_deg": 120,
+      "beta_deg": 12,
+      "allocation": "Light glass"
+    },
+    "N6": {
+      "dn": 80,
+      "h13": 250,
+      "R": 240,
+      "alpha_deg": 180,
+      "beta_deg": 0,
+      "allocation": "Free"
+    },
+    "N8": {
+      "dn": 80,
+      "h13": 250,
+      "R": 240,
+      "alpha_deg": 240,
+      "beta_deg": 0,
+      "allocation": "Free"
+    },
+    "N10": {
+      "dn": 50,
+      "h13": 250,
+      "R": 240,
+      "alpha_deg": 295,
+      "beta_deg": 0,
+      "allocation": "Free"
+    }
+  },
+  "jacket_nozzles": {
+    "N11": {
+      "dn": 40,
+      "alpha_deg": 90
+    },
+    "N15": {
+      "dn": 40,
+      "alpha_deg": 208
+    }
+  },
+  "pro_fidelity": true,
+  "tessellation": {
+    "linear_tol_mm": 0.45,
+    "angular_tol_rad": 0.14
+  },
+  "exports": {
+    "step": "SuperExport\\OPX_AE_160\\OPX_AE_160.step",
+    "stl": "SuperExport\\OPX_AE_160\\OPX_AE_160.stl",
+    "glb": "SuperExport\\OPX_AE_160\\OPX_AE_160.glb"
+  },
+  "parts": [
+    {
+      "name": "01_Lower_Vessel_Body",
+      "material": "cobalt_glass_steel",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "02_Upper_Cover_Head",
+      "material": "cobalt_glass_steel",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "03_Body_Flange_C_Clamps",
+      "material": "forged_steel_zinc",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "06a_N1_Handhole_Cover",
+      "material": "stainless_316L",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "06b_N1_SightGlass_Lens",
+      "material": "borosilicate_glass",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "07_N4_LightGlass_Luminaire",
+      "material": "stainless_316L",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "08_Heating_Cooling_Jacket",
+      "material": "jacket_steel_blue",
+      "group": "Static_Jacket"
+    },
+    {
+      "name": "09_Support_System",
+      "material": "carbon_steel_dark",
+      "group": "Static_Support"
+    },
+    {
+      "name": "10a_MDL_Lantern_Gearbox",
+      "material": "drive_slate_blue",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "10b_Mechanical_Seal_Cartridge",
+      "material": "stainless_316L",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "11a_Thermosyphon_Barrier_System",
+      "material": "stainless_316L",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "11b_Barrier_Pressure_Gauge_Dial",
+      "material": "gauge_face_white",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "12_TEFC_Electric_Motor",
+      "material": "motor_cast_blue",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "13a_Agitator_Shaft_Impeller",
+      "material": "cobalt_glass_steel",
+      "group": "Agitator_Rotor"
+    },
+    {
+      "name": "13b_Shaft_Coupling_Hub",
+      "material": "stainless_316L",
+      "group": "Agitator_Rotor"
+    },
+    {
+      "name": "14a_Bottom_Flush_Valve_Body",
+      "material": "stainless_316L",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "14b_Bottom_Valve_Plug_PTFE",
+      "material": "ptfe_white",
+      "group": "Bottom_Valve_Plug"
+    },
+    {
+      "name": "04_Nozzle_Fasteners_Hex_Bolts",
+      "material": "stainless_316L",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "05_PTFE_Envelope_Gaskets",
+      "material": "ptfe_white",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "15_Brass_Instrument_Fittings",
+      "material": "brass_fittings",
+      "group": "Static_Drive"
+    }
+  ]
+}
