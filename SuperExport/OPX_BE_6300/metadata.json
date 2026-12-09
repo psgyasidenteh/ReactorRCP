@@ -1,0 +1,241 @@
+{
+  "model_id": "OPX_BE_6300",
+  "display_name": "OPX BE 6300 OptiMix",
+  "series_id": "OPX_BE_LARGE",
+  "series_name": "OPX BE 6300\u201340000",
+  "construction": "BE_MONOBLOC",
+  "nominal_capacity_l": 6300,
+  "total_capacity_l": 8204,
+  "jacket_capacity_l": 311,
+  "half_coil_capacity_l": 311,
+  "heating_area_m2": 15.9,
+  "approx_weight_dan": 7700,
+  "design_ratings": {
+    "Inside": {
+      "pressure_bar": "-1/+6",
+      "temperature_c": "-25/+200"
+    },
+    "Jacket": {
+      "pressure_bar": "-1/+6",
+      "temperature_c": "-25/+200"
+    },
+    "Half Coil": {
+      "pressure_bar": "-1/+30",
+      "temperature_c": "-25/+235"
+    }
+  },
+  "dimensions_mm": {
+    "d1": 2000,
+    "d2": 2100,
+    "d4": 850,
+    "d5": 850,
+    "h1": 3050,
+    "h1_prime": null,
+    "h2": 125,
+    "h3": 85,
+    "hR": 365,
+    "f": 180,
+    "baffle_tiers": 2,
+    "d7": 2510,
+    "h5_min": 405,
+    "h6_min": 140,
+    "dn_M": 200,
+    "dn_L": 150,
+    "mdl_type": 100,
+    "h_drive": 2200,
+    "z_l_face": 500.0,
+    "z_bot_crown": 585.0,
+    "z_datum": 3270.0,
+    "z_top_crown": 3635.0,
+    "z_drive": 3760.0
+  },
+  "nozzles": {
+    "N1": {
+      "dn": 500,
+      "shape": "circular",
+      "oval_w": null,
+      "oval_l": null,
+      "h13": 150,
+      "R": 700,
+      "alpha_deg": 0.0,
+      "beta_deg": 25.0,
+      "allocation": "Manhole with sight glass"
+    },
+    "N2": {
+      "dn": 150,
+      "h13": 365,
+      "R": 800,
+      "alpha_deg": 60.0,
+      "beta_deg": 0.0,
+      "allocation": "Free"
+    },
+    "N3": {
+      "dn": 150,
+      "h13": 365,
+      "R": 800,
+      "alpha_deg": 95.0,
+      "beta_deg": 0.0,
+      "allocation": "Free"
+    },
+    "N5": {
+      "dn": 250,
+      "h13": 390,
+      "R": 750,
+      "alpha_deg": 135.0,
+      "beta_deg": 0.0,
+      "allocation": "Free"
+    },
+    "N6": {
+      "dn": 150,
+      "h13": 365,
+      "R": 800,
+      "alpha_deg": 180.0,
+      "beta_deg": 0.0,
+      "allocation": "Light glass"
+    },
+    "N7": {
+      "dn": 250,
+      "h13": 390,
+      "R": 750,
+      "alpha_deg": 225.0,
+      "beta_deg": 0.0,
+      "allocation": "Free"
+    },
+    "N9": {
+      "dn": 150,
+      "h13": 365,
+      "R": 800,
+      "alpha_deg": 265.0,
+      "beta_deg": 0.0,
+      "allocation": "Free"
+    },
+    "N10": {
+      "dn": 150,
+      "h13": 365,
+      "R": 800,
+      "alpha_deg": 300.0,
+      "beta_deg": 0.0,
+      "allocation": "Free"
+    }
+  },
+  "jacket_nozzles": {
+    "N12": {
+      "dn": 50,
+      "alpha_deg": 180.0
+    },
+    "N11": {
+      "dn": 50,
+      "alpha_deg": 225.0
+    },
+    "N13": {
+      "dn": 50,
+      "alpha_deg": 225.0
+    },
+    "N14": {
+      "dn": 50,
+      "alpha_deg": 225.0
+    }
+  },
+  "pro_fidelity": true,
+  "tessellation": {
+    "linear_tol_mm": 0.45,
+    "angular_tol_rad": 0.14
+  },
+  "exports": {
+    "step": "SuperExport\\OPX_BE_6300\\OPX_BE_6300.step",
+    "stl": "SuperExport\\OPX_BE_6300\\OPX_BE_6300.stl",
+    "glb": "SuperExport\\OPX_BE_6300\\OPX_BE_6300.glb"
+  },
+  "parts": [
+    {
+      "name": "01_Monobloc_Vessel_Body",
+      "material": "cobalt_glass_steel",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "06a_N1_Manhole_Cover",
+      "material": "stainless_316L",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "06b_N1_SightGlass_Lens",
+      "material": "borosilicate_glass",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "07_LightGlass_Luminaire",
+      "material": "stainless_316L",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "08_Half_Coil_Jacket",
+      "material": "jacket_steel_blue",
+      "group": "Static_Jacket"
+    },
+    {
+      "name": "09_Support_Ring_System",
+      "material": "carbon_steel_dark",
+      "group": "Static_Support"
+    },
+    {
+      "name": "10a_MDL_Lantern_Gearbox",
+      "material": "drive_slate_blue",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "10b_Mechanical_Seal_Cartridge",
+      "material": "stainless_316L",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "11a_Thermosyphon_Barrier_System",
+      "material": "stainless_316L",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "11b_Barrier_Pressure_Gauge_Dial",
+      "material": "gauge_face_white",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "12_TEFC_Electric_Motor",
+      "material": "motor_cast_blue",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "13a_Agitator_Shaft_Impeller",
+      "material": "cobalt_glass_steel",
+      "group": "Agitator_Rotor"
+    },
+    {
+      "name": "13b_Shaft_Coupling_Hub",
+      "material": "stainless_316L",
+      "group": "Agitator_Rotor"
+    },
+    {
+      "name": "14a_Bottom_Flush_Valve_Body",
+      "material": "stainless_316L",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "14b_Bottom_Valve_Plug_PTFE",
+      "material": "ptfe_white",
+      "group": "Bottom_Valve_Plug"
+    },
+    {
+      "name": "04_Nozzle_Fasteners_Hex_Bolts",
+      "material": "stainless_316L",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "05_PTFE_Envelope_Gaskets",
+      "material": "ptfe_white",
+      "group": "Static_Vessel"
+    },
+    {
+      "name": "15_Brass_Instrument_Fittings",
+      "material": "brass_fittings",
+      "group": "Static_Drive"
+    }
+  ]
+}
