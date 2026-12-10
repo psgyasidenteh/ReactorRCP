@@ -1,0 +1,13 @@
+{
+  "name": "reactrcp",
+  "compatibility_date": "2026-12-10",
+  "observability": {
+    "enabled": true
+  },
+  "build": {
+    "command": "python catalog/exporter/build_cf_site.py"
+  },
+  "assets": {
+    "directory": "./_cf_site"
+  }
+}
