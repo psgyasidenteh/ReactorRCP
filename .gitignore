@@ -21,3 +21,6 @@ scratch/
 
 # Duplicate root font binaries (studio loads from viewer/fonts/)
 /*.ttf
+
+# Cloudflare Pages build output
+_cf_site/
