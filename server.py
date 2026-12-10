@@ -57,6 +57,11 @@ def vendor_files(filename):
     return send_from_directory(VIEWER_DIR / "vendor", filename)
 
 
+@app.route("/fonts/<path:filename>")
+def font_files(filename):
+    return send_from_directory(VIEWER_DIR / "fonts", filename, mimetype="font/ttf")
+
+
 @app.route("/che_sim.js")
 def che_sim_js():
     return send_from_directory(VIEWER_DIR, "che_sim.js", mimetype="text/javascript; charset=utf-8")
