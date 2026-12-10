@@ -55,6 +55,8 @@ python -m catalog.exporter.export_all --out SuperExport --models ALL
 
 ```text
 ReactorRCP/
+├── index.html                # Root 3D Studio entrypoint (GitHub Pages & static servers)
+├── catalog.json              # Prebuilt 20-model engineering catalog for static hosting
 ├── SuperExport/              # Production .step, .stl, .glb & metadata.json for all 20 models
 ├── catalog/
 │   ├── specs/                # Datasheet dimensions & DIN EN 1092-1 flange schedules

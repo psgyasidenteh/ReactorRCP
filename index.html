@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reactor Catalog 3D Studio — De Dietrich OptiMix®</title>
+  <style>
+    @font-face {
+      font-family: 'Google Sans';
+      src: url('./viewer/fonts/GoogleSans-VariableFont_GRAD,opsz,wght.ttf') format('truetype');
+      font-weight: 100 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --bg: #f3f1f8;
+      --panel: rgba(255, 255, 255, 0.64);
+      --panel-2: rgba(255, 255, 255, 0.72);
+      --glass-card: rgba(255, 255, 255, 0.68);
+      --glass-card-hover: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-edge: rgba(89, 28, 109, 0.14);
+      --surface-cat: rgba(241, 238, 255, 0.72);
+      --surface-btn: rgba(245, 244, 250, 0.78);
+      --surface-hover: rgba(241, 238, 255, 0.92);
+      --border: rgba(203, 198, 218, 0.75);
+      --border-strong: rgba(169, 160, 192, 0.82);
+      --text: #1e0032;
+      --body-text: #3e3e3e;
+      --muted: #5a5565;
+      --accent: #591c6d;
+      --accent-2: #0031ad;
+      --accent-soft: #978fff;
+      --ok: #15803d;
+      --warn: #b45309;
+      --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      position: relative;
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-optical-sizing: auto;
+      background: linear-gradient(135deg, #f6f4fb 0%, #ede8f7 52%, #f5f4f8 100%);
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 325px 1fr 385px;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* Drifting ambient caustic fields behind frosted liquid-glass sidebars */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      inset: -15%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      background:
+        radial-gradient(42% 38% at 14% 22%, rgba(151, 143, 255, 0.28), transparent 70%),
+        radial-gradient(36% 42% at 86% 74%, rgba(89, 28, 109, 0.16), transparent 72%),
+        radial-gradient(28% 30% at 50% 15%, rgba(0, 49, 173, 0.10), transparent 70%);
+      animation: liquidDriftA 22s ease-in-out infinite alternate;
+    }
+    body::after {
+      background:
+        radial-gradient(34% 34% at 82% 18%, rgba(151, 143, 255, 0.22), transparent 68%),
+        radial-gradient(40% 36% at 18% 82%, rgba(89, 28, 109, 0.14), transparent 70%);
+      animation: liquidDriftB 28s ease-in-out infinite alternate;
+    }
+    @keyframes liquidDriftA {
+      0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+      100% { transform: translate3d(2.5%, 2%, 0) scale(1.06); }
+    }
+    @keyframes liquidDriftB {
+      0% { transform: translate3d(2%, 1.5%, 0) scale(1.04); }
+      100% { transform: translate3d(-2.5%, -2%, 0) scale(0.98); }
+    }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes kpiPulse {
+      0% { background: rgba(151, 143, 255, 0.22); }
+      100% { background: rgba(255, 255, 255, 0.58); }
+    }
+    @keyframes glass-in {
+      from { opacity: 0; filter: blur(4px); transform: translateY(4px); }
+      to { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+    @keyframes glass-draw {
+      from { stroke-dashoffset: 25; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes glass-spin {
+      to { transform: rotate(1turn); }
+    }
+    .glass-in {
+      animation: glass-in 0.36s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    @keyframes calloutReveal {
+      from { opacity: 0; filter: blur(4px); transform: translateY(4px) scale(0.97); }
+      to { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+    }
+    @keyframes pinRipple {
+      0% { box-shadow: 0 0 0 0 rgba(89, 28, 109, 0.45); }
+      70% { box-shadow: 0 0 0 9px rgba(89, 28, 109, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(89, 28, 109, 0); }
+    }
+    .mobile-bar {
+      display: none;
+      position: relative;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mobile-bar-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mobile-tabs {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mob-tab {
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      padding: 5px 11px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px -3px rgba(30, 0, 50, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.2s cubic-bezier(.2,.8,.2,1), background 0.2s var(--ease-liquid), color 0.2s var(--ease-liquid), border-color 0.2s var(--ease-liquid);
+    }
+    .mob-tab:active { transform: scale(0.96); }
+    .mob-tab.active {
+      background: rgba(30, 0, 50, 0.92);
+      border-color: rgba(151, 143, 255, 0.45);
+      color: #ffffff;
+    }
+    @media (max-width: 1180px) {
+      body {
+        grid-template-columns: 290px 1fr 330px;
+      }
+    }
+    @media (max-width: 960px) {
+      body {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .mobile-bar {
+        display: flex;
+      }
+      body aside.controls-pane,
+      body aside.datasheet-pane,
+      body main {
+        grid-column: 1;
+        grid-row: 2;
+        height: 100%;
+        min-height: 0;
+      }
+      body[data-mobile-view="viewport"] aside.controls-pane,
+      body[data-mobile-view="viewport"] aside.datasheet-pane {
+        display: none;
+      }
+      body[data-mobile-view="controls"] main,
+      body[data-mobile-view="controls"] aside.datasheet-pane {
+        display: none;
+      }
+      body[data-mobile-view="datasheet"] main,
+      body[data-mobile-view="datasheet"] aside.controls-pane {
+        display: none;
+      }
+      aside, aside.datasheet-pane {
+        border-left: none;
+        border-right: none;
+      }
+      .hud-help { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    button, input, select, table {
+      font-family: inherit;
+    }
+    aside {
+      position: relative;
+      z-index: 2;
+      background: var(--panel);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-right: 1px solid var(--border);
+      box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.72);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 12px;
+      gap: 10px;
+    }
+    aside > * {
+      flex-shrink: 0;
+    }
+    aside.datasheet-pane {
+      border-right: none;
+      border-left: 1px solid var(--border);
+      box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.72);
+      padding: 12px 14px;
+      gap: 10px;
+    }
+    aside::-webkit-scrollbar { width: 6px; }
+    aside::-webkit-scrollbar-track { background: transparent; }
+    aside::-webkit-scrollbar-thumb { background: rgba(89, 28, 109, 0.22); border-radius: 9999px; }
+    aside::-webkit-scrollbar-thumb:hover { background: rgba(89, 28, 109, 0.45); }
+    .ds-header {
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      background: var(--glass-card);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      box-shadow: 0 12px 32px -12px rgba(30, 0, 50, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(151, 143, 255, 0.2), inset 0 0 0 1px var(--glass-edge);
+      padding: 13px 14px;
+      animation: cardEnter 0.42s var(--ease-liquid) both;
+      transition: background 0.24s var(--ease-liquid), box-shadow 0.24s var(--ease-liquid);
+    }
+    .ds-doc-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .ds-tag-pill {
+      background: rgba(30, 0, 50, 0.9);
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(151, 143, 255, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .ds-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 2px 0;
+      color: var(--text);
+    }
+    .ds-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0 0 10px 0;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+      border: 1px solid rgba(169, 160, 192, 0.45);
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.48);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.52);
+      border-right: 1px solid rgba(203, 198, 218, 0.55);
+      border-bottom: 1px solid rgba(203, 198, 218, 0.55);
+      border-radius: 0;
+      padding: 8px 10px;
+      transition: background 0.2s var(--ease-liquid);
+    }
+    .kpi-box:hover { background: rgba(241, 238, 255, 0.72); }
+    .datasheet-pane.is-updating .kpi-box {
+      animation: kpiPulse 0.55s var(--ease-liquid);
+    }
+    .kpi-box:nth-child(2n) { border-right: none; }
+    .kpi-box:nth-last-child(-n+2) { border-bottom: none; }
+    .kpi-label {
+      font-size: 9.5px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .kpi-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.nozzle-sched {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+    table.nozzle-sched th {
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 9.5px;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid var(--border-strong);
+      padding: 4px 3px;
+      text-align: left;
+    }
+    table.nozzle-sched td {
+      padding: 4px 3px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+    table.nozzle-sched td.tag-col {
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    table.nozzle-sched td.num-col {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .brand {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, rgba(42, 4, 68, 0.96) 0%, rgba(78, 22, 102, 0.94) 54%, rgba(28, 0, 46, 0.96) 100%);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      color: #ffffff;
+      border: 1px solid rgba(196, 187, 255, 0.52);
+      border-radius: 20px;
+      padding: 16px 16px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 16px 34px -10px rgba(30, 0, 50, 0.56), inset 0 1px 1px rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(151, 143, 255, 0.32);
+      animation: cardEnter 0.36s var(--ease-liquid) both;
+    }
+    .brand::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.14) 48%, transparent 72%);
+      transform: translateX(-110%);
+      transition: transform 0.65s var(--ease-liquid);
+      pointer-events: none;
+    }
+    .brand:hover::after {
+      transform: translateX(110%);
+    }
+    .brand-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #ffffff;
+      border: 1px solid rgba(215, 208, 255, 0.65);
+      background: rgba(151, 143, 255, 0.3);
+      padding: 3px 9px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.75px;
+      text-transform: uppercase;
+      color: #f4f0ff;
+    }
+    .brand-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      padding-top: 10px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; margin: 0; letter-spacing: -0.35px; color: #ffffff; line-height: 1.18; }
+    .brand small { display: block; color: #e5dfff; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.85px; margin-bottom: 3px; }
+    .author-card {
+      background: var(--glass-card);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 12px 13px;
+      margin-top: auto;
+      box-shadow: 0 12px 30px -12px rgba(30, 0, 50, 0.13), inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(151, 143, 255, 0.18), inset 0 0 0 1px var(--glass-edge);
+      animation: cardEnter 0.56s var(--ease-liquid) both;
+    }
+    .author-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .author-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 8px 0;
+      letter-spacing: -0.1px;
+    }
+    .social-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .social-link {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 4px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--body-text);
+      font-size: 9.5px;
+      font-weight: 600;
+      box-shadow: 0 3px 10px -4px rgba(30, 0, 50, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(89, 28, 109, 0.08);
+      transition: transform 0.24s cubic-bezier(.2,.8,.2,1), background 0.2s var(--ease-liquid), border-color 0.2s var(--ease-liquid), color 0.2s var(--ease-liquid), box-shadow 0.2s var(--ease-liquid);
+    }
+    .social-link:hover {
+      background: var(--surface-hover);
+      border-color: rgba(89, 28, 109, 0.45);
+      color: var(--text);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px -6px rgba(89, 28, 109, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .social-link:active {
+      transform: translateY(0) scale(0.955);
+    }
+    .social-link img {
+      width: 18px;
+      height: 18px;
+      display: block;
+      object-fit: contain;
+      border-radius: 5px;
+    }
+    .quiet-ref-row {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+      color: var(--muted);
+    }
+    .quiet-ref-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      border-bottom: 1px solid transparent;
+      transition: color 0.18s var(--ease-liquid), border-color 0.18s var(--ease-liquid);
+    }
+    .quiet-ref-link:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .card {
+      position: relative;
+      background: var(--glass-card);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 13px;
+      box-shadow: 0 12px 32px -12px rgba(30, 0, 50, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(151, 143, 255, 0.16), inset 0 0 0 1px var(--glass-edge);
+      animation: cardEnter 0.45s var(--ease-liquid) both;
+      transition: background 0.24s var(--ease-liquid), box-shadow 0.24s var(--ease-liquid), border-color 0.24s var(--ease-liquid);
+    }
+    .card:nth-of-type(2) { animation-delay: 0.04s; }
+    .card:nth-of-type(3) { animation-delay: 0.08s; }
+    .card:nth-of-type(4) { animation-delay: 0.12s; }
+    .card:nth-of-type(5) { animation-delay: 0.16s; }
+    .card:hover {
+      background: var(--glass-card-hover);
+      box-shadow: 0 12px 28px -10px rgba(30, 0, 50, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 0 0 1px rgba(89, 28, 109, 0.2);
+    }
+    .card h2 {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text);
+      margin: 0 0 9px 0;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sub-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin: 0 0 5px 0;
+    }
+    .series-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 11px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .series-btn {
+      position: relative;
+      overflow: hidden;
+      background: rgba(241, 238, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 8px 11px;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 2px 10px -4px rgba(30, 0, 50, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 0 1px rgba(89, 28, 109, 0.1);
+      transition: transform 0.22s cubic-bezier(.2,.8,.2,1), background 0.2s var(--ease-liquid), border-color 0.2s var(--ease-liquid), box-shadow 0.2s var(--ease-liquid);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .series-btn::after, .size-btn::after, button.action::after, button.export-btn::after, .social-link::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.42) 48%, transparent 76%);
+      transform: translateX(-115%);
+      transition: transform 0.52s var(--ease-liquid);
+      pointer-events: none;
+    }
+    .series-btn:hover::after, .size-btn:hover::after, button.action:hover::after, button.export-btn:hover::after, .social-link:hover::after {
+      transform: translateX(115%);
+    }
+    .series-btn .s-title { font-size: 11.5px; font-weight: 700; display: block; }
+    .series-btn .s-sub { font-size: 9.5px; color: var(--muted); display: block; margin-top: 2px; }
+    .series-btn .s-cnt {
+      font-size: 9.5px;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(169, 160, 192, 0.65);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .series-btn:hover { border-color: rgba(89, 28, 109, 0.38); background: var(--surface-hover); transform: translateY(-1px); }
+    .series-btn:active { transform: scale(0.985); }
+    .series-btn.active {
+      background: linear-gradient(135deg, rgba(30, 0, 50, 0.94) 0%, rgba(63, 12, 84, 0.92) 100%);
+      border-color: rgba(151, 143, 255, 0.55);
+      color: #ffffff;
+      box-shadow: 0 10px 22px -8px rgba(30, 0, 50, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    .series-btn.active .s-title { color: #ffffff; }
+    .series-btn.active .s-sub { color: #e2dcf5; }
+    .series-btn.active .s-cnt {
+      background: rgba(151, 143, 255, 0.22);
+      border-color: #978fff;
+      color: #e6e2ff;
+    }
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .size-btn {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 5px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px -3px rgba(30, 0, 50, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(89, 28, 109, 0.08);
+      transition: transform 0.22s cubic-bezier(.2,.8,.2,1), background 0.2s var(--ease-liquid), border-color 0.2s var(--ease-liquid), box-shadow 0.2s var(--ease-liquid);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .size-btn span.sub { font-size: 9.5px; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .size-btn:hover { border-color: rgba(89, 28, 109, 0.35); background: var(--surface-hover); transform: translateY(-1px); box-shadow: 0 8px 16px -6px rgba(89, 28, 109, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.95); }
+    .size-btn:active { transform: scale(0.96); }
+    .size-btn.active { background: linear-gradient(140deg, #6b2482 0%, #4d155f 100%); border-color: rgba(151, 143, 255, 0.6); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(89, 28, 109, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+    .size-btn.active span.sub { color: #f1eeff; }
+    .ctrl { margin-bottom: 10px; }
+    .ctrl:last-child { margin-bottom: 0; }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .ctrl-head span.val { color: var(--accent-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 9999px;
+      background: rgba(89, 28, 109, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: inset 0 1px 2px rgba(30, 0, 50, 0.12);
+      cursor: pointer;
+      outline: none;
+      accent-color: var(--accent);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 14px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 2px 8px rgba(30, 0, 50, 0.26), inset 0 1px 0 rgba(255, 255, 255, 1);
+      transition: transform 0.18s cubic-bezier(.2,.8,.2,1), background 0.18s, box-shadow 0.18s;
+    }
+    input[type="range"]:hover::-webkit-slider-thumb {
+      transform: scale(1.12);
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(89, 28, 109, 0.36);
+    }
+    input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.22, 0.94);
+      background: var(--surface-cat);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 14px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 2px 8px rgba(30, 0, 50, 0.26);
+    }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    button.action {
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      min-width: 90px;
+      padding: 7px 12px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.68);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px -3px rgba(30, 0, 50, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(89, 28, 109, 0.1);
+      transition: transform 0.22s cubic-bezier(.2,.8,.2,1), background 0.2s var(--ease-liquid), border-color 0.2s var(--ease-liquid), box-shadow 0.2s var(--ease-liquid);
+    }
+    button.action:hover { border-color: rgba(89, 28, 109, 0.4); background: var(--surface-hover); transform: translateY(-1px); }
+    button.action:active { transform: scale(0.955); }
+    button.action.active { background: linear-gradient(140deg, #6b2482 0%, #4d155f 100%); border-color: rgba(151, 143, 255, 0.6); color: #ffffff; box-shadow: 0 7px 16px -6px rgba(89, 28, 109, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+    button.export-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.64);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 8px -3px rgba(30, 0, 50, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(89, 28, 109, 0.08);
+      transition: transform 0.22s cubic-bezier(.2,.8,.2,1), background 0.2s var(--ease-liquid), border-color 0.2s var(--ease-liquid), box-shadow 0.2s var(--ease-liquid);
+    }
+    button.export-btn:last-child { margin-bottom: 0; }
+    button.export-btn:hover { border-color: rgba(89, 28, 109, 0.4); background: var(--surface-hover); transform: translateY(-1px); box-shadow: 0 6px 14px -6px rgba(89, 28, 109, 0.22); }
+    button.export-btn:active { transform: scale(0.97); }
+    button.export-btn span.fmt {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(89, 28, 109, 0.3);
+      background: rgba(89, 28, 109, 0.09);
+      color: var(--accent);
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    button.export-btn.is-done span.fmt {
+      background: rgba(21, 128, 61, 0.14);
+      border-color: rgba(21, 128, 61, 0.45);
+      color: var(--ok);
+    }
+    button.export-btn svg.glass-check {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 25;
+      animation: glass-draw 0.42s cubic-bezier(.65, 0, .35, 1) both;
+    }
+    table.specs {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    table.specs td, table.specs th {
+      padding: 5px 4px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    table.specs td:last-child, table.specs th:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    table.specs th { color: var(--muted); font-weight: 500; }
+
+    main {
+      position: relative;
+      z-index: 1;
+      background: radial-gradient(circle at 55% 38%, rgba(255, 255, 255, 0.85) 0%, rgba(244, 241, 252, 0.72) 66%, rgba(232, 226, 246, 0.78) 100%);
+      overflow: hidden;
+    }
+    #canvas-host { width: 100%; height: 100%; }
+    #overlay-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .pin {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      border-radius: 50%;
+      pointer-events: auto;
+      cursor: crosshair;
+      transition: transform 0.22s cubic-bezier(.2,.8,.2,1), background 0.2s var(--ease-liquid), border-color 0.2s var(--ease-liquid);
+      box-shadow: 0 3px 10px rgba(30, 0, 50, 0.26), inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(89, 28, 109, 0.45);
+    }
+    .pin::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--accent);
+    }
+    .pin:hover, .pin.is-active {
+      transform: translate(-50%, -50%) scale(1.38);
+      background: var(--accent);
+      border-color: #ffffff;
+      z-index: 20;
+      animation: pinRipple 1.2s ease-out infinite;
+    }
+    .pin:hover::after, .pin.is-active::after {
+      background: #ffffff;
+    }
+    #hover-callout {
+      position: absolute;
+      display: none;
+      pointer-events: none;
+      z-index: 30;
+      max-width: 270px;
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(24px) saturate(195%);
+      -webkit-backdrop-filter: blur(24px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 16px;
+      padding: 9px 12px;
+      box-shadow: 0 16px 38px -10px rgba(30, 0, 50, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.98), inset 0 0 0 1px rgba(89, 28, 109, 0.14);
+      animation: calloutReveal 0.18s cubic-bezier(.2,.8,.2,1) both;
+    }
+    #hover-callout .hc-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+    }
+    #hover-callout .hc-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 2px 0 3px 0;
+    }
+    #hover-callout .hc-spec {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .hud-badge {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(22px) saturate(190%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 10px 26px -8px rgba(30, 0, 50, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.98), inset 0 0 0 1px var(--glass-edge);
+      transition: background 0.2s var(--ease-liquid);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); transition: background 0.2s; }
+    .dot.busy { background: var(--warn); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .hud-help {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(20px) saturate(185%);
+      -webkit-backdrop-filter: blur(20px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      padding: 7px 13px;
+      border-radius: 9999px;
+      box-shadow: 0 10px 24px -8px rgba(30, 0, 50, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.94), inset 0 0 0 1px var(--glass-edge);
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./viewer/vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body data-mobile-view="viewport">
+  <header class="mobile-bar" aria-label="Studio Mobile Navigation">
+    <span class="mobile-bar-title">OPX OptiMix® 3D Studio</span>
+    <div class="mobile-tabs">
+      <button type="button" class="mob-tab active" data-mob-view="viewport">3D View</button>
+      <button type="button" class="mob-tab" data-mob-view="controls">Controls</button>
+      <button type="button" class="mob-tab" data-mob-view="datasheet">Datasheet</button>
+    </div>
+  </header>
+
+  <aside class="controls-pane">
+    <div class="brand">
+      <div class="brand-top">
+        <span class="brand-tag">Glass-Lined Process Systems</span>
+        <span class="brand-badge">DIN 28136</span>
+      </div>
+      <div class="brand-bottom">
+        <div>
+          <small>3D Reactor Catalog</small>
+          <h1>OPX OptiMix® Studio</h1>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Reactor Series &amp; Unit Selection</h2>
+      <div class="sub-label">Equipment Series Category</div>
+      <div class="series-tabs" id="series-tabs"></div>
+      <div class="sub-label">Nominal Reactor Capacity</div>
+      <div class="size-grid" id="size-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Kinematics &amp; Process Simulation</h2>
+      <div class="btn-row" style="margin-bottom: 10px;">
+        <button class="action active" id="btn-play">Pause Motor</button>
+        <button class="action" id="btn-reset-cam">Reset View</button>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Agitator Speed</span><span class="val" id="val-rpm">95 RPM</span></div>
+        <input type="range" id="sl-rpm" min="0" max="240" value="95" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Bottom Flush Valve (L)</span><span class="val" id="val-valve">Closed (0%)</span></div>
+        <input type="range" id="sl-valve" min="0" max="100" value="0" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Liquid Fill Level</span><span class="val" id="val-fill">65%</span></div>
+        <input type="range" id="sl-fill" min="0" max="90" value="65" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. CAD Inspection &amp; Cutaway</h2>
+      <div class="btn-row" style="margin-bottom: 10px;">
+        <button class="action" id="btn-xray">X-Ray Shell</button>
+        <button class="action active" id="btn-labels">Part Markers</button>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Section Cutaway Plane</span><span class="val" id="val-clip">Off</span></div>
+        <input type="range" id="sl-clip" min="-100" max="100" value="100" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Exploded Assembly</span><span class="val" id="val-explode">0%</span></div>
+        <input type="range" id="sl-explode" min="0" max="100" value="0" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Export CAD &amp; 3D Formats</h2>
+      <button class="export-btn" data-fmt="step"><span>Fusion 360 / SolidWorks B-Rep</span><span class="fmt">.STEP</span></button>
+      <button class="export-btn" data-fmt="glb"><span>Animated PBR 3D Model</span><span class="fmt">.GLB</span></button>
+      <button class="export-btn" data-fmt="stl"><span>3D Print / Mesh Solid</span><span class="fmt">.STL</span></button>
+    </div>
+
+    <div class="author-card" aria-label="Author Signature and Socials">
+      <div class="author-label">Engineered &amp; Authored By</div>
+      <div class="author-name">Prince Sugar Gyasi Denteh</div>
+      <div class="social-row">
+        <a class="social-link" href="https://www.linkedin.com/in/prince-sugar-gyasi-denteh-b0910b289/" target="_blank" rel="noopener noreferrer" title="LinkedIn — Prince Sugar Gyasi Denteh">
+          <img src="./viewer/icons/linkedin.png" alt="LinkedIn" />
+          <span>LinkedIn</span>
+        </a>
+        <a class="social-link" href="https://x.com/psgyasidenteh" target="_blank" rel="noopener noreferrer" title="X — @psgyasidenteh">
+          <img src="./viewer/icons/x.png" alt="X" />
+          <span>X</span>
+        </a>
+        <a class="social-link" href="https://github.com/psgyasidenteh" target="_blank" rel="noopener noreferrer" title="GitHub — psgyasidenteh">
+          <img src="./viewer/icons/github.png" alt="GitHub" />
+          <span>GitHub</span>
+        </a>
+        <a class="social-link" href="https://linktr.ee/psgyasidenteh" target="_blank" rel="noopener noreferrer" title="Linktree — psgyasidenteh">
+          <img src="./viewer/icons/linktree_mark.svg" alt="Linktree" />
+          <span>Linktree</span>
+        </a>
+      </div>
+      <div class="quiet-ref-row">
+        <span>Equipment reference</span>
+        <a class="quiet-ref-link" href="https://www.dedietrich.com/en" target="_blank" rel="noopener noreferrer">dedietrich.com/en ↗</a>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div id="canvas-host"></div>
+    <div id="overlay-labels"></div>
+    <div id="hover-callout">
+      <div class="hc-tag" id="hc-tag"></div>
+      <div class="hc-title" id="hc-title"></div>
+      <div class="hc-spec" id="hc-spec"></div>
+    </div>
+    <div class="hud-top">
+      <div class="hud-badge">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-text">Initializing 3D Studio...</span>
+      </div>
+      <div class="hud-help">Hover Parts: Inspect · Drag: Orbit · Right-Drag: Pan · Scroll: Zoom</div>
+    </div>
+  </main>
+
+  <aside class="datasheet-pane" aria-label="Engineering Datasheet">
+    <div class="ds-header">
+      <div class="ds-doc-meta">
+        <span>Equipment Datasheet · DIN 28136</span>
+        <span class="ds-tag-pill" id="ds-eq-tag">TAG: R-101</span>
+      </div>
+      <h2 class="ds-title" id="ds-model-title">De Dietrich OPX OptiMix®</h2>
+      <p class="ds-sub" id="ds-model-sub">Glass-Lined Steel Process Reactor · PED 2014/68/EU</p>
+      <div class="kpi-grid" id="ds-kpi-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>A. Design Ratings &amp; Mechanical Spec</h2>
+      <table class="specs" id="specs-ratings-table"></table>
+    </div>
+
+    <div class="card">
+      <h2>B. Principal Dimensions (mm)</h2>
+      <table class="specs" id="specs-table"></table>
+    </div>
+
+    <div class="card">
+      <h2>C. Nozzle &amp; Instrumentation Schedule</h2>
+      <table class="nozzle-sched" id="nozzle-sched-table"></table>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from './viewer/vendor/OrbitControls.js';
+    import { GLTFLoader } from './viewer/vendor/GLTFLoader.js';
+
+    const host = document.getElementById('canvas-host');
+    const labelsEl = document.getElementById('overlay-labels');
+    const calloutEl = document.getElementById('hover-callout');
+    const hcTagEl = document.getElementById('hc-tag');
+    const hcTitleEl = document.getElementById('hc-title');
+    const hcSpecEl = document.getElementById('hc-spec');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    let activeSpec = null;
+    let isStaticHost = false;
+    let hoveredPin = null;
+    let hoveredMeshInfo = null;
+    let lastPointer = { x: 0, y: 0, inside: false };
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, host.clientWidth / host.clientHeight, 0.05, 160);
+    camera.position.set(2.4, 1.85, 2.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.localClippingEnabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    host.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.target.set(0, 1.25, 0);
+
+    // Studio daylight lighting rig
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d2e6, 1.55));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
+    keyLight.position.set(6, 12, 6);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x978fff, 0.9);
+    rimLight.position.set(-6, 5, -5);
+    scene.add(rimLight);
+
+    // Dynamic architectural floor grid
+    let grid = new THREE.GridHelper(6, 24, 0x9b92ad, 0xdcd7e8);
+    scene.add(grid);
+
+    // Section clipping plane (X-normal slice)
+    const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 100);
+
+    let fluidMesh = null;
+    let fluidBaseGeom = null;
+    let fluidSpec = null;
+
+    const state = {
+      series: [],
+      catalog: [],
+      activeSeriesId: 'OPX_AE',
+      activeId: 'OPX_AE_160',
+      playing: true,
+      rpm: 95,
+      valveOpenPct: 0,
+      fillPct: 65,
+      xray: false,
+      showLabels: true,
+      explodePct: 0,
+      clipPct: 100,
+    };
+
+    let reactorRoot = null;
+    let namedNodes = {};
+    let basePos = {};
+    let explodeTargets = {};
+    let explodeFloorSpan = 4.0;
+    let pins = [];
+    let currentScaleH = 1.0;
+    let currentMaxW = 1.0;
+    let currentClipHalfW = 0.75;
+    let defaultCamPos = new THREE.Vector3(2.4, 1.85, 2.5);
+    let defaultTarget = new THREE.Vector3(0, 1.25, 0);
+
+    function getExplodeSlotKey(name) {
+      if (name.includes('Support')) return 'SUPPORT';
+      if (name.includes('Jacket') || name.includes('Half_Coil')) return 'JACKET';
+      if (name.includes('Lower_Vessel_Body') || name.includes('Monobloc_Vessel_Body')) return 'VESSEL';
+      if (name.includes('Upper_Cover_Head') || name.includes('CE_500mm_Cover_Head')) return 'COVER';
+      if (name.includes('C_Clamps')) return 'CLAMPS';
+      if (name === 'Agitator_Rotor') return 'AGITATOR';
+      if (name.includes('MDL_Lantern') || name.includes('MDL_Drive')) return 'LANTERN';
+      if (name.includes('Mechanical_Seal')) return 'SEAL';
+      if (name.includes('Electric_Motor')) return 'MOTOR';
+      if (name.includes('Thermosyphon') || name.includes('Gauge') || name.includes('Brass')) return 'BARRIER';
+      if (name.includes('N1_Handhole') || name.includes('N1_Manhole') || name.includes('SightGlass')) return 'N1_COVER';
+      if (name.includes('LightGlass')) return 'N4_LIGHT';
+      if (name.includes('PTFE_Envelope_Gaskets')) return 'GASKETS';
+      if (name.includes('Nozzle_Fasteners')) return 'FASTENERS';
+      if (name.includes('Bottom_Flush_Valve_Body') || name.includes('Bottom_Valve_Body')) return 'VALVE_BODY';
+      if (name === 'Bottom_Valve_Plug') return 'VALVE_PLUG';
+      return null;
+    }
+
+    function computeExplodeTargets(root) {
+      explodeTargets = {};
+      if (!root) return;
+      root.updateMatrixWorld(true);
+
+      // Collect direct assembly parts (either top-level root children or 1 level inside wrapper)
+      const assemblyNode = (root.children.length === 1 && root.children[0].children.length > 0)
+        ? root.children[0]
+        : root;
+
+      const slotGroups = {};
+      for (const obj of assemblyNode.children) {
+        if (!obj.name) continue;
+        const slot = getExplodeSlotKey(obj.name);
+        if (!slot) continue;
+        if (!slotGroups[slot]) slotGroups[slot] = [];
+        slotGroups[slot].push(obj);
+      }
+
+      // Compute combined world Box3 per logical slot
+      const slotStats = {};
+      const tmpBox = new THREE.Box3();
+      for (const [slot, objs] of Object.entries(slotGroups)) {
+        const unionBox = new THREE.Box3();
+        for (const o of objs) {
+          tmpBox.setFromObject(o);
+          unionBox.union(tmpBox);
+        }
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        unionBox.getSize(size);
+        unionBox.getCenter(center);
+        slotStats[slot] = { objs, box: unionBox, size, center };
+      }
+
+      const rows = [
+        ['SUPPORT', 'JACKET', 'VESSEL', 'COVER', 'CLAMPS'],
+        ['AGITATOR', 'LANTERN', 'SEAL', 'MOTOR', 'BARRIER'],
+        ['N1_COVER', 'N4_LIGHT', 'GASKETS', 'FASTENERS', 'VALVE_BODY', 'VALVE_PLUG'],
+      ];
+
+      const minGap = Math.max(0.24, currentMaxW * 0.24);
+      const rowMetrics = [];
+      for (const rowSlots of rows) {
+        const present = rowSlots.filter((s) => slotStats[s]);
+        if (!present.length) continue;
+        let totalW = 0;
+        let maxD = 0;
+        for (let i = 0; i < present.length; i++) {
+          const st = slotStats[present[i]];
+          totalW += Math.max(0.22, st.size.x);
+          if (i > 0) totalW += minGap;
+          maxD = Math.max(maxD, Math.max(0.22, st.size.z));
+        }
+        rowMetrics.push({ present, totalW, maxD });
+      }
+
+      const totalDepth = rowMetrics.reduce((acc, r) => acc + r.maxD, 0) + minGap * Math.max(0, rowMetrics.length - 1);
+      let curZ = -totalDepth * 0.5;
+      let maxExtent = 2.0;
+
+      for (let ri = 0; ri < rowMetrics.length; ri++) {
+        const { present, totalW, maxD } = rowMetrics[ri];
+        const rowCenterZ = curZ + maxD * 0.5;
+        let curX = -totalW * 0.5;
+
+        for (const slot of present) {
+          const st = slotStats[slot];
+          const slotW = Math.max(0.22, st.size.x);
+          const targetCenterX = curX + slotW * 0.5;
+          const targetCenterZ = rowCenterZ;
+
+          const dx = targetCenterX - st.center.x;
+          const dz = targetCenterZ - st.center.z;
+          const dy = -st.box.min.y; // Rests flat on floor Y = 0
+          const lift = (ri === 1 ? 0.38 : 0.22) * currentScaleH;
+
+          for (const o of st.objs) {
+            explodeTargets[o.name] = { dx, dy, dz, lift };
+          }
+          maxExtent = Math.max(maxExtent, Math.abs(targetCenterX) + slotW * 0.65, Math.abs(targetCenterZ) + maxD * 0.65);
+          curX += slotW + minGap;
+        }
+        curZ += maxD + minGap;
+      }
+      explodeFloorSpan = Math.max(4.0, Math.ceil(maxExtent * 2.35));
+    }
+
+    function setBusy(busy, msg) {
+      statusDot.classList.toggle('busy', busy);
+      statusText.textContent = msg;
+    }
+
+    function getModelHeightMeters(spec) {
+      const d = spec.dimensions_mm;
+      if (spec.construction && spec.construction !== 'AE_CLAMPED_JACKET') {
+        return (d.z_drive + d.h_drive) * 0.001;
+      }
+      return (d.h6_min + d.h4 + d.h2 + d.h3 + d.h_drive) * 0.001;
+    }
+
+    function updateGridAndFraming(spec) {
+      const d = spec.dimensions_mm;
+      const totalH = getModelHeightMeters(spec);
+      const maxW = Math.max(d.d7 || d.d2, d.d2) * 0.001;
+      currentMaxW = maxW;
+      currentScaleH = Math.max(1.0, totalH / 2.6);
+      currentClipHalfW = maxW * 0.58;
+
+      scene.remove(grid);
+      grid.geometry.dispose();
+      grid.material.dispose();
+      const gridSize = Math.max(6, Math.ceil(Math.max(maxW * 2.6, explodeFloorSpan)));
+      grid = new THREE.GridHelper(gridSize, 28, 0x9b92ad, 0xdcd7e8);
+      scene.add(grid);
+
+      const dist = Math.max(totalH * 1.15, maxW * 1.85);
+      defaultTarget.set(0, totalH * 0.46, 0);
+      defaultCamPos.set(-dist * 0.78, totalH * 0.68, dist * 0.85);
+      controls.target.copy(defaultTarget);
+      camera.position.copy(defaultCamPos);
+      controls.update();
+    }
+
+    function buildFluidMesh(spec) {
+      if (fluidMesh) {
+        scene.remove(fluidMesh);
+        fluidMesh.geometry.dispose();
+        fluidMesh.material.dispose();
+        fluidMesh = null;
+      }
+      fluidSpec = spec;
+      const d = spec.dimensions_mm;
+      const r = (d.d1 / 2 - 8) * 0.001;
+      const isMonobloc = spec.construction && spec.construction !== 'AE_CLAMPED_JACKET';
+      const maxH = isMonobloc
+        ? Math.max(0.2, (d.h1 - d.hR * 1.65) * 0.001)
+        : (d.h1 * 0.92) * 0.001;
+      const geom = new THREE.CylinderGeometry(r, r * 0.94, maxH, 36, 12, false);
+      fluidBaseGeom = geom.attributes.position.array.slice();
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: 0x06b6d4,
+        transparent: true,
+        opacity: 0.40,
+        roughness: 0.12,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+        clippingPlanes: [clipPlane],
+      });
+      fluidMesh = new THREE.Mesh(geom, mat);
+      updateFluidTransform(0);
+      scene.add(fluidMesh);
+    }
+
+    function updateFluidTransform(timeSec) {
+      if (!fluidMesh || !fluidSpec) return;
+      const visible = state.fillPct > 1 && state.explodePct < 8;
+      fluidMesh.visible = visible;
+      if (!visible) return;
+      const d = fluidSpec.dimensions_mm;
+      const isMonobloc = fluidSpec.construction && fluidSpec.construction !== 'AE_CLAMPED_JACKET';
+      const botY = isMonobloc
+        ? (d.z_bot_crown + d.hR * 0.55) * 0.001
+        : (d.h6_min + d.h4 + 45) * 0.001;
+      const maxH = isMonobloc
+        ? Math.max(0.2, (d.h1 - d.hR * 1.65) * 0.001)
+        : (d.h1 * 0.92) * 0.001;
+      const scaleY = state.fillPct / 100;
+      fluidMesh.scale.set(1, scaleY, 1);
+      fluidMesh.position.y = botY + (maxH * scaleY) / 2;
+
+      const pos = fluidMesh.geometry.attributes.position;
+      const arr = pos.array;
+      const base = fluidBaseGeom;
+      const omega = (state.playing ? state.rpm : 0) / 240;
+      const rMax = (d.d1 / 2) * 0.001;
+      const dipScale = Math.min(0.22, 0.07 * currentScaleH);
+      for (let i = 0; i < arr.length; i += 3) {
+        const bx = base[i], by = base[i + 1], bz = base[i + 2];
+        if (by > maxH * 0.45) {
+          const rad = Math.hypot(bx, bz) / rMax;
+          const dip = (1 - rad * rad) * dipScale * omega;
+          const wave = Math.sin(Math.atan2(bz, bx) * 3 - timeSec * 6 * omega) * 0.008 * omega;
+          arr[i + 1] = by - dip + wave;
+        }
+      }
+      pos.needsUpdate = true;
+      fluidMesh.geometry.computeVertexNormals();
+    }
+
+    function showCallout(tag, title, specText, clientX, clientY) {
+      const rect = host.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      hcTagEl.textContent = tag;
+      hcTitleEl.textContent = title;
+      hcSpecEl.textContent = specText;
+      calloutEl.style.display = 'block';
+      const cw = calloutEl.offsetWidth || 240;
+      const ch = calloutEl.offsetHeight || 72;
+      const left = x + 18 + cw > rect.width - 10 ? Math.max(10, x - cw - 14) : x + 18;
+      const top = y + 14 + ch > rect.height - 10 ? Math.max(10, y - ch - 10) : y + 14;
+      calloutEl.style.left = `${left}px`;
+      calloutEl.style.top = `${top}px`;
+    }
+
+    function hideCallout() {
+      calloutEl.style.display = 'none';
+    }
+
+    function describePartName(partName, spec) {
+      if (!spec || !partName) return null;
+      const d = spec.dimensions_mm;
+      const isMonobloc = spec.construction && spec.construction !== 'AE_CLAMPED_JACKET';
+      const thermalKey = isMonobloc ? 'Half Coil' : 'Jacket';
+      const thermalRating = spec.design_ratings[thermalKey] || spec.design_ratings.Jacket;
+
+      if (partName.includes('Lower_Vessel_Body') || partName.includes('Monobloc_Vessel_Body')) {
+        return {
+          tag: '01 · PRESSURE VESSEL',
+          title: isMonobloc ? 'Monobloc Glass-Lined Vessel & Baffles' : 'Lower Glass-Lined Body & OptiMix® Baffles',
+          spec: `ID d1 = ${d.d1} mm · Vol ${spec.nominal_capacity_l.toLocaleString()} / ${spec.total_capacity_l.toLocaleString()} L · ${spec.baffle_tiers ? `${spec.baffle_tiers}×3` : '3'} Wall Baffles (f = ${d.f} mm) · ${spec.design_ratings.Inside.pressure_bar} bar`,
+        };
+      }
+      if (partName.includes('Upper_Cover_Head') || partName.includes('CE_500mm_Cover_Head')) {
+        return {
+          tag: '02 · TOP CLOSURE',
+          title: partName.includes('CE_500mm') ? 'CE 500 mm Domed Cover' : 'Upper Torispherical Head & Nozzles',
+          spec: `Glass-Lined DD 3009 · DIN 28136 Nozzles · ${spec.design_ratings.Inside.temperature_c} °C`,
+        };
+      }
+      if (partName.includes('C_Clamps')) {
+        return {
+          tag: '03 · FLANGE CLAMPING',
+          title: 'Forged Body-Flange C-Clamps',
+          spec: 'Forged Zinc-Plated Steel Clamps w/ Vertical Studs & DIN 934 Hex Nuts',
+        };
+      }
+      if (partName.includes('Nozzle_Fasteners')) {
+        return {
+          tag: '04 · BOLTING & HARDWARE',
+          title: 'DIN 933 Hex Bolts, Blind Covers & Probes',
+          spec: '316L Stainless Steel Hex Bolts, Washers, Nuts & Blind Shipping Covers',
+        };
+      }
+      if (partName.includes('PTFE_Envelope_Gaskets')) {
+        return {
+          tag: '05 · SEALING',
+          title: 'PTFE Envelope Flange Gaskets',
+          spec: 'Chemically Inert PTFE Gaskets Across Body & Nozzle Mating Faces',
+        };
+      }
+      if (partName.includes('N1_Handhole') || partName.includes('N1_Manhole') || partName.includes('SightGlass')) {
+        const n1 = spec.nozzles.N1 || {};
+        const sz = n1.shape === 'oval_350x450' ? '350×450 mm Oval' : `DN ${n1.dn || '—'}`;
+        return {
+          tag: '06 · MANWAY / SIGHT GLASS (N1)',
+          title: 'N1 Inspection Cover & Borosilicate Lens',
+          spec: `${sz} · Tilt β = ${n1.beta_deg || 0}° · Davit Hinge & 6-Screw Sight Bezel`,
+        };
+      }
+      if (partName.includes('LightGlass')) {
+        const lk = spec.nozzles.N4 ? 'N4' : (spec.nozzles.N5 ? 'N5' : 'N6');
+        const ln = spec.nozzles[lk] || {};
+        return {
+          tag: `07 · LUMINAIRE (${lk})`,
+          title: `${lk} Sight-Light Glass Assembly`,
+          spec: `DN ${ln.dn || '—'} · Finned 316L Housing, Switch Boss & Brass M20 Gland`,
+        };
+      }
+      if (partName.includes('Jacket') || partName.includes('Half_Coil')) {
+        return {
+          tag: isMonobloc ? '08 · HALF-COIL JACKET' : '08 · HEATING / COOLING JACKET',
+          title: isMonobloc ? 'External Half-Coil Heating / Cooling Jacket' : 'Full-Wall Heating / Cooling Jacket',
+          spec: `OD d2 = ${d.d2} mm · ${spec.jacket_capacity_l} L · Area ${spec.heating_area_m2} m² · ${thermalRating.pressure_bar} bar (${thermalRating.temperature_c} °C)`,
+        };
+      }
+      if (partName.includes('Support')) {
+        return {
+          tag: '09 · SUPPORT STRUCTURE',
+          title: isMonobloc ? 'Welded Flanged Support Ring & Gussets' : 'Support Legs, Side Lugs & Ring',
+          spec: isMonobloc
+            ? `Ring OD d7 = ${d.d7} mm · h5 min = ${d.h5_min} mm · h6 min = ${d.h6_min} mm`
+            : `4× Legs (h6 = ${d.h6_min} mm) · Lugs ${d.lug_A}×${d.lug_B} mm (h7 = ${d.h7_min} mm)${d.d7 ? ` · Ring d7 = ${d.d7} mm` : ''}`,
+        };
+      }
+      if (partName.includes('MDL_Lantern') || partName.includes('Mechanical_Seal')) {
+        return {
+          tag: '10 · AGITATOR DRIVE & SEAL',
+          title: 'MDL Drive Lantern, Gearbox & Double Mech. Seal',
+          spec: `MDL ${d.mdl_type} · Open Lantern Stool · 316L Double Cartridge Mechanical Seal`,
+        };
+      }
+      if (partName.includes('Thermosyphon') || partName.includes('Gauge') || partName.includes('Brass')) {
+        return {
+          tag: '11 · SEAL BARRIER SYSTEM',
+          title: 'Thermosyphon Barrier Pot, Gauge & Tubing',
+          spec: 'Pressurized Barrier Fluid Vessel, Dial Gauge & Swept 316L Cooling Loops',
+        };
+      }
+      if (partName.includes('Electric_Motor')) {
+        return {
+          tag: '12 · ELECTRIC MOTOR',
+          title: 'IEC B5 TEFC Finned Induction Motor',
+          spec: `MDL ${d.mdl_type} Drive · Total Drive Height h* = ${d.h_drive} mm · Lifting Eyebolts & Terminal Box`,
+        };
+      }
+      if (partName.includes('Agitator') || partName.includes('Coupling')) {
+        return {
+          tag: '13 · AGITATOR ROTOR',
+          title: 'Split Coupling, Shaft & OptiMix® Impeller',
+          spec: `Impeller Dia ${isMonobloc ? `d5 = ${d.d5}` : `d4 = ${d.d4}`} mm · Glass-Lined Shaft`,
+        };
+      }
+      if (partName.includes('Valve')) {
+        return {
+          tag: '14 · BOTTOM OUTLET VALVE (L)',
+          title: 'Flush-Bottom Ram Outlet Valve & Actuator',
+          spec: `Nozzle L = DN ${d.dn_L} · 45° Discharge Flange · 4-Tie-Rod Pneumatic Actuator & PTFE Plug`,
+        };
+      }
+      return null;
+    }
+
+    function buildPins(spec) {
+      labelsEl.innerHTML = '';
+      pins = [];
+      hoveredPin = null;
+      hideCallout();
+      const d = spec.dimensions_mm;
+      const isMonobloc = spec.construction && spec.construction !== 'AE_CLAMPED_JACKET';
+      const thermalKey = isMonobloc ? 'Half Coil' : 'Jacket';
+      const thermalRating = spec.design_ratings[thermalKey] || spec.design_ratings.Jacket;
+
+      const addPin = (tag, title, specText, x, y, z) => {
+        const el = document.createElement('div');
+        el.className = 'pin';
+        el.dataset.tag = tag;
+        el.addEventListener('mouseenter', (e) => {
+          hoveredPin = { tag, title, specText, el };
+          el.classList.add('is-active');
+          showCallout(tag, title, specText, e.clientX, e.clientY);
+        });
+        el.addEventListener('mousemove', (e) => {
+          if (hoveredPin && hoveredPin.el === el) {
+            showCallout(tag, title, specText, e.clientX, e.clientY);
+          }
+        });
+        el.addEventListener('mouseleave', () => {
+          el.classList.remove('is-active');
+          if (hoveredPin && hoveredPin.el === el) {
+            hoveredPin = null;
+            hideCallout();
+          }
+        });
+        labelsEl.appendChild(el);
+        pins.push({ el, pos: new THREE.Vector3(x, y, z), tag, title, specText });
+      };
+
+      if (!isMonobloc) {
+        const zLFace = d.h6_min * 0.001;
+        const zJacketBot = (d.h6_min + d.h4) * 0.001;
+        const zParting = (d.h6_min + d.h4 + d.h1) * 0.001;
+        const zCrown = (d.h6_min + d.h4 + d.h2) * 0.001;
+        const zDrive = zCrown + d.h3 * 0.001;
+        const zMotorTop = zDrive + d.h_drive * 0.001;
+        const rJacket = d.d2 * 0.0005;
+
+        // Top drive & seal assemblies
+        addPin('MOTOR · M', `TEFC Drive Motor (MDL ${d.mdl_type})`, `IEC B5 Finned Motor · Height h* = ${d.h_drive} mm · Eyebolts & Cable Glands`, 0, zMotorTop - 0.16, 0);
+        addPin('BARRIER', 'Thermosyphon Seal Barrier System', 'Pressurized Barrier Vessel, Dial Pressure Gauge & Double-Bent 316L Loops', (d.dn_M * 0.0005 + 0.16), zDrive + d.h_drive * 0.00024, 0);
+        addPin(`M · DN ${d.dn_M}`, 'Central Agitator Nozzle & Mech. Seal', `DN ${d.dn_M} · Double Cartridge Mechanical Seal & Split Shaft Coupling`, 0, zDrive + 0.03, 0);
+        addPin(`L · DN ${d.dn_L}`, 'Bottom Flush-Outlet Ram Valve', `DN ${d.dn_L} · 45° Discharge Branch, 4-Rod Actuator & PTFE Plug (h6 = ${d.h6_min} mm)`, 0, zLFace - 0.06, 0);
+
+        // Nozzles N1..N10
+        for (const [k, n] of Object.entries(spec.nozzles)) {
+          const rad = (n.alpha_deg * Math.PI) / 180;
+          const ux = -Math.cos(rad);
+          const uz = -Math.sin(rad);
+          const r = n.R * 0.001;
+          const y = n.beta_deg > 0 ? zCrown + 0.05 : zParting + n.h13 * 0.001 + 0.02;
+          addPin(`${k} · DN ${n.dn}`, `${k} — ${n.allocation || 'Process Nozzle'}`, `DN ${n.dn} · R=${n.R} mm · α=${n.alpha_deg}°${n.beta_deg ? ` · Tilt β=${n.beta_deg}°` : ''} · h13=${n.h13} mm`, ux * r, y, uz * r);
+        }
+
+        // Body flange C-clamps, vessel baffles & impeller
+        addPin('CLAMPS', 'Body-Flange Forged C-Clamps & PTFE Gasket', `Clamped Cover Joint · Design ${spec.design_ratings.Inside.pressure_bar} bar · ${spec.design_ratings.Inside.temperature_c} °C`, -rJacket - 0.05, zParting, 0);
+        addPin('JACKET', 'Heating / Cooling Full Jacket', `OD d2 = ${d.d2} mm · ${spec.jacket_capacity_l} L · Area ${spec.heating_area_m2} m² · ${thermalRating.pressure_bar} bar`, rJacket + 0.01, (zJacketBot + zParting) * 0.5, 0);
+        addPin(`IMPELLER · d4`, `OptiMix® 3-Blade Impeller & Baffles`, `Impeller Dia d4 = ${d.d4} mm · 3× Hydroformed Wall Baffles (f = ${d.f} mm)`, 0, zJacketBot + 0.14, 0);
+
+        // Jacket nozzles N11, N15, N16 & Temp Pad
+        for (const [k, jn] of Object.entries(spec.jacket_nozzles)) {
+          const rad = (jn.alpha_deg * Math.PI) / 180;
+          const ux = -Math.cos(rad);
+          const uz = -Math.sin(rad);
+          if (k === 'N11') {
+            addPin(`N11 · DN ${jn.dn}`, 'N11 — Jacket Bottom Feed / Drain', `DN ${jn.dn} · Orientation α=${jn.alpha_deg}°`, ux * d.d2 * 0.00024, zLFace + 0.02, uz * d.d2 * 0.00024);
+          } else {
+            const y = k === 'N15' ? zParting - 0.14 : zJacketBot + 0.20;
+            addPin(`${k} · DN ${jn.dn}`, `${k} — Jacket Side Nozzle`, `DN ${jn.dn} · Orientation α=${jn.alpha_deg}°`, ux * (rJacket + 0.11), y, uz * (rJacket + 0.11));
+          }
+        }
+        if (spec.nominal_capacity_l >= 160) {
+          addPin('TP · Pt100', 'Temperature Pad & Pt100 Probe', 'Lower Head Thermowell Boss w/ Hex Compression Gland', rJacket * 0.72, zJacketBot + 0.02, 0);
+        }
+
+        // Supports: Legs, Lugs & optional Ring d7
+        const legAng = (45 * Math.PI) / 180;
+        const rLeg = rJacket * 0.68;
+        addPin('SUPPORT LEGS', '4× Tubular Support Legs & Bell Feet', `Clearance h6 min = ${d.h6_min} mm · Hex Leveling Spindles & 4-Bolt Footplates`, -Math.cos(legAng) * rLeg, zLFace * 0.45, -Math.sin(legAng) * rLeg);
+        const rLug = rJacket + d.lug_A * 0.0006;
+        const zLug = zParting - d.h7_min * 0.001;
+        addPin('SUPPORT LUGS', `4× Side Mounting Lugs (${d.lug_A}×${d.lug_B} mm)`, `Bearing Elevation h7 min = ${d.h7_min} mm · Upward Triangular Gussets`, -Math.cos(legAng) * rLug, zLug + 0.04, -Math.sin(legAng) * rLug);
+        if (d.d7) {
+          addPin(`RING · d7`, `Flanged Support Ring (d7 = ${d.d7} mm)`, `h11 min = ${d.h11_min} mm · h12 min = ${d.h12_min} mm · 8× Radial Gussets`, d.d7 * 0.00048, (zLFace + d.h12_min * 0.001), 0);
+        }
+      } else {
+        const zDatum = d.z_datum * 0.001;
+        const zTopCrown = d.z_top_crown * 0.001;
+        const zDrive = d.z_drive * 0.001;
+        const zMotorTop = zDrive + d.h_drive * 0.001;
+        const zLFace = d.z_l_face * 0.001;
+        const zRingBot = (d.z_datum - d.h6_min) * 0.001;
+        const zBotTan = (d.z_bot_crown + d.hR) * 0.001;
+        const rJacket = d.d2 * 0.0005;
+
+        addPin('MOTOR · M', `TEFC Drive Motor (MDL ${d.mdl_type})`, `IEC B5 Finned Motor · Height h* = ${d.h_drive} mm · Eyebolts & Cable Glands`, 0, zMotorTop - Math.min(0.45, d.h_drive * 0.0002), 0);
+        addPin('BARRIER', 'Thermosyphon Seal Barrier System', 'Pressurized Barrier Vessel, Dial Pressure Gauge & Double-Bent 316L Loops', 0.22, zDrive + d.h_drive * 0.00022, 0);
+        addPin(`M · DN ${d.dn_M}`, 'Central Agitator Nozzle & Mech. Seal', `DN ${d.dn_M} · Double Cartridge Mechanical Seal & Split Coupling`, 0, zDrive + 0.04, 0);
+        addPin(`L · DN ${d.dn_L}`, 'Bottom Flush-Outlet Ram Valve', `DN ${d.dn_L} · 45° Discharge Branch, 4-Rod Actuator & PTFE Plug`, 0, zLFace - 0.05, 0);
+
+        for (const [k, n] of Object.entries(spec.nozzles)) {
+          const rad = (n.alpha_deg * Math.PI) / 180;
+          const ux = -Math.cos(rad);
+          const uz = -Math.sin(rad);
+          const r = n.R * 0.001;
+          const labelDim = n.shape === 'oval_350x450' ? '350×450 mm' : `DN ${n.dn}`;
+          const y = k === 'N1' ? zTopCrown + 0.05 : zDatum + n.h13 * 0.001 + 0.03;
+          addPin(`${k} · ${labelDim}`, `${k} — ${n.allocation || 'Process Nozzle'}`, `${labelDim} · R=${n.R} mm · α=${n.alpha_deg}°${n.beta_deg ? ` · Tilt β=${n.beta_deg}°` : ''} · h13=${n.h13} mm`, ux * r, y, uz * r);
+        }
+
+        // Half-coil jacket, support ring, baffles & impeller, temp pad
+        addPin('HALF-COIL', 'External Half-Coil Heating / Cooling Jacket', `OD d2 = ${d.d2} mm · ${spec.jacket_capacity_l} L · Area ${spec.heating_area_m2} m² · ${thermalRating.pressure_bar} bar (${thermalRating.temperature_c} °C)`, rJacket + 0.01, (zBotTan + zRingBot) * 0.5, 0);
+        addPin(`RING · d7`, `Flanged Support Ring & Radial Gussets`, `Ring OD d7 = ${d.d7} mm · h5 min = ${d.h5_min} mm · h6 min = ${d.h6_min} mm`, d.d7 * 0.00048, zRingBot + 0.02, 0);
+        addPin(`IMPELLER · d5`, `OptiMix® Impeller & ${spec.baffle_tiers}×3 Wall Baffles`, `Impeller Dia d5 = ${d.d5} mm · Wall Baffles (f = ${d.f} mm) · ${spec.design_ratings.Inside.pressure_bar} bar`, 0, zBotTan + 0.12, 0);
+
+        const tpAng = (145 * Math.PI) / 180;
+        addPin('TP · Pt100', 'Temperature Pad & Pt100 Thermowell', 'Lower Head Sensor Boss (α=145°) w/ Hex Compression Gland', -Math.cos(tpAng) * d.d1 * 0.00038, zBotTan - 0.12, -Math.sin(tpAng) * d.d1 * 0.00038);
+
+        const rOut = rJacket + 0.12;
+        const hc225 = (225 * Math.PI) / 180;
+        const hcUx = -Math.cos(hc225);
+        const hcUz = -Math.sin(hc225);
+        if (spec.jacket_nozzles.N11) {
+          addPin(`N11 · DN ${spec.jacket_nozzles.N11.dn}`, 'N11 — Half-Coil Top Inlet / Vent', `DN ${spec.jacket_nozzles.N11.dn} · α=${spec.jacket_nozzles.N11.alpha_deg}°`, hcUx * rOut, zRingBot - 0.10, hcUz * rOut);
+        }
+        if (spec.jacket_nozzles.N13) {
+          addPin(`N13/N14 · DN ${spec.jacket_nozzles.N13.dn}`, 'N13/N14 — Half-Coil Lower Feed / Return', `DN ${spec.jacket_nozzles.N13.dn} · Dual Side Connections (α≈225°)`, hcUx * rOut, zBotTan + 0.08, hcUz * rOut);
+        }
+        if (spec.jacket_nozzles.N12) {
+          addPin(`N12 · DN ${spec.jacket_nozzles.N12.dn}`, 'N12 — Half-Coil Bottom Drain', `DN ${spec.jacket_nozzles.N12.dn} · α=${spec.jacket_nozzles.N12.alpha_deg}°`, d.d1 * 0.0003, zLFace - 0.04, 0);
+        }
+      }
+    }
+
+    function applyVisualStates() {
+      const t = state.explodePct / 100;
+      const ease = t * t * (3 - 2 * t);
+      const liftPhase = Math.sin(t * Math.PI);
+
+      for (const [name, obj] of Object.entries(namedNodes)) {
+        const bp = basePos[name] || { x: 0, y: 0, z: 0 };
+        const tgt = explodeTargets[name];
+        const dx = tgt ? tgt.dx * ease : 0;
+        const dz = tgt ? tgt.dz * ease : 0;
+        const dy = tgt ? (tgt.dy * t + tgt.lift * liftPhase) : 0;
+        const valveExtra = name === 'Bottom_Valve_Plug' ? -(state.valveOpenPct / 100) * 0.045 * (1 - t) : 0;
+
+        obj.position.set(bp.x + dx, bp.y + dy + valveExtra, bp.z + dz);
+
+        obj.traverse((child) => {
+          if (child.isMesh && child.material) {
+            child.material.clippingPlanes = [clipPlane];
+            const isShell =
+              name === '08_Heating_Cooling_Jacket' ||
+              name === '08_Half_Coil_Jacket' ||
+              name === '01_Lower_Vessel_Body' ||
+              name === '01_Monobloc_Vessel_Body' ||
+              name === '02_Upper_Cover_Head' ||
+              name === '02_CE_500mm_Cover_Head' ||
+              name === 'Heating_Jacket' ||
+              name === 'Vessel_Lower_Body' ||
+              name === 'Vessel_Upper_Head';
+            if (isShell) {
+              if (state.xray) {
+                child.material.transparent = true;
+                child.material.opacity = (name.includes('Jacket') || name.includes('Coil')) ? 0.20 : 0.30;
+                child.material.depthWrite = false;
+              } else {
+                child.material.transparent = false;
+                child.material.opacity = 1.0;
+                child.material.depthWrite = true;
+              }
+            }
+          }
+        });
+      }
+      // Hide assembly-only marker pins while disassembled on the ground (raycast mesh hover remains active!)
+      labelsEl.style.display = (state.showLabels && state.explodePct < 5) ? 'block' : 'none';
+      renderer.shadowMap.needsUpdate = true;
+    }
+
+    function updateClipFromSlider() {
+      if (state.clipPct >= 99) {
+        clipPlane.constant = 100;
+        document.getElementById('val-clip').textContent = 'Off';
+      } else {
+        const x = (state.clipPct / 100) * currentClipHalfW;
+        clipPlane.constant = x;
+        document.getElementById('val-clip').textContent = `${Math.round(x * 1000)} mm`;
+      }
+    }
+
+    async function loadModel(modelId) {
+      const spec = state.catalog.find((m) => m.model_id === modelId);
+      if (!spec) return;
+      activeSpec = spec;
+      state.activeId = modelId;
+      state.activeSeriesId = spec.series_id || state.activeSeriesId;
+      renderSeriesTabs();
+      renderSizeGrid();
+      renderSpecsTable(spec);
+
+      setBusy(true, `Loading ${spec.display_name}...`);
+      let cacheBust = spec.glb_version ? `v=${spec.glb_version}` : `t=${Date.now()}`;
+      if (!spec.available_exports.glb && !isStaticHost) {
+        setBusy(true, `Building CAD & GLB for ${spec.display_name} (~45s)...`);
+        await fetch(`/api/generate/${modelId}`, { method: 'POST' });
+        spec.available_exports.glb = true;
+        spec.available_exports.step = true;
+        spec.available_exports.stl = true;
+        cacheBust = `t=${Date.now()}`;
+      }
+
+      const loader = new GLTFLoader();
+      const loadGlb = (url) => new Promise((resolve, reject) => {
+        loader.load(
+          url,
+          resolve,
+          (evt) => {
+            if (evt.lengthComputable && evt.total > 0) {
+              const pct = Math.min(99, Math.round((evt.loaded / evt.total) * 100));
+              setBusy(true, `Downloading ${spec.display_name} (${pct}%)...`);
+            }
+          },
+          reject
+        );
+      });
+
+      const primaryGlbUrl = isStaticHost
+        ? `./SuperExport/${modelId}/${modelId}.glb?${cacheBust}`
+        : `/exports/${modelId}/${modelId}.glb?${cacheBust}`;
+      let gltf;
+      try {
+        gltf = await loadGlb(primaryGlbUrl);
+      } catch (err) {
+        if (!isStaticHost) throw err;
+        gltf = await loadGlb(`https://raw.githubusercontent.com/psgyasidenteh/ReactorRCP/main/SuperExport/${modelId}/${modelId}.glb`);
+      }
+
+      setBusy(true, `Preparing WebGL scene for ${spec.display_name}...`);
+      if (reactorRoot) {
+        reactorRoot.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.geometry?.dispose();
+            obj.material?.dispose();
+          }
+        });
+        scene.remove(reactorRoot);
+      }
+      reactorRoot = gltf.scene;
+      namedNodes = {};
+      basePos = {};
+      const NO_SHADOW_CAST = new Set([
+        '04_Nozzle_Fasteners_Hex_Bolts',
+        '05_PTFE_Envelope_Gaskets',
+        '15_Brass_Instrument_Fittings',
+        '03_Body_Flange_C_Clamps',
+        '03_Cover_Flange_C_Clamps',
+      ]);
+      const SHELL_NAMES = new Set([
+        '08_Heating_Cooling_Jacket',
+        '08_Half_Coil_Jacket',
+        '01_Lower_Vessel_Body',
+        '01_Monobloc_Vessel_Body',
+        '02_Upper_Cover_Head',
+        '02_CE_500mm_Cover_Head',
+        'Heating_Jacket',
+        'Vessel_Lower_Body',
+        'Vessel_Upper_Head',
+      ]);
+      reactorRoot.traverse((obj) => {
+        if (obj.isMesh) {
+          const skipShadow = NO_SHADOW_CAST.has(obj.name) || NO_SHADOW_CAST.has(obj.parent?.name);
+          obj.castShadow = !skipShadow;
+          obj.receiveShadow = true;
+          if (SHELL_NAMES.has(obj.name) || SHELL_NAMES.has(obj.parent?.name)) {
+            obj.material = obj.material.clone();
+          }
+        }
+        if (obj.name) {
+          namedNodes[obj.name] = obj;
+          basePos[obj.name] = { x: obj.position.x, y: obj.position.y, z: obj.position.z };
+        }
+      });
+      scene.add(reactorRoot);
+      const totalH = getModelHeightMeters(spec);
+      currentMaxW = Math.max(spec.dimensions_mm.d7 || spec.dimensions_mm.d2, spec.dimensions_mm.d2) * 0.001;
+      currentScaleH = Math.max(1.0, totalH / 2.6);
+      computeExplodeTargets(reactorRoot);
+      updateGridAndFraming(spec);
+      updateClipFromSlider();
+      buildFluidMesh(spec);
+      buildPins(spec);
+      applyVisualStates();
+      renderer.shadowMap.needsUpdate = true;
+
+      setBusy(false, `${spec.display_name} (${spec.nominal_capacity_l.toLocaleString()} L) Ready`);
+    }
+
+    function renderSeriesTabs() {
+      const el = document.getElementById('series-tabs');
+      el.innerHTML = '';
+      for (const s of state.series) {
+        const btn = document.createElement('button');
+        btn.className = 'series-btn' + (s.series_id === state.activeSeriesId ? ' active' : '');
+        btn.innerHTML = `
+          <div>
+            <span class="s-title">${s.series_name}</span>
+            <span class="s-sub">${s.subtitle}</span>
+          </div>
+          <span class="s-cnt">${s.model_ids.length} UNITS</span>
+        `;
+        btn.onclick = () => {
+          state.activeSeriesId = s.series_id;
+          renderSeriesTabs();
+          renderSizeGrid();
+          if (!s.model_ids.includes(state.activeId)) {
+            loadModel(s.model_ids[0]);
+          }
+        };
+        el.appendChild(btn);
+      }
+    }
+
+    function renderSizeGrid() {
+      const gridEl = document.getElementById('size-grid');
+      gridEl.innerHTML = '';
+      const activeSeries = state.series.find((s) => s.series_id === state.activeSeriesId);
+      const allowedIds = activeSeries ? new Set(activeSeries.model_ids) : null;
+      for (const m of state.catalog) {
+        if (allowedIds && !allowedIds.has(m.model_id)) continue;
+        const btn = document.createElement('button');
+        btn.className = 'size-btn' + (m.model_id === state.activeId ? ' active' : '');
+        const tag = m.model_id.startsWith('OPX_CE_') ? 'CE' : (m.model_id.startsWith('OPX_BE_') ? 'BE' : 'AE');
+        btn.innerHTML = `<span>${tag} ${m.nominal_capacity_l}</span><span class="sub">d1=${m.dimensions_mm.d1}</span>`;
+        btn.onclick = () => loadModel(m.model_id);
+        gridEl.appendChild(btn);
+      }
+    }
+
+    function renderSpecsTable(spec) {
+      const d = spec.dimensions_mm;
+      const isMonobloc = spec.construction && spec.construction !== 'AE_CLAMPED_JACKET';
+      const thermalKey = isMonobloc ? 'Half Coil' : 'Jacket';
+      const thermalRating = spec.design_ratings[thermalKey] || spec.design_ratings.Jacket;
+
+      const tagEl = document.getElementById('ds-eq-tag');
+      const titleEl = document.getElementById('ds-model-title');
+      const subEl = document.getElementById('ds-model-sub');
+      tagEl.textContent = `TAG: ${spec.model_id}`;
+      titleEl.textContent = spec.display_name;
+      subEl.textContent = isMonobloc
+        ? `Monobloc Welded Vessel · Half-Coil Jacket · ${spec.series_name || 'OPX BE / CE'}`
+        : `Clamped Cover Vessel · Full Jacket · ${spec.series_name || 'OPX AE 63–630'}`;
+      [tagEl, titleEl, subEl].forEach((el) => {
+        el.classList.remove('glass-in');
+        void el.offsetWidth;
+        el.classList.add('glass-in');
+      });
+
+      const dsPane = document.querySelector('.datasheet-pane');
+      if (dsPane) {
+        dsPane.classList.remove('is-updating');
+        void dsPane.offsetWidth;
+        dsPane.classList.add('is-updating');
+      }
+
+      const kpis = [
+        ['Nominal / Total Vol.', `${spec.nominal_capacity_l.toLocaleString()} / ${spec.total_capacity_l.toLocaleString()} L`],
+        ['Heat Transfer Area', `${spec.heating_area_m2} m² (${spec.jacket_capacity_l} L)`],
+        ['Vessel Design P / T', `${spec.design_ratings.Inside.pressure_bar} bar · ${spec.design_ratings.Inside.temperature_c} °C`],
+        [`${thermalKey} P / T`, `${thermalRating.pressure_bar} bar · ${thermalRating.temperature_c} °C`],
+      ];
+      document.getElementById('ds-kpi-grid').innerHTML = kpis
+        .map(([lbl, val]) => `<div class="kpi-box"><div class="kpi-label">${lbl}</div><div class="kpi-val">${val}</div></div>`)
+        .join('');
+
+      const ratingRows = [
+        ['Construction Standard', 'DIN 28136 / EN 1092-1 PN10–16'],
+        ['Wetted Lining', 'Glass-Lined Steel (DD 3009)'],
+        ['Agitator Impeller', isMonobloc ? `OptiMix® Turbine (d5 = ${d.d5} mm)` : `OptiMix® 3-Blade (d4 = ${d.d4} mm)`],
+        ['Integral Wall Baffles', `${spec.baffle_tiers ? `${spec.baffle_tiers}×3` : '3'} Hydroformed (f = ${d.f} mm)`],
+        ['Drive Unit / Height h*', `MDL ${d.mdl_type} / ${d.h_drive} mm`],
+        ['Empty Mass (excl. drive)', `${spec.approx_weight_dan.toLocaleString()} daN`],
+      ];
+      document.getElementById('specs-ratings-table').innerHTML = ratingRows
+        .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+        .join('');
+
+      const dimRows = [
+        ['Inner Diameter (d1)', `${d.d1} mm`],
+        ['Outer Diameter (d2)', `${d.d2} mm`],
+        [isMonobloc ? 'Impeller Dia (d5)' : 'Impeller Dia (d4)', `${d.d5 || d.d4} mm`],
+        isMonobloc
+          ? ['Vessel Height (h1 / h1′)', `${d.h1}${d.h1_prime ? ` / ${d.h1_prime}` : ''} mm`]
+          : ['Shell / Overall (h1 / h2)', `${d.h1} / ${d.h2} mm`],
+        isMonobloc
+          ? ['Head / Nozzle Elev. (hR / h2 / h3)', `${d.hR} / ${d.h2} / ${d.h3} mm`]
+          : ['Drive / Bottom / Cover (h3 / h4 / h5)', `${d.h3} / ${d.h4} / ${d.h5} mm`],
+        isMonobloc
+          ? ['Support Ring (d7 / h5 / h6)', `${d.d7} / ${d.h5_min} / ${d.h6_min} mm`]
+          : ['Support System (d7 / h6)', d.d7 ? `Ring ${d.d7} mm · Legs ${d.h6_min} mm` : `4 Legs (h6 min = ${d.h6_min} mm)`],
+      ];
+      document.getElementById('specs-table').innerHTML = dimRows
+        .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+        .join('');
+
+      // Nozzle & Instrumentation Schedule
+      const schedRows = [
+        ['M', `DN ${d.dn_M}`, 'R=0 · Vert.', 'Agitator Drive & Mech. Seal'],
+        ['L', `DN ${d.dn_L}`, 'Bottom Axis', 'Flush-Bottom Outlet Valve'],
+      ];
+      for (const [nk, nv] of Object.entries(spec.nozzles || {})) {
+        const sizeStr = nv.shape === 'oval_350x450' ? '350×450' : `DN ${nv.dn}`;
+        const posStr = `R=${nv.R} · ${nv.alpha_deg}°${nv.beta_deg ? ` · β=${nv.beta_deg}°` : ''} · h13=${nv.h13}`;
+        schedRows.push([nk, sizeStr, posStr, nv.allocation || 'Process Free']);
+      }
+      for (const [jk, jv] of Object.entries(spec.jacket_nozzles || {})) {
+        schedRows.push([jk, `DN ${jv.dn}`, `α=${jv.alpha_deg}°`, jv.service || (jk === 'N11' ? 'Jacket Bottom Feed/Drain' : 'Jacket Side Nozzle')]);
+      }
+      if (spec.nominal_capacity_l >= 160) {
+        schedRows.push(['TP', 'Pt100 Pad', 'Lower Head', 'Temperature Sensor Probe']);
+      }
+
+      document.getElementById('nozzle-sched-table').innerHTML =
+        '<thead><tr><th>Tag</th><th>Size</th><th>Pos (mm / °)</th><th>Service / Allocation</th></tr></thead><tbody>' +
+        schedRows
+          .map(([t, s, p, a]) => `<tr><td class="tag-col">${t}</td><td class="num-col">${s}</td><td class="num-col">${p}</td><td>${a}</td></tr>`)
+          .join('') +
+        '</tbody>';
+    }
+
+    // UI wiring
+    document.getElementById('btn-play').onclick = (e) => {
+      state.playing = !state.playing;
+      e.target.textContent = state.playing ? 'Pause Motor' : 'Start Motor';
+      e.target.classList.toggle('active', state.playing);
+    };
+    document.getElementById('btn-reset-cam').onclick = () => {
+      if (state.explodePct > 20) {
+        const d = Math.max(4.2, explodeFloorSpan * 0.92);
+        controls.target.set(0, currentScaleH * 0.35, 0);
+        camera.position.set(-d * 0.55, d * 0.72, d * 0.88);
+      } else {
+        camera.position.copy(defaultCamPos);
+        controls.target.copy(defaultTarget);
+      }
+      controls.update();
+    };
+    document.getElementById('btn-xray').onclick = (e) => {
+      state.xray = !state.xray;
+      e.target.classList.toggle('active', state.xray);
+      applyVisualStates();
+    };
+    document.getElementById('btn-labels').onclick = (e) => {
+      state.showLabels = !state.showLabels;
+      e.target.classList.toggle('active', state.showLabels);
+      applyVisualStates();
+    };
+    document.getElementById('sl-rpm').oninput = (e) => {
+      state.rpm = Number(e.target.value);
+      document.getElementById('val-rpm').textContent = `${state.rpm} RPM`;
+    };
+    document.getElementById('sl-valve').oninput = (e) => {
+      state.valveOpenPct = Number(e.target.value);
+      document.getElementById('val-valve').textContent = state.valveOpenPct === 0 ? 'Closed (0%)' : `Open (${state.valveOpenPct}%)`;
+      applyVisualStates();
+    };
+    document.getElementById('sl-fill').oninput = (e) => {
+      state.fillPct = Number(e.target.value);
+      document.getElementById('val-fill').textContent = `${state.fillPct}%`;
+    };
+    document.getElementById('sl-clip').oninput = (e) => {
+      state.clipPct = Number(e.target.value);
+      updateClipFromSlider();
+    };
+    document.getElementById('sl-explode').oninput = (e) => {
+      state.explodePct = Number(e.target.value);
+      document.getElementById('val-explode').textContent = `${state.explodePct}%`;
+      applyVisualStates();
+    };
+
+    document.querySelectorAll('.export-btn').forEach((btn) => {
+      const fmtSpan = btn.querySelector('.fmt');
+      const baseLabel = fmtSpan ? fmtSpan.textContent : '';
+      let doneTimer = null;
+      btn.onclick = () => {
+        const fmt = btn.dataset.fmt;
+        setBusy(true, `Preparing .${fmt.toUpperCase()} download for ${state.activeId}...`);
+        if (isStaticHost) {
+          const url = fmt === 'glb'
+            ? `./SuperExport/${state.activeId}/${state.activeId}.glb`
+            : `https://raw.githubusercontent.com/psgyasidenteh/ReactorRCP/main/SuperExport/${state.activeId}/${state.activeId}.${fmt}`;
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${state.activeId}.${fmt}`;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } else {
+          window.location.href = `/api/download/${state.activeId}/${fmt}`;
+        }
+        if (fmtSpan) {
+          clearTimeout(doneTimer);
+          btn.classList.add('is-done');
+          fmtSpan.innerHTML = `<svg class="glass-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.75l6 6 9-13.5"/></svg><span class="glass-in">Ready</span>`;
+          doneTimer = setTimeout(() => {
+            btn.classList.remove('is-done');
+            fmtSpan.innerHTML = `<span class="glass-in">${baseLabel}</span>`;
+          }, 1800);
+        }
+        setTimeout(() => setBusy(false, `${state.activeId} Ready`), 1200);
+      };
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (hoveredPin || !reactorRoot || !activeSpec) return;
+      if (e.buttons !== 0) {
+        hideCallout();
+        return;
+      }
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObject(reactorRoot, true);
+      if (hits.length > 0) {
+        if (state.explodePct < 5) {
+          const hitPt = hits[0].point;
+          let closestPin = null;
+          let closestDist = 0.12 * currentScaleH;
+          for (const p of pins) {
+            const d3 = p.pos.distanceTo(hitPt);
+            if (d3 < closestDist) {
+              closestDist = d3;
+              closestPin = p;
+            }
+          }
+          if (closestPin) {
+            showCallout(closestPin.tag, closestPin.title, closestPin.specText, e.clientX, e.clientY);
+            return;
+          }
+        }
+        const partName = hits[0].object.name || hits[0].object.parent?.name || '';
+        const info = describePartName(partName, activeSpec);
+        if (info) {
+          showCallout(info.tag, info.title, info.spec, e.clientX, e.clientY);
+          return;
+        }
+      }
+      hideCallout();
+    });
+
+    renderer.domElement.addEventListener('pointerleave', () => {
+      if (!hoveredPin) hideCallout();
+    });
+
+    function syncViewportSize() {
+      const w = host.clientWidth;
+      const h = host.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    window.addEventListener('resize', syncViewportSize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(syncViewportSize).observe(host);
+    }
+
+    document.querySelectorAll('.mob-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.mobView;
+        document.body.setAttribute('data-mobile-view', view);
+        document.querySelectorAll('.mob-tab').forEach((b) => b.classList.toggle('active', b === btn));
+        if (view === 'viewport') requestAnimationFrame(syncViewportSize);
+      });
+    });
+
+    const clock = new THREE.Clock();
+    const tmpVec = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      const elapsed = clock.elapsedTime;
+
+      if (state.playing && namedNodes.Agitator_Rotor) {
+        const radPerSec = (state.rpm * 2 * Math.PI) / 60;
+        namedNodes.Agitator_Rotor.rotation.y += radPerSec * dt;
+      }
+
+      updateFluidTransform(elapsed);
+
+      if (state.showLabels && pins.length) {
+        const w = host.clientWidth, h = host.clientHeight;
+        for (const p of pins) {
+          tmpVec.copy(p.pos).project(camera);
+          if (tmpVec.z > 1) {
+            p.el.style.display = 'none';
+          } else {
+            p.el.style.display = 'block';
+            p.el.style.left = `${(tmpVec.x * 0.5 + 0.5) * w}px`;
+            p.el.style.top = `${(-tmpVec.y * 0.5 + 0.5) * h}px`;
+          }
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    (async function boot() {
+      let data = null;
+      try {
+        const res = await fetch('/api/catalog');
+        if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+          data = await res.json();
+        }
+      } catch (_) {}
+      if (!data) {
+        isStaticHost = true;
+        const res = await fetch('./catalog.json');
+        data = await res.json();
+      }
+      state.series = data.series || [];
+      state.catalog = data.models || [];
+      await loadModel('OPX_AE_160');
+      animate();
+    })();
+  </script>
+</body>
+</html>

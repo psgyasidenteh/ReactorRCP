@@ -1,8 +1,8 @@
 """
-Synchronizes the static GitHub Pages bundle in docs/ from viewer/ and catalog specs:
-  - docs/index.html, docs/fonts/*, docs/icons/*, docs/vendor/*
-  - docs/catalog.json (all 20 models across OPX AE, CE, BE + series metadata)
-  - docs/.nojekyll
+Synchronizes static web deployment files for both root GitHub Pages (main / root)
+and docs/ (GitHub Actions / /docs):
+  - index.html, catalog.json, .nojekyll at repo root (referencing ./viewer/* and ./SuperExport/*)
+  - docs/index.html, docs/catalog.json, docs/.nojekyll, docs/fonts/*, docs/icons/*, docs/vendor/*
 """
 
 import json
@@ -17,16 +17,31 @@ def build_docs_bundle(root: Path = Path(".")) -> None:
     docs_dir = root / "docs"
     super_dir = root / "SuperExport"
 
+    src_html = (viewer_dir / "index.html").read_text(encoding="utf-8")
+
+    # Root entrypoint (used by GitHub Pages main / root and local static servers)
+    root_html = (
+        src_html
+        .replace("./fonts/", "./viewer/fonts/")
+        .replace("./icons/", "./viewer/icons/")
+        .replace("./vendor/", "./viewer/vendor/")
+    )
+    (root / "index.html").write_text(root_html, encoding="utf-8")
+    (root / ".nojekyll").write_text("", encoding="utf-8")
+
+    # docs/ bundle (used by GitHub Actions pages.yml and /docs fallback)
     docs_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(viewer_dir / "index.html", docs_dir / "index.html")
+    (docs_dir / "index.html").write_text(src_html, encoding="utf-8")
     (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
 
     for sub in ("fonts", "icons", "vendor"):
         src = viewer_dir / sub
         dst = docs_dir / sub
-        if dst.exists():
-            shutil.rmtree(dst)
-        shutil.copytree(src, dst)
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+        src_names = {p.name for p in src.iterdir()}
+        for existing in list(dst.iterdir()):
+            if existing.name not in src_names and existing.is_file():
+                existing.unlink()
 
     models = []
     for mid, spec in ALL_REACTORS_CATALOG.items():
@@ -48,8 +63,10 @@ def build_docs_bundle(root: Path = Path(".")) -> None:
         "series": SERIES_INFO,
         "models": models,
     }
-    (docs_dir / "catalog.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(f"Wrote docs/ bundle and catalog.json with {len(models)} models across {len(SERIES_INFO)} series.")
+    catalog_text = json.dumps(payload, indent=2)
+    (root / "catalog.json").write_text(catalog_text, encoding="utf-8")
+    (docs_dir / "catalog.json").write_text(catalog_text, encoding="utf-8")
+    print(f"Wrote root index.html + catalog.json and docs/ bundle with {len(models)} models across {len(SERIES_INFO)} series.")
 
 
 if __name__ == "__main__":
