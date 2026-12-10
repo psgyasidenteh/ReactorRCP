@@ -75,6 +75,8 @@ def _serve_compressed_file(base_dir: Path, filename: str, max_age: int = 86400):
             resp.headers["Content-Type"] = "image/svg+xml"
         elif target.suffix == ".png":
             resp.headers["Content-Type"] = "image/png"
+        elif target.suffix in (".jpg", ".jpeg"):
+            resp.headers["Content-Type"] = "image/jpeg"
         resp.headers["ETag"] = etag
         resp.headers["Cache-Control"] = "no-cache" if max_age <= 0 else f"public, max-age={max_age}"
         return resp

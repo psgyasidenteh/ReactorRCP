@@ -25,6 +25,14 @@ def build_docs_bundle(root: Path = Path(".")) -> None:
         .replace("./fonts/", "./viewer/fonts/")
         .replace("./icons/", "./viewer/icons/")
         .replace("./vendor/", "./viewer/vendor/")
+        .replace(
+            "https://reactrcp.psgyasi.workers.dev/icons/og-preview.jpg",
+            "https://psgyasidenteh.github.io/ReactorRCP/viewer/icons/og-preview.jpg",
+        )
+        .replace(
+            'content="https://reactrcp.psgyasi.workers.dev/"',
+            'content="https://psgyasidenteh.github.io/ReactorRCP/"',
+        )
     )
     (root / "index.html").write_text(root_html, encoding="utf-8")
     (root / ".nojekyll").write_text("", encoding="utf-8")
