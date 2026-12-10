@@ -1063,6 +1063,7 @@
     const statusDot = document.getElementById('status-dot');
     const statusText = document.getElementById('status-text');
     let activeSpec = null;
+    let isStaticHost = false;
     let hoveredPin = null;
     let hoveredMeshInfo = null;
     let lastPointer = { x: 0, y: 0, inside: false };
@@ -1693,7 +1694,7 @@
 
       setBusy(true, `Loading ${spec.display_name}...`);
       let cacheBust = spec.glb_version ? `v=${spec.glb_version}` : `t=${Date.now()}`;
-      if (!spec.available_exports.glb) {
+      if (!spec.available_exports.glb && !isStaticHost) {
         setBusy(true, `Building CAD & GLB for ${spec.display_name} (~45s)...`);
         await fetch(`/api/generate/${modelId}`, { method: 'POST' });
         spec.available_exports.glb = true;
@@ -1703,10 +1704,9 @@
       }
 
       const loader = new GLTFLoader();
-      const glbUrl = `/exports/${modelId}/${modelId}.glb?${cacheBust}`;
-      const gltf = await new Promise((resolve, reject) => {
+      const loadGlb = (url) => new Promise((resolve, reject) => {
         loader.load(
-          glbUrl,
+          url,
           resolve,
           (evt) => {
             if (evt.lengthComputable && evt.total > 0) {
@@ -1717,6 +1717,17 @@
           reject
         );
       });
+
+      const primaryGlbUrl = isStaticHost
+        ? `./SuperExport/${modelId}/${modelId}.glb?${cacheBust}`
+        : `/exports/${modelId}/${modelId}.glb?${cacheBust}`;
+      let gltf;
+      try {
+        gltf = await loadGlb(primaryGlbUrl);
+      } catch (err) {
+        if (!isStaticHost) throw err;
+        gltf = await loadGlb(`https://raw.githubusercontent.com/psgyasidenteh/ReactorRCP/main/SuperExport/${modelId}/${modelId}.glb`);
+      }
 
       setBusy(true, `Preparing WebGL scene for ${spec.display_name}...`);
       if (reactorRoot) {
@@ -1968,7 +1979,21 @@
       btn.onclick = () => {
         const fmt = btn.dataset.fmt;
         setBusy(true, `Preparing .${fmt.toUpperCase()} download for ${state.activeId}...`);
-        window.location.href = `/api/download/${state.activeId}/${fmt}`;
+        if (isStaticHost) {
+          const url = fmt === 'glb'
+            ? `./SuperExport/${state.activeId}/${state.activeId}.glb`
+            : `https://raw.githubusercontent.com/psgyasidenteh/ReactorRCP/main/SuperExport/${state.activeId}/${state.activeId}.${fmt}`;
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${state.activeId}.${fmt}`;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } else {
+          window.location.href = `/api/download/${state.activeId}/${fmt}`;
+        }
         if (fmtSpan) {
           clearTimeout(doneTimer);
           btn.classList.add('is-done');
@@ -2081,8 +2106,18 @@
     }
 
     (async function boot() {
-      const res = await fetch('/api/catalog');
-      const data = await res.json();
+      let data = null;
+      try {
+        const res = await fetch('/api/catalog');
+        if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+          data = await res.json();
+        }
+      } catch (_) {}
+      if (!data) {
+        isStaticHost = true;
+        const res = await fetch('./catalog.json');
+        data = await res.json();
+      }
       state.series = data.series || [];
       state.catalog = data.models || [];
       await loadModel('OPX_AE_160');

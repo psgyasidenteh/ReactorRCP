@@ -2,6 +2,8 @@
 
 A parametric **3D CAD catalog** and interactive **WebGL Engineering Studio** for glass-lined process reactors across **20 industrial sizes (63 L to 40,000 L)**.
 
+> **Live Web App:** **[https://psgyasidenteh.github.io/ReactorRCP/](https://psgyasidenteh.github.io/ReactorRCP/)**
+
 ---
 
 ## Features
@@ -57,12 +59,10 @@ ReactorRCP/
 ├── catalog/
 │   ├── specs/                # Datasheet dimensions & DIN EN 1092-1 flange schedules
 │   ├── cad/                  # Parametric build123d B-Rep assembly builders
-│   └── exporter/             # STEP / STL / GLB & metadata exporters
-├── viewer/
-│   ├── index.html            # Liquid-Glass Three.js 3D Studio UI (Google Sans)
-│   ├── fonts/                # GoogleSans-VariableFont_GRAD,opsz,wght.ttf
-│   ├── icons/                # Author social icons
-│   └── vendor/               # Three.js, OrbitControls, GLTFLoader, BufferGeometryUtils
-├── server.py                 # Flask studio server (gzip caching & CAD download API)
+│   └── exporter/             # STEP / STL / GLB & GitHub Pages bundle exporters
+├── viewer/                   # Studio UI source (Liquid-Glass Three.js UI + Google Sans + icons)
+├── docs/                     # Synced static GitHub Pages bundle (index.html, catalog.json, assets)
+├── .github/workflows/        # Automated GitHub Pages deployment (pages.yml)
+├── server.py                 # Local Flask studio server (gzip caching & CAD download API)
 └── requirements.txt
 ```
