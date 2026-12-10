@@ -107,6 +107,9 @@
       "alpha_deg": 208
     }
   },
+  "series_id": "OPX_AE",
+  "series_name": "OPX AE 63\u2013630",
+  "construction": "AE_CLAMPED_JACKET",
   "pro_fidelity": true,
   "tessellation": {
     "linear_tol_mm": 0.45,
@@ -176,6 +179,16 @@
     {
       "name": "11b_Barrier_Pressure_Gauge_Dial",
       "material": "gauge_face_white",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "11c_Pressure_Gauge_Needles",
+      "material": "gauge_needle_dark",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "11d_Pressure_Gauge_Lenses",
+      "material": "borosilicate_glass",
       "group": "Static_Drive"
     },
     {

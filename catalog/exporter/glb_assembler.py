@@ -105,9 +105,18 @@ PBR_MATERIALS: Dict[str, dict] = {
     "gauge_face_white": {
         "name": "Gauge_Dial_Face",
         "pbrMetallicRoughness": {
-            "baseColorFactor": [0.96, 0.96, 0.95, 1.0],
+            "baseColorFactor": [0.97, 0.97, 0.96, 1.0],
             "metallicFactor": 0.0,
-            "roughnessFactor": 0.30,
+            "roughnessFactor": 0.25,
+        },
+        "doubleSided": True,
+    },
+    "gauge_needle_dark": {
+        "name": "Gauge_Scale_Needle",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.06, 0.08, 0.11, 1.0],
+            "metallicFactor": 0.2,
+            "roughnessFactor": 0.32,
         },
         "doubleSided": True,
     },

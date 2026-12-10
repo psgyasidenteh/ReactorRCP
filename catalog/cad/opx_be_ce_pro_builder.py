@@ -21,6 +21,7 @@ from catalog.cad.opx_ae_pro_builder import (
     _make_capsule_baffle,
     _make_curved_impeller_blade,
     _make_nozzle_location,
+    _make_pressure_gauge_parts,
     _make_ptfe_gasket,
     _make_swept_tube,
 )
@@ -32,11 +33,10 @@ from catalog.specs.opx_be_ce_optimix import (
 
 
 def _head_z_at_r(r: float, diameter: float, crown_h: float) -> float:
-    """Ellipsoidal / DIN torispherical head height above tangent line at radius r."""
+    """Exact height above tangent line matching _make_monobloc_torispherical_pts at radius r."""
     r_max = diameter / 2.0
-    ratio = min(0.985, max(0.0, r / r_max))
-    # Slightly fuller Klopper/Korbbogen approximation for accurate nozzle embed
-    return crown_h * math.sqrt(max(0.0, 1.0 - ratio ** 2.15))
+    ratio = min(0.995, max(0.0, r / r_max))
+    return crown_h * (max(0.0, 1.0 - ratio * ratio) ** 0.47)
 
 
 def _make_monobloc_torispherical_pts(
@@ -52,6 +52,29 @@ def _make_monobloc_torispherical_pts(
         z = crown_h * (math.cos(theta) ** 0.94)
         pts.append((r, z))
     return pts
+
+
+def _make_monobloc_cavity(
+    inner_d: float,
+    wall_t: float,
+    z_bot_tan: float,
+    z_top_tan: float,
+    crown_h_out: float,
+) -> bd.Part:
+    """Solid interior volume of the monobloc vessel to trim embedded nozzle stubs flush inside."""
+    crown_h_in = max(40.0, crown_h_out - wall_t)
+    top_in = [(r, z_top_tan + z) for (r, z) in _make_monobloc_torispherical_pts(inner_d, crown_h_in, 24)]
+    bot_in = [(r, z_bot_tan - z) for (r, z) in reversed(_make_monobloc_torispherical_pts(inner_d, crown_h_in, 24))]
+    with bd.BuildPart() as bp:
+        with bd.BuildSketch(Plane.XZ):
+            with bd.BuildLine():
+                bd.Spline(top_in)
+                bd.Line(top_in[-1], bot_in[0])
+                bd.Spline(bot_in)
+                bd.Line(bot_in[-1], top_in[0])
+            bd.make_face()
+        bd.revolve(axis=Axis.Z, revolution_arc=360)
+    return bp.part
 
 
 def _make_monobloc_shell(
@@ -136,7 +159,7 @@ def _make_flange_bolt_ring_ext(dn: int, z_bottom: float, grip_len: float, with_n
     return bolts
 
 
-def _make_din_nozzle_ext(dn: int, length: float, add_weld_collar: bool = True) -> bd.Part:
+def _make_din_nozzle_ext(dn: int, length: float, add_weld_collar: bool = False) -> bd.Part:
     """Create DIN 28136 glass-lined nozzle up to DN 600 extending along +Z from 0 to length."""
     spec = EXTENDED_DIN_FLANGES[dn]
     pipe_od = spec["pipe_od"]
@@ -150,13 +173,6 @@ def _make_din_nozzle_ext(dn: int, length: float, add_weld_collar: bool = True) -
 
     with bd.BuildPart() as bp:
         bd.Cylinder(radius=pipe_od / 2.0, height=length, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        if add_weld_collar and length > 50.0:
-            bd.Cone(
-                bottom_radius=pipe_od * 0.64,
-                top_radius=pipe_od * 0.51,
-                height=min(36.0, length * 0.34),
-                align=(Align.CENTER, Align.CENTER, Align.MIN),
-            )
         with bd.Locations(Location((0, 0, length - fl_t - 4.0))):
             bd.Cylinder(radius=fl_od / 2.0, height=fl_t, align=(Align.CENTER, Align.CENTER, Align.MIN))
         with bd.Locations(Location((0, 0, length - 4.0))):
@@ -252,6 +268,9 @@ def build_opx_be_ce_pro_reactor(spec: MonoblocReactorSpec) -> List[NamedPart]:
     # 01. MONOBLOC VESSEL BODY + BAFFLES + L + M (for BE) + N2..N10 + N1 NECK
     # ------------------------------------------------------------------
     vessel_shell = _make_monobloc_shell(spec.d1, wall_t, z_bot_tan, z_datum, spec.hR)
+    vessel_cavity = _make_monobloc_cavity(spec.d1, wall_t, z_bot_tan, z_datum, spec.hR)
+    d_head_out = spec.d1 + 2.0 * wall_t
+    r_head_out = d_head_out / 2.0
 
     # Integral OptiMix wall baffles (3 azimuths clear of nozzles/manway)
     baffle_azimuths = (42.0, 162.0, 282.0)
@@ -275,24 +294,31 @@ def build_opx_be_ce_pro_reactor(spec: MonoblocReactorSpec) -> List[NamedPart]:
                 phi = math.degrees(math.atan2(uy, ux))
                 baffles.append(baf_proto.located(Pos(0, 0, baf_z) * Rot(0, 0, phi)))
 
-    # Bottom outlet nozzle L
-    l_len = z_bot_crown + wall_t + 16.0 - z_l_face
-    l_loc = Pos(0, 0, z_l_face + l_len) * Rot(180, 0, 0)
-    l_noz = _make_din_nozzle_ext(spec.dn_l, length=l_len, add_weld_collar=True).located(l_loc)
+    # Bottom outlet nozzle L (embedded deep into bottom head, cavity trimmed flush)
     l_fl = EXTENDED_DIN_FLANGES[spec.dn_l]
+    l_embed = 65.0
+    l_len = z_bot_crown + wall_t + l_embed - z_l_face
+    l_loc = Pos(0, 0, z_l_face + l_len) * Rot(180, 0, 0)
+    l_noz = _make_din_nozzle_ext(spec.dn_l, length=l_len, add_weld_collar=False).located(l_loc)
     l_bore_r = max(spec.dn_l * 0.46, l_fl["pipe_od"] / 2.0 - 8.0)
 
-    # Upper head vertical nozzles N2..N10 (face at z_datum + h13)
+    # Upper head vertical nozzles N2..N10 (exact dome drop embed so zero base lip overhangs)
     peripheral_nozzles = []
     nozzle_face_locs: Dict[str, Location] = {}
     for n_key, nspec in spec.nozzles.items():
-        head_z = z_datum + _head_z_at_r(nspec.radius_r, spec.d1 + 2 * wall_t, spec.hR)
-        z_face = z_datum + nspec.h13
-        z_base = head_z - 36.0
-        n_len = max(z_face - z_base, 65.0)
-        loc = _make_nozzle_location(nspec.alpha_deg, nspec.radius_r, nspec.beta_deg, z_base)
-        noz_part = _make_din_nozzle_ext(nspec.dn, length=n_len, add_weld_collar=True).located(loc)
         nfl = EXTENDED_DIN_FLANGES[nspec.dn]
+        r_pipe = nfl["pipe_od"] / 2.0
+        head_z = z_datum + _head_z_at_r(nspec.radius_r, d_head_out, spec.hR)
+        r_outer_edge = min(r_head_out - 2.0, nspec.radius_r + r_pipe * math.cos(math.radians(abs(nspec.beta_deg))))
+        edge_z = z_datum + _head_z_at_r(r_outer_edge, d_head_out, spec.hR)
+        drop_dz = max(0.0, head_z - edge_z)
+        embed_d = drop_dz + r_pipe * math.sin(math.radians(abs(nspec.beta_deg))) + 45.0
+
+        z_face = z_datum + nspec.h13
+        z_base = head_z - embed_d
+        n_len = max(z_face - z_base, embed_d + 35.0)
+        loc = _make_nozzle_location(nspec.alpha_deg, nspec.radius_r, nspec.beta_deg, z_base)
+        noz_part = _make_din_nozzle_ext(nspec.dn, length=n_len, add_weld_collar=False).located(loc)
         n_bore_r = max(nspec.dn * 0.46, nfl["pipe_od"] / 2.0 - 8.0)
         peripheral_nozzles.append((n_key, nspec, noz_part, loc, n_len, n_bore_r))
         nozzle_face_locs[n_key] = loc * Location((0, 0, n_len))
@@ -309,15 +335,23 @@ def build_opx_be_ce_pro_reactor(spec: MonoblocReactorSpec) -> List[NamedPart]:
     n1_face_loc: Location = Location((0, 0, 0))
     n1_part = None
     n1_bore_solids: List[bd.Shape] = []
+    m_embed = 60.0
 
     if spec.construction == "BE_MONOBLOC":
-        m_len = z_drive_mount - (z_top_crown - 26.0)
-        m_loc = Location((0, 0, z_top_crown - 26.0))
-        m_noz = _make_din_nozzle_ext(spec.dn_m, length=m_len, add_weld_collar=True).located(m_loc)
+        m_len = z_drive_mount - (z_top_crown - m_embed)
+        m_loc = Location((0, 0, z_top_crown - m_embed))
+        m_noz = _make_din_nozzle_ext(spec.dn_m, length=m_len, add_weld_collar=False).located(m_loc)
 
-        # Tilted N1 manway on upper head
-        head_z_n1 = z_datum + _head_z_at_r(n1.radius_r, spec.d1 + 2 * wall_t, spec.hR)
-        embed_d = 60.0
+        # Tilted N1 manway on upper head with curvature-aware embed depth
+        head_z_n1 = z_datum + _head_z_at_r(n1.radius_r, d_head_out, spec.hR)
+        if n1.shape == "oval_350x450":
+            r_n1_half = (n1.oval_l or 450.0) / 2.0 + 18.0
+        else:
+            r_n1_half = EXTENDED_DIN_FLANGES[n1.dn]["pipe_od"] / 2.0
+        r_n1_edge = min(r_head_out - 2.0, n1.radius_r + r_n1_half * math.cos(math.radians(abs(n1.beta_deg))))
+        edge_z_n1 = z_datum + _head_z_at_r(r_n1_edge, d_head_out, spec.hR)
+        embed_d = max(0.0, head_z_n1 - edge_z_n1) + r_n1_half * math.sin(math.radians(abs(n1.beta_deg))) + 55.0
+
         n1_base_loc = _make_nozzle_location(n1.alpha_deg, n1.radius_r, n1.beta_deg, head_z_n1) * Location((0, 0, -embed_d))
         n1_total_len = embed_d + n1.h13
         n1_face_loc = n1_base_loc * Location((0, 0, n1_total_len))
@@ -330,7 +364,7 @@ def build_opx_be_ce_pro_reactor(spec: MonoblocReactorSpec) -> List[NamedPart]:
                 bd.extrude(amount=n1_total_len + 80.0)
             n1_bore_solids.append(bp_n1_bore.part.located(n1_base_loc * Location((0, 0, -40.0))))
         else:
-            n1_part = _make_din_nozzle_ext(n1.dn, length=n1_total_len, add_weld_collar=True).located(n1_base_loc)
+            n1_part = _make_din_nozzle_ext(n1.dn, length=n1_total_len, add_weld_collar=False).located(n1_base_loc)
             n1_fl = EXTENDED_DIN_FLANGES[n1.dn]
             n1_bore_r = max(n1.dn * 0.46, n1_fl["pipe_od"] / 2.0 - 10.0)
             with bd.BuildPart() as bp_n1_bore:
@@ -342,32 +376,42 @@ def build_opx_be_ce_pro_reactor(spec: MonoblocReactorSpec) -> List[NamedPart]:
         for baf in baffles:
             bd.add(baf)
         bd.add(l_noz)
-        with bd.Locations(Location((0, 0, z_l_face - 4.0))):
-            bd.Cylinder(radius=l_bore_r, height=z_bot_crown + wall_t + 35.0 - z_l_face, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
 
         if spec.construction == "BE_MONOBLOC":
             bd.add(m_noz)
-            with bd.Locations(Location((0, 0, z_top_crown - 48.0))):
-                bd.Cylinder(radius=m_bore_r, height=m_len + 52.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
             if n1_part is not None:
                 bd.add(n1_part)
-            for nb in n1_bore_solids:
-                bd.add(nb, mode=bd.Mode.SUBTRACT)
         else:
             # OPX CE 630: 500 mm neck & lower body flange at z_cover_parting
-            neck_bot_z = z_top_crown - 65.0
+            neck_bot_z = z_top_crown - 95.0
             neck_h = z_cover_parting - neck_bot_z
             with bd.Locations(Location((ce_cover_center_x, 0, neck_bot_z))):
                 bd.Cylinder(radius=264.0, height=neck_h, align=(Align.CENTER, Align.CENTER, Align.MIN))
             with bd.Locations(Location((ce_cover_center_x, 0, z_cover_parting - ce_flange_t))):
                 bd.Cylinder(radius=ce_flange_od / 2.0, height=ce_flange_t, align=(Align.CENTER, Align.CENTER, Align.MIN))
-            with bd.Locations(Location((ce_cover_center_x, 0, neck_bot_z - 35.0))):
-                bd.Cylinder(radius=250.0, height=neck_h + 40.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
 
         for _, _, noz_part, loc, n_len, n_bore_r in peripheral_nozzles:
             bd.add(noz_part)
-            with bd.Locations(loc * Location((0, 0, -35.0))):
-                bd.Cylinder(radius=n_bore_r, height=n_len + 42.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
+
+        # Trim ALL embedded nozzle stubs flush with the smooth inner monobloc glass-lined cavity
+        bd.add(vessel_cavity, mode=bd.Mode.SUBTRACT)
+
+        # Bore clean through-passages after cavity trim
+        with bd.Locations(Location((0, 0, z_l_face - 4.0))):
+            bd.Cylinder(radius=l_bore_r, height=z_bot_crown + wall_t + l_embed + 10.0 - z_l_face, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
+
+        if spec.construction == "BE_MONOBLOC":
+            with bd.Locations(Location((0, 0, z_top_crown - m_embed - 15.0))):
+                bd.Cylinder(radius=m_bore_r, height=m_len + 22.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
+            for nb in n1_bore_solids:
+                bd.add(nb, mode=bd.Mode.SUBTRACT)
+        else:
+            with bd.Locations(Location((ce_cover_center_x, 0, neck_bot_z - 35.0))):
+                bd.Cylinder(radius=250.0, height=neck_h + 45.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
+
+        for _, _, _, loc, n_len, n_bore_r in peripheral_nozzles:
+            with bd.Locations(loc * Location((0, 0, -15.0))):
+                bd.Cylinder(radius=n_bore_r, height=n_len + 22.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
 
     parts.append(NamedPart("01_Monobloc_Vessel_Body", "cobalt_glass_steel", "Static_Vessel", bp_vessel.part))
 
@@ -375,14 +419,16 @@ def build_opx_be_ce_pro_reactor(spec: MonoblocReactorSpec) -> List[NamedPart]:
     # 02 & 03. OPX CE 630: 500 mm DOMED COVER + M + N1 + C-CLAMPS
     # ------------------------------------------------------------------
     if spec.construction == "CE_COVER_MONOBLOC":
-        cover_top_z = z_cover_parting + 28.0
-        m_len = z_drive_mount - (cover_top_z - 10.0)
-        m_loc = Location((0, 0, cover_top_z - 10.0))
-        m_noz = _make_din_nozzle_ext(spec.dn_m, length=m_len, add_weld_collar=True).located(m_loc)
+        cover_top_z = z_cover_parting + 32.0
+        m_ce_embed = 26.0
+        m_len = z_drive_mount - (cover_top_z - m_ce_embed)
+        m_loc = Location((0, 0, cover_top_z - m_ce_embed))
+        m_noz = _make_din_nozzle_ext(spec.dn_m, length=m_len, add_weld_collar=False).located(m_loc)
 
-        n1_base_loc = _make_nozzle_location(n1.alpha_deg, n1.radius_r, n1.beta_deg, cover_top_z - 12.0)
-        n1_part = _make_din_nozzle_ext(n1.dn, length=n1.h13, add_weld_collar=True).located(n1_base_loc)
-        n1_face_loc = n1_base_loc * Location((0, 0, n1.h13))
+        n1_ce_embed = 32.0
+        n1_base_loc = _make_nozzle_location(n1.alpha_deg, n1.radius_r, n1.beta_deg, cover_top_z - 8.0) * Location((0, 0, -n1_ce_embed))
+        n1_part = _make_din_nozzle_ext(n1.dn, length=n1_ce_embed + n1.h13, add_weld_collar=False).located(n1_base_loc)
+        n1_face_loc = n1_base_loc * Location((0, 0, n1_ce_embed + n1.h13))
         n1_fl = EXTENDED_DIN_FLANGES[n1.dn]
         n1_bore_r = max(n1.dn * 0.46, n1_fl["pipe_od"] / 2.0 - 8.0)
 
@@ -390,13 +436,16 @@ def build_opx_be_ce_pro_reactor(spec: MonoblocReactorSpec) -> List[NamedPart]:
             with bd.Locations(Location((ce_cover_center_x, 0, z_cover_parting + 4.0))):
                 bd.Cylinder(radius=ce_flange_od / 2.0, height=ce_flange_t, align=(Align.CENTER, Align.CENTER, Align.MIN))
             with bd.Locations(Location((ce_cover_center_x, 0, z_cover_parting + ce_flange_t))):
-                bd.Cone(bottom_radius=264.0, top_radius=220.0, height=28.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+                bd.Cone(bottom_radius=264.0, top_radius=232.0, height=24.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
             bd.add(m_noz)
-            with bd.Locations(Location((0, 0, z_cover_parting - 10.0))):
-                bd.Cylinder(radius=m_bore_r, height=m_len + 36.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
             bd.add(n1_part)
+            # Trim underside flush below cover parting plane z_cover_parting + 4.0
+            with bd.Locations(Location((ce_cover_center_x, 0, z_cover_parting - 120.0))):
+                bd.Cylinder(radius=ce_flange_od, height=124.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
+            with bd.Locations(Location((0, 0, z_cover_parting - 10.0))):
+                bd.Cylinder(radius=m_bore_r, height=m_len + 46.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
             with bd.Locations(n1_base_loc * Location((0, 0, -24.0))):
-                bd.Cylinder(radius=n1_bore_r, height=n1.h13 + 30.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
+                bd.Cylinder(radius=n1_bore_r, height=n1_ce_embed + n1.h13 + 30.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=bd.Mode.SUBTRACT)
         parts.append(NamedPart("02_CE_500mm_Cover_Head", "cobalt_glass_steel", "Static_Vessel", bp_ce_cov.part))
 
         # C-clamps around 500 mm cover flange (skip +X sector adjacent to central M flange)
@@ -569,31 +618,31 @@ def build_opx_be_ce_pro_reactor(spec: MonoblocReactorSpec) -> List[NamedPart]:
     n14 = spec.half_coil_nozzles["N14"]
     n12 = spec.half_coil_nozzles["N12"]
 
-    hc_noz_len = 130.0 if spec.d1 <= 2000 else 165.0
+    hc_noz_len = 140.0 if spec.d1 <= 2000 else 175.0
     n11_ux, n11_uy = _alpha_to_xy(n11.alpha_deg)
     n11_phi = math.degrees(math.atan2(n11_uy, n11_ux))
-    n11_loc = Pos(n11_ux * (r_vessel_out + coil_rad * 0.45), n11_uy * (r_vessel_out + coil_rad * 0.45), z_coil_top) * Rot(0, 0, n11_phi) * Rot(0, 90, 0)
-    n11_part = _make_din_nozzle_ext(n11.dn, length=hc_noz_len, add_weld_collar=True).located(n11_loc)
+    n11_loc = Pos(n11_ux * (r_vessel_out + coil_rad * 0.25), n11_uy * (r_vessel_out + coil_rad * 0.25), z_coil_top) * Rot(0, 0, n11_phi) * Rot(0, 90, 0)
+    n11_part = _make_din_nozzle_ext(n11.dn, length=hc_noz_len, add_weld_collar=False).located(n11_loc)
 
     # N13 & N14 side-by-side at bottom of cylinder around 225°
     n13_ux, n13_uy = _alpha_to_xy(217.0)
     n13_phi = math.degrees(math.atan2(n13_uy, n13_ux))
-    n13_loc = Pos(n13_ux * (r_vessel_out + coil_rad * 0.45), n13_uy * (r_vessel_out + coil_rad * 0.45), z_coil_bot + cyl_pitch * 0.5) * Rot(0, 0, n13_phi) * Rot(0, 90, 0)
-    n13_part = _make_din_nozzle_ext(n13.dn, length=hc_noz_len, add_weld_collar=True).located(n13_loc)
+    n13_loc = Pos(n13_ux * (r_vessel_out + coil_rad * 0.25), n13_uy * (r_vessel_out + coil_rad * 0.25), z_coil_bot + cyl_pitch * 0.5) * Rot(0, 0, n13_phi) * Rot(0, 90, 0)
+    n13_part = _make_din_nozzle_ext(n13.dn, length=hc_noz_len, add_weld_collar=False).located(n13_loc)
 
     n14_ux, n14_uy = _alpha_to_xy(233.0)
     n14_phi = math.degrees(math.atan2(n14_uy, n14_ux))
-    n14_loc = Pos(n14_ux * (r_vessel_out + coil_rad * 0.45), n14_uy * (r_vessel_out + coil_rad * 0.45), z_coil_bot + cyl_pitch * 0.5) * Rot(0, 0, n14_phi) * Rot(0, 90, 0)
-    n14_part = _make_din_nozzle_ext(n14.dn, length=hc_noz_len, add_weld_collar=True).located(n14_loc)
+    n14_loc = Pos(n14_ux * (r_vessel_out + coil_rad * 0.25), n14_uy * (r_vessel_out + coil_rad * 0.25), z_coil_bot + cyl_pitch * 0.5) * Rot(0, 0, n14_phi) * Rot(0, 90, 0)
+    n14_part = _make_din_nozzle_ext(n14.dn, length=hc_noz_len, add_weld_collar=False).located(n14_loc)
 
     # N12 downward half-coil drain at alpha=180°, R ≈ 0.30*d1
     n12_ux, n12_uy = _alpha_to_xy(n12.alpha_deg)
     n12_r = spec.d1 * 0.30
-    n12_head_z = z_bot_tan - _head_z_at_r(n12_r, spec.d1 + 2 * wall_t, spec.hR) - coil_rad * 0.75
+    n12_head_z = z_bot_tan - _head_z_at_r(n12_r, spec.d1 + 2 * wall_t, spec.hR) - coil_rad * 0.55
     n12_face_z = z_l_face - 35.0
-    n12_len = max((n12_head_z + 24.0) - n12_face_z, 85.0)
+    n12_len = max((n12_head_z + 28.0) - n12_face_z, 85.0)
     n12_loc = Pos(n12_ux * n12_r, n12_uy * n12_r, n12_face_z + n12_len) * Rot(180, 0, 0)
-    n12_part = _make_din_nozzle_ext(n12.dn, length=n12_len, add_weld_collar=True).located(n12_loc)
+    n12_part = _make_din_nozzle_ext(n12.dn, length=n12_len, add_weld_collar=False).located(n12_loc)
 
     for jspec, jloc, jlen in ((n11, n11_loc, hc_noz_len), (n13, n13_loc, hc_noz_len), (n14, n14_loc, hc_noz_len), (n12, n12_loc, n12_len)):
         jfl = EXTENDED_DIN_FLANGES[jspec.dn]
@@ -754,9 +803,9 @@ def build_opx_be_ce_pro_reactor(spec: MonoblocReactorSpec) -> List[NamedPart]:
             sx, sy = drive_base_r * 0.48 * math.cos(sang), drive_base_r * 0.48 * math.sin(sang)
             with bd.Locations(Location((sx, sy, z_lan_bot + 22.0))):
                 bd.Cylinder(radius=5.0, height=9.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        # Front seal pressure gauge stem & bezel
-        with bd.Locations(Pos(0, -seal_r - 12.0, z_lan_bot + 55.0) * Rot(90, 0, 0)):
-            bd.Cylinder(radius=28.0, height=16.0, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        # Front seal pressure gauge mounting stem
+        with bd.Locations(Pos(0, -seal_r + 2.0, z_lan_bot + 55.0) * Rot(90, 0, 0)):
+            bd.Cylinder(radius=5.5, height=18.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
     parts.append(NamedPart("10b_Mechanical_Seal_Cartridge", "stainless_316L", "Static_Drive", bp_seal.part))
 
     # ------------------------------------------------------------------
@@ -781,6 +830,9 @@ def build_opx_be_ce_pro_reactor(spec: MonoblocReactorSpec) -> List[NamedPart]:
         (seal_r - 3.0, 0.0, z_port_high),
     ], radius=8.0, fillet_r=18.0)
 
+    g1_case, g1_dial, g1_ticks, g1_lens = _make_pressure_gauge_parts(34.0, Pos(pot_x + pot_r * 0.38, 0.0, pot_z + pot_h + 74.0) * Rot(90, 0, 0))
+    g2_case, g2_dial, g2_ticks, g2_lens = _make_pressure_gauge_parts(26.0, Pos(0.0, -seal_r - 22.0, z_lan_bot + 55.0) * Rot(90, 0, 0))
+
     with bd.BuildPart() as bp_thermo:
         with bd.Locations(Location((pot_x, 0, pot_z))):
             bd.Cylinder(radius=pot_r, height=pot_h, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -792,19 +844,15 @@ def build_opx_be_ce_pro_reactor(spec: MonoblocReactorSpec) -> List[NamedPart]:
             bd.Box(pot_x - drive_base_r * 0.45, 28.0, 24.0, align=(Align.CENTER, Align.CENTER, Align.CENTER))
         with bd.Locations(Location((pot_x + pot_r * 0.38, 0, pot_z + pot_h + 18.0))):
             bd.Cylinder(radius=6.5, height=34.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        with bd.Locations(Pos(pot_x + pot_r * 0.38, 0, pot_z + pot_h + 74.0) * Rot(90, 0, 0)):
-            bd.Cylinder(radius=34.0, height=18.0, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        bd.add(g1_case)
+        bd.add(g2_case)
         bd.add(loop_bot)
         bd.add(loop_top)
 
     parts.append(NamedPart("11a_Thermosyphon_Barrier_System", "stainless_316L", "Static_Drive", bp_thermo.part))
-
-    with bd.BuildPart() as bp_dial:
-        with bd.Locations(Pos(pot_x + pot_r * 0.38, -10.0, pot_z + pot_h + 74.0) * Rot(90, 0, 0)):
-            bd.Cylinder(radius=29.0, height=3.5, align=(Align.CENTER, Align.CENTER, Align.CENTER))
-        with bd.Locations(Pos(0, -seal_r - 20.5, z_lan_bot + 55.0) * Rot(90, 0, 0)):
-            bd.Cylinder(radius=24.0, height=3.5, align=(Align.CENTER, Align.CENTER, Align.CENTER))
-    parts.append(NamedPart("11b_Barrier_Pressure_Gauge_Dial", "gauge_face_white", "Static_Drive", bp_dial.part))
+    parts.append(NamedPart("11b_Barrier_Pressure_Gauge_Dial", "gauge_face_white", "Static_Drive", bd.Compound(label="Gauge_Dials", children=[g1_dial, g2_dial])))
+    parts.append(NamedPart("11c_Pressure_Gauge_Needles", "gauge_needle_dark", "Static_Drive", bd.Compound(label="Gauge_Needles", children=[g1_ticks, g2_ticks])))
+    parts.append(NamedPart("11d_Pressure_Gauge_Lenses", "borosilicate_glass", "Static_Drive", bd.Compound(label="Gauge_Lenses", children=[g1_lens, g2_lens])))
 
     with bd.BuildPart() as bp_union:
         with bd.BuildSketch():

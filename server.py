@@ -1,88 +1,116 @@
 """
-Local Flask server for the Interactive 3D Reactor Catalog Studio & ChE Learning Lab.
-Serves the Three.js WebGL studio, all-series engineering specs API, ChE simulation API,
-and SuperExport STEP/STL/GLB downloads across all 20 OPX AE / CE / BE models.
+Local Flask server for the Interactive 3D Reactor Catalog Studio.
+Serves the Three.js WebGL studio, engineering specs API across all OptiMix series,
+gzip-compressed cached GLBs, and SuperExport STEP/STL/GLB downloads.
 """
 
+import gzip
+from collections import OrderedDict
 from pathlib import Path
 
-from flask import Flask, Response, jsonify, request, send_file, send_from_directory
+from flask import Flask, jsonify, make_response, request, send_file, send_from_directory
 
-from catalog.che_sim import (
-    FLUID_PRESETS,
-    UTILITY_PRESETS,
-    compute_mixing,
-    compute_scale_up,
-    simulate_thermal_reaction,
-)
 from catalog.specs import ALL_REACTORS_CATALOG, SERIES_INFO, any_spec_to_dict
 
 ROOT_DIR = Path(__file__).resolve().parent
 SUPER_DIR = ROOT_DIR / "SuperExport"
 LEGACY_DIR = ROOT_DIR / "exports"
-VIEWER_DIR = ROOT_DIR / "docs"
+VIEWER_DIR = ROOT_DIR / "viewer"
 
 app = Flask(__name__, static_folder=str(VIEWER_DIR))
+
+# Bounded LRU cache for gzip-compressed static/GLB responses (keyed by path + mtime_ns)
+_GZIP_CACHE: OrderedDict = OrderedDict()
+_GZIP_CACHE_MAX_ENTRIES = 16
+
+
+def _get_cached_gzip(cache_key, raw_bytes: bytes) -> bytes:
+    if cache_key in _GZIP_CACHE:
+        _GZIP_CACHE.move_to_end(cache_key)
+        return _GZIP_CACHE[cache_key]
+    gz = gzip.compress(raw_bytes, compresslevel=3)
+    _GZIP_CACHE[cache_key] = gz
+    while len(_GZIP_CACHE) > _GZIP_CACHE_MAX_ENTRIES:
+        _GZIP_CACHE.popitem(last=False)
+    return gz
 
 
 def _resolve_model_dir(model_id: str) -> Path:
     sdir = SUPER_DIR / model_id
     if sdir.exists():
         return sdir
-    return LEGACY_DIR / model_id if (LEGACY_DIR / model_id).exists() else sdir
+    return SUPER_DIR / model_id if not (LEGACY_DIR / model_id).exists() else LEGACY_DIR / model_id
+
+
+def _serve_compressed_file(base_dir: Path, filename: str, max_age: int = 86400):
+    target = (base_dir / filename).resolve()
+    if not str(target).startswith(str(base_dir.resolve())) or not target.is_file():
+        return send_from_directory(base_dir, filename)
+
+    accept_enc = request.headers.get("Accept-Encoding", "")
+    stat = target.stat()
+    etag = f'"{stat.st_mtime_ns:x}-{stat.st_size:x}"'
+
+    if request.headers.get("If-None-Match") == etag:
+        resp = make_response("", 304)
+        resp.headers["ETag"] = etag
+        resp.headers["Cache-Control"] = "no-cache" if max_age <= 0 else f"public, max-age={max_age}"
+        return resp
+
+    if "gzip" in accept_enc and stat.st_size >= 1024:
+        gz_bytes = _get_cached_gzip((str(target), stat.st_mtime_ns), target.read_bytes())
+        resp = make_response(gz_bytes)
+        resp.headers["Content-Encoding"] = "gzip"
+        resp.headers["Vary"] = "Accept-Encoding"
+        resp.headers["Content-Length"] = str(len(gz_bytes))
+        if target.suffix == ".glb":
+            resp.headers["Content-Type"] = "model/gltf-binary"
+        elif target.suffix == ".js":
+            resp.headers["Content-Type"] = "application/javascript; charset=utf-8"
+        elif target.suffix == ".html":
+            resp.headers["Content-Type"] = "text/html; charset=utf-8"
+        elif target.suffix == ".ttf":
+            resp.headers["Content-Type"] = "font/ttf"
+        elif target.suffix == ".svg":
+            resp.headers["Content-Type"] = "image/svg+xml"
+        elif target.suffix == ".png":
+            resp.headers["Content-Type"] = "image/png"
+        resp.headers["ETag"] = etag
+        resp.headers["Cache-Control"] = "no-cache" if max_age <= 0 else f"public, max-age={max_age}"
+        return resp
+
+    resp = send_from_directory(base_dir, filename, max_age=max_age)
+    resp.headers["ETag"] = etag
+    resp.headers["Cache-Control"] = "no-cache" if max_age <= 0 else f"public, max-age={max_age}"
+    return resp
 
 
 @app.route("/")
 def index():
-    html_bytes = (VIEWER_DIR / "index.html").read_bytes()
-    return Response(
-        html_bytes,
-        status=200,
-        mimetype="text/html; charset=utf-8",
-        headers={
-            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-            "Pragma": "no-cache",
-            "Expires": "0",
-        },
-    )
-
-
-@app.route("/favicon.ico")
-def favicon():
-    return ("", 204)
+    return _serve_compressed_file(VIEWER_DIR, "index.html", max_age=0)
 
 
 @app.route("/vendor/<path:filename>")
 def vendor_files(filename):
-    return send_from_directory(VIEWER_DIR / "vendor", filename)
+    return _serve_compressed_file(VIEWER_DIR / "vendor", filename, max_age=604800)
 
 
 @app.route("/fonts/<path:filename>")
 def font_files(filename):
-    return send_from_directory(VIEWER_DIR / "fonts", filename, mimetype="font/ttf")
+    return _serve_compressed_file(VIEWER_DIR / "fonts", filename, max_age=604800)
 
 
-@app.route("/che_sim.js")
-def che_sim_js():
-    return send_from_directory(VIEWER_DIR, "che_sim.js", mimetype="text/javascript; charset=utf-8")
-
-
-@app.route("/catalog.json")
-def catalog_json():
-    return send_from_directory(VIEWER_DIR, "catalog.json", mimetype="application/json")
+@app.route("/icons/<path:filename>")
+def icon_files(filename):
+    return _serve_compressed_file(VIEWER_DIR / "icons", filename, max_age=604800)
 
 
 @app.route("/exports/<path:filename>")
 def export_files(filename):
     super_target = SUPER_DIR / filename
     if super_target.exists():
-        return send_from_directory(SUPER_DIR, filename)
-    return send_from_directory(LEGACY_DIR, filename)
-
-
-@app.route("/SuperExport/<path:filename>")
-def superexport_files(filename):
-    return send_from_directory(SUPER_DIR, filename)
+        return _serve_compressed_file(SUPER_DIR, filename, max_age=0)
+    return _serve_compressed_file(LEGACY_DIR, filename, max_age=0)
 
 
 @app.route("/api/catalog")
@@ -91,67 +119,19 @@ def api_catalog():
     for mid, spec in ALL_REACTORS_CATALOG.items():
         d = any_spec_to_dict(spec)
         mdir = _resolve_model_dir(mid)
+        glb_file = mdir / f"{mid}.glb"
         d["export_tier"] = "SuperExport" if mdir.parent == SUPER_DIR and mdir.exists() else "exports"
+        d["glb_version"] = str(glb_file.stat().st_mtime_ns) if glb_file.exists() else "0"
         d["available_exports"] = {
-            "glb": (mdir / f"{mid}.glb").exists(),
+            "glb": glb_file.exists(),
             "step": (mdir / f"{mid}.step").exists(),
             "stl": (mdir / f"{mid}.stl").exists(),
         }
         models.append(d)
     return jsonify({
-        "family": "De Dietrich OptiMix Reactor Catalog",
+        "family": "De Dietrich OptiMix® Glass-Lined Reactors",
         "series": SERIES_INFO,
         "models": models,
-    })
-
-
-@app.route("/api/che/presets")
-def api_che_presets():
-    return jsonify({
-        "fluids": {k: {"name": v["name"], "rho": v["rho"], "mu": v["mu"], "cp": v["cp"]} for k, v in FLUID_PRESETS.items()},
-        "utilities": {k: {"name": v["name"], "t_j": v["t_j"]} for k, v in UTILITY_PRESETS.items()},
-    })
-
-
-@app.route("/api/che/simulate", methods=["POST"])
-def api_che_simulate():
-    payload = request.get_json(force=True, silent=True) or {}
-    model_id = payload.get("model_id", "OPX_AE_160")
-    if model_id not in ALL_REACTORS_CATALOG:
-        return jsonify({"error": f"Unknown model {model_id}"}), 404
-    spec = ALL_REACTORS_CATALOG[model_id]
-
-    rpm = float(payload.get("rpm", 95.0))
-    fill_pct = float(payload.get("fill_pct", 65.0))
-    fluid_key = payload.get("fluid", "water_20c")
-    utility_key = payload.get("utility", "steam_140c")
-    baffled = bool(payload.get("baffled", True))
-    t0_c = float(payload.get("t0_c", 25.0))
-    reaction_enabled = bool(payload.get("reaction_enabled", False))
-    delta_h = float(payload.get("delta_h", -85.0))
-    target_id = payload.get("scale_target", "OPX_AE_630")
-    if target_id not in ALL_REACTORS_CATALOG:
-        target_id = "OPX_AE_630"
-    scale_rule = payload.get("scale_rule", "const_pv")
-
-    mixing = compute_mixing(spec, rpm=rpm, fill_pct=fill_pct, fluid_key=fluid_key, baffled=baffled)
-    thermal = simulate_thermal_reaction(
-        spec,
-        rpm=rpm,
-        fill_pct=fill_pct,
-        fluid_key=fluid_key,
-        utility_key=utility_key,
-        t0_c=t0_c,
-        reaction_enabled=reaction_enabled,
-        delta_h_kj_mol=delta_h,
-    )
-    scale_up = compute_scale_up(spec, base_rpm=rpm, target_id=target_id, rule=scale_rule)
-
-    return jsonify({
-        "model_id": model_id,
-        "mixing": mixing,
-        "thermal": thermal,
-        "scale_up": scale_up,
     })
 
 
@@ -178,9 +158,5 @@ def api_download(model_id: str, fmt: str):
 
 
 if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=5055)
-    args = parser.parse_args()
     SUPER_DIR.mkdir(parents=True, exist_ok=True)
-    app.run(host="127.0.0.1", port=args.port, debug=False)
+    app.run(host="127.0.0.1", port=5055, debug=False, threaded=True)

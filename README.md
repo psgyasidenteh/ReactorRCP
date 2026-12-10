@@ -1,53 +1,44 @@
-# ReactorRCP — Interactive 3D Reactor Catalog & Chemical Engineering Studio
+# ReactorRCP — 3D Reactor Catalog Studio
 
-[![Live 3D Studio](https://img.shields.io/badge/Live%20Website-GitHub%20Pages-2563eb?style=for-the-badge)](https://psgyasidenteh.github.io/ReactorRCP/)
-
-An engineering-grade, parametric **3D CAD catalog** and **interactive Chemical Engineering learning lab** for **De Dietrich OptiMix®** glass-lined reactors—spanning **20 industrial sizes from 63 L to 40,000 L**.
-
-> **Live Web App:** **[https://psgyasidenteh.github.io/ReactorRCP/](https://psgyasidenteh.github.io/ReactorRCP/)**  
-> *(Inspect all 20 animated 3D reactors directly in your browser—no installation required.)*
+A parametric **3D CAD catalog** and interactive **WebGL Engineering Studio** for glass-lined process reactors across **20 industrial sizes (63 L to 40,000 L)**.
 
 ---
 
-## What You Can Do
+## Features
 
-### 1. Explore & Inspect Real Reactor Hardware in 3D
-- Switch across **all 3 De Dietrich OptiMix® series (20 models)**:
-  - **OPX AE 63 – 630** (`63, 100, 160, 250, 400, 630 L`) — Clamped top head, forged C-clamps, full heating/cooling jacket, side lugs & tubular support legs.
-  - **OPX CE 630 / BE 1000 – 4000** (`630, 1000, 1600, 2500, 4000 L`) — Welded monobloc design with manhole/cover, half-coil / jacket ports & flanged support ring.
-  - **OPX BE 6300 – 40000** (`6300, 8000, 10000, 12500, 16000, 20000, 25000, 32000, 40000 L`) — Large monobloc vessels with double-tier OptiMix® wall baffles & multi-stage impellers.
-- **Interactive Controls**:
-  - **Agitator Speed (`0–240 RPM`)** & **Liquid Fill Level (`0–90%`)** with dynamic vortex surface
-  - **Bottom Flush Valve (`L`)** stroke animation (`0–100%` open)
-  - **X-Ray Shell** & **Half-Section Cutaway Plane** (slice through the jacket & cobalt-glass shell to inspect internal OptiMix® baffles and impeller blades)
-  - **Exploded Assembly** slider & **3D Nozzle Pins** (`M`, `L`, `N1`–`N16`)
+### 1. Parametric 3D CAD Builders (`catalog/`)
+- **All 3 OPX OptiMix® Series (20 Models)**:
+  - **OPX AE 63 – 630** (`63, 100, 160, 250, 400, 630 L`): Clamped upper cover head, forged C-clamps, full heating/cooling jacket, side lugs & tubular support legs.
+  - **OPX CE 630 / BE 1000 – 4000** (`630, 1000, 1600, 2500, 4000 L`): Welded monobloc design with manhole/cover, half-coil jacket & flanged support ring.
+  - **OPX BE 6300 – 40000** (`6300, 8000, 10000, 12500, 16000, 20000, 25000, 32000, 40000 L`): Large monobloc vessels with double-tier OptiMix® wall baffles & multi-stage agitator turbines.
+- **High-Fidelity Assemblies**: Welded nozzle necks flush to torispherical/dished heads, pressure gauge dials on mechanical-seal thermosyphon pots, complete flange bolting & gaskets.
+- **Multi-Format Exports (`SuperExport/`)**:
+  - **`.STEP`**: B-Rep solid assembly (Fusion 360, SolidWorks, Onshape, FreeCAD)
+  - **`.GLB`**: Animated PBR glTF 2.0 (`Agitator_Spin` & `Bottom_Valve_Cycle` animations)
+  - **`.STL`**: High-resolution triangle mesh
+  - **`metadata.json`**: Dimensions, ratings, nozzle schedule (`α`, `β`, `R`, `h13`), and BOM metadata
 
-### 2. Chemical Engineering Student Workbench
-- **Mixing Lab**: Compute live Impeller Reynolds Number ($Re$), flow regime (Laminar / Transitional / Turbulent), shaft power ($P$), power per unit volume ($P/V$), tip speed ($\pi N d_4$), pumping capacity ($Q$), blend time ($\theta_{95}$), and toggle **OptiMix® Baffles ON/OFF** to observe axial turnover vs. swirling vortex in 3D.
-- **Thermal & Reaction Lab**: Simulate 45-minute transient batch heating/cooling ($U A \Delta T_{\text{lm}}$) and exothermic reactions ($A \to B$) with live $T(t)$ and conversion $X_A(t)$ plots, 3D fluid temperature coloring, and a **"Trip Agitator (0 RPM)"** safety demo triggering MAWP (`+6 bar`) / $T_{\max}$ (`200 °C`) alarms.
-- **P&ID & Nozzle Trainer**: Click nozzles on the 2D P&ID schematic to highlight them in 3D and assign plant duties (Feed, Reflux Condenser, $\text{N}_2$ Inerting, PSV, Thermowell) to `Free` ports.
-- **Scale-Up Workbench**: Compare any two reactor sizes under **Constant $P/V$**, **Constant Tip Speed**, or **Constant $Re$** and see how surface-area-to-volume ratio ($A/V$) drops with scale.
-
-### 3. Download Production CAD & 3D Files (`SuperExport/`)
-Every model includes pre-built engineering files in [`SuperExport/`](./SuperExport):
-- **`.STEP`** — True analytical B-Rep solid multi-body assembly (ready for **Fusion 360**, SolidWorks, Onshape, FreeCAD)
-- **`.GLB`** — Animated PBR glTF 2.0 (`Agitator_Spin` + `Bottom_Valve_Cycle` keyframes)
-- **`.STL`** — High-resolution mesh (`0.45 mm` tolerance) for 3D printing or visualization
-- **`metadata.json`** — Complete dimensions, nozzle angles (`α`, `β`, `R`, `h13`), and BOM parts list
+### 2. Interactive Liquid-Glass 3D Studio (`viewer/` + `server.py`)
+- Real-time Three.js WebGL inspection with **Agitator Speed (`0–240 RPM`)**, **Bottom Flush Valve Stroke (`0–100%`)**, and **Dynamic Liquid Vortex Fill (`0–90%`)**
+- **X-Ray Shell**, **Half-Section Cutaway Plane**, **Organized Floor-Disassembly Exploded View**, and hover-based **3D Part Markers & Nozzle Callouts**
+- Live **Engineering Datasheet** panel (design ratings, principal dimensions, and full nozzle schedule)
+- Direct one-click downloads for `.STEP`, `.GLB`, and `.STL`
 
 ---
 
-## Run Locally (Optional)
+## Quick Start
 
 ```bash
 git clone https://github.com/psgyasidenteh/ReactorRCP.git
 cd ReactorRCP
 pip install -r requirements.txt
-python server.py --port 5056
+python server.py
 ```
-Open **[http://127.0.0.1:5056](http://127.0.0.1:5056)** in your browser.
 
-### Regenerate CAD Exports from Python (`build123d` / OpenCASCADE)
+Open **[http://127.0.0.1:5055](http://127.0.0.1:5055)** in your browser.
+
+### Regenerate CAD Exports (`build123d`)
+
 ```bash
 # Export a single model
 python -m catalog.exporter.export_all --out SuperExport --models OPX_AE_160
@@ -62,19 +53,16 @@ python -m catalog.exporter.export_all --out SuperExport --models ALL
 
 ```text
 ReactorRCP/
-├── docs/                     # Static GitHub Pages web studio (index.html, che_sim.js, catalog.json, vendor/)
-├── SuperExport/              # Pre-built .step, .stl, .glb & metadata.json for all 20 reactor sizes
+├── SuperExport/              # Production .step, .stl, .glb & metadata.json for all 20 models
 ├── catalog/
-│   ├── specs/                # Datasheet dimensions & DIN EN 1092-1 flange tables
+│   ├── specs/                # Datasheet dimensions & DIN EN 1092-1 flange schedules
 │   ├── cad/                  # Parametric build123d B-Rep assembly builders
-│   ├── exporter/             # STEP/STL/GLB exporters & GitHub Pages bundle generator
-│   └── che_sim.py            # Python mixing, heat-transfer, reaction & scale-up engine
-├── server.py                 # Local Flask server
-├── requirements.txt
-└── .github/workflows/pages.yml
+│   └── exporter/             # STEP / STL / GLB & metadata exporters
+├── viewer/
+│   ├── index.html            # Liquid-Glass Three.js 3D Studio UI (Google Sans)
+│   ├── fonts/                # GoogleSans-VariableFont_GRAD,opsz,wght.ttf
+│   ├── icons/                # Author social icons
+│   └── vendor/               # Three.js, OrbitControls, GLTFLoader, BufferGeometryUtils
+├── server.py                 # Flask studio server (gzip caching & CAD download API)
+└── requirements.txt
 ```
-
-## Enabling GitHub Pages (1-Time Setup)
-1. Go to **Settings → Pages** in your GitHub repository (`psgyasidenteh/ReactorRCP`).
-2. Under **Build and deployment → Source**, choose **GitHub Actions** *(recommended — automatically deploys via [pages.yml](./.github/workflows/pages.yml))* **or** **Deploy from a branch (`main` / `/docs`)**.
-3. Once the workflow finishes, visit **[https://psgyasidenteh.github.io/ReactorRCP/](https://psgyasidenteh.github.io/ReactorRCP/)**.

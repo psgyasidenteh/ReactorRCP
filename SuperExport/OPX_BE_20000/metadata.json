@@ -214,6 +214,16 @@
       "group": "Static_Drive"
     },
     {
+      "name": "11c_Pressure_Gauge_Needles",
+      "material": "gauge_needle_dark",
+      "group": "Static_Drive"
+    },
+    {
+      "name": "11d_Pressure_Gauge_Lenses",
+      "material": "borosilicate_glass",
+      "group": "Static_Drive"
+    },
+    {
       "name": "12_TEFC_Electric_Motor",
       "material": "motor_cast_blue",
       "group": "Static_Drive"
