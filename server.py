@@ -4,13 +4,15 @@ Serves the Three.js WebGL studio, engineering specs API across all OptiMix serie
 gzip-compressed cached GLBs, and SuperExport STEP/STL/GLB downloads.
 """
 
+import json
 import gzip
 from collections import OrderedDict
 from pathlib import Path
 
 from flask import Flask, jsonify, make_response, request, send_file, send_from_directory
 
-from catalog.specs import ALL_REACTORS_CATALOG, SERIES_INFO, any_spec_to_dict
+from catalog.exporter.register_asset import build_unified_catalog
+from catalog.specs import ALL_REACTORS_CATALOG, any_spec_to_dict
 
 ROOT_DIR = Path(__file__).resolve().parent
 SUPER_DIR = ROOT_DIR / "SuperExport"
@@ -117,24 +119,7 @@ def export_files(filename):
 
 @app.route("/api/catalog")
 def api_catalog():
-    models = []
-    for mid, spec in ALL_REACTORS_CATALOG.items():
-        d = any_spec_to_dict(spec)
-        mdir = _resolve_model_dir(mid)
-        glb_file = mdir / f"{mid}.glb"
-        d["export_tier"] = "SuperExport" if mdir.parent == SUPER_DIR and mdir.exists() else "exports"
-        d["glb_version"] = str(glb_file.stat().st_mtime_ns) if glb_file.exists() else "0"
-        d["available_exports"] = {
-            "glb": glb_file.exists(),
-            "step": (mdir / f"{mid}.step").exists(),
-            "stl": (mdir / f"{mid}.stl").exists(),
-        }
-        models.append(d)
-    return jsonify({
-        "family": "De Dietrich OptiMix® Glass-Lined Reactors",
-        "series": SERIES_INFO,
-        "models": models,
-    })
+    return jsonify(build_unified_catalog())
 
 
 @app.route("/api/generate/<model_id>", methods=["POST"])
@@ -149,13 +134,21 @@ def api_generate(model_id: str):
 
 @app.route("/api/download/<model_id>/<fmt>")
 def api_download(model_id: str, fmt: str):
-    if model_id not in ALL_REACTORS_CATALOG or fmt not in ("step", "stl", "glb"):
-        return jsonify({"error": "Invalid model or format"}), 400
-    target = SUPER_DIR / model_id / f"{model_id}.{fmt}"
-    if not target.exists():
+    if fmt not in ("step", "stl", "glb", "sc"):
+        return jsonify({"error": "Invalid format"}), 400
+    payload = build_unified_catalog()
+    spec = next((m for m in payload["models"] if m["model_id"] == model_id), None)
+    if not spec:
+        return jsonify({"error": "Invalid model"}), 400
+    asset_dir = spec.get("asset_dir") or model_id
+    asset_name = (spec.get("asset_files") or {}).get(fmt) or f"{model_id}.{fmt}"
+    target = SUPER_DIR / asset_dir / asset_name
+    if not target.exists() and model_id in ALL_REACTORS_CATALOG and fmt != "sc":
         from catalog.exporter.export_all import export_reactor_model
 
         export_reactor_model(model_id, out_root=SUPER_DIR, pro_fidelity=True)
+    if not target.exists():
+        return jsonify({"error": f"Asset not found: {target.name}"}), 404
     return send_file(target, as_attachment=True, download_name=target.name)
 
 

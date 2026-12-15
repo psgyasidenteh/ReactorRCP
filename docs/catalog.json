@@ -1,6 +1,34 @@
 {
-  "family": "De Dietrich OptiMix\u00ae Glass-Lined Reactors",
+  "family": "ReactorRCP \u00b7 Process Equipment 3D Studio",
   "github_repo": "psgyasidenteh/ReactorRCP",
+  "equipment_categories": [
+    {
+      "category_id": "reactors",
+      "category_name": "Glass-Lined Reactors",
+      "brand_tag": "Glass-Lined Process Systems",
+      "brand_badge": "DIN 28136",
+      "studio_subtitle": "3D Process Equipment Catalog",
+      "studio_title": "OPX OptiMix\u00ae Studio",
+      "selection_heading": "1. Reactor Series & Unit Selection",
+      "size_label": "Nominal Reactor Capacity",
+      "ref_label": "OEM Reference",
+      "ref_name": "dedietrich.com/en \u2197",
+      "ref_url": "https://www.dedietrich.com/en"
+    },
+    {
+      "category_id": "centrifugal_pumps",
+      "category_name": "Centrifugal Pumps",
+      "brand_tag": "Rotating Fluid Machinery",
+      "brand_badge": "ANSI / NEMA JP",
+      "studio_subtitle": "3D Process Equipment Catalog",
+      "studio_title": "Process Pump Studio",
+      "selection_heading": "1. Pump Series & Frame Selection",
+      "size_label": "Pump Model & Motor Frame",
+      "ref_label": "OEM Reference",
+      "ref_name": "ebara.com \u2197",
+      "ref_url": "https://www.ebara.com/"
+    }
+  ],
   "series": [
     {
       "series_id": "OPX_AE",
@@ -13,7 +41,8 @@
         "OPX_AE_250",
         "OPX_AE_400",
         "OPX_AE_630"
-      ]
+      ],
+      "category_id": "reactors"
     },
     {
       "series_id": "OPX_CE_BE_MID",
@@ -25,7 +54,8 @@
         "OPX_BE_1600",
         "OPX_BE_2500",
         "OPX_BE_4000"
-      ]
+      ],
+      "category_id": "reactors"
     },
     {
       "series_id": "OPX_BE_LARGE",
@@ -41,6 +71,16 @@
         "OPX_BE_25000",
         "OPX_BE_32000",
         "OPX_BE_40000"
+      ],
+      "category_id": "reactors"
+    },
+    {
+      "series_id": "EBARA_TH",
+      "series_name": "EBARA Model TH \u00b7 End-Suction",
+      "subtitle": "ANSI B16.1 Class 125 FF \u00b7 Close-Coupled NEMA JP",
+      "category_id": "centrifugal_pumps",
+      "model_ids": [
+        "EBARA_TH50_200"
       ]
     }
   ],
@@ -153,12 +193,22 @@
       "series_id": "OPX_AE",
       "series_name": "OPX AE 63\u2013630",
       "construction": "AE_CLAMPED_JACKET",
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_AE_63",
+      "asset_files": {
+        "glb": "OPX_AE_63.glb",
+        "step": "OPX_AE_63.step",
+        "stl": "OPX_AE_63.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895200719399100",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -269,12 +319,22 @@
       "series_id": "OPX_AE",
       "series_name": "OPX AE 63\u2013630",
       "construction": "AE_CLAMPED_JACKET",
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_AE_100",
+      "asset_files": {
+        "glb": "OPX_AE_100.glb",
+        "step": "OPX_AE_100.step",
+        "stl": "OPX_AE_100.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895273373322400",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -385,12 +445,22 @@
       "series_id": "OPX_AE",
       "series_name": "OPX AE 63\u2013630",
       "construction": "AE_CLAMPED_JACKET",
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_AE_160",
+      "asset_files": {
+        "glb": "OPX_AE_160.glb",
+        "step": "OPX_AE_160.step",
+        "stl": "OPX_AE_160.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895080170430900",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -505,12 +575,22 @@
       "series_id": "OPX_AE",
       "series_name": "OPX AE 63\u2013630",
       "construction": "AE_CLAMPED_JACKET",
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_AE_250",
+      "asset_files": {
+        "glb": "OPX_AE_250.glb",
+        "step": "OPX_AE_250.step",
+        "stl": "OPX_AE_250.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895354474515100",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -625,12 +705,22 @@
       "series_id": "OPX_AE",
       "series_name": "OPX AE 63\u2013630",
       "construction": "AE_CLAMPED_JACKET",
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_AE_400",
+      "asset_files": {
+        "glb": "OPX_AE_400.glb",
+        "step": "OPX_AE_400.step",
+        "stl": "OPX_AE_400.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895432096789900",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -745,12 +835,22 @@
       "series_id": "OPX_AE",
       "series_name": "OPX AE 63\u2013630",
       "construction": "AE_CLAMPED_JACKET",
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_AE_630",
+      "asset_files": {
+        "glb": "OPX_AE_630.glb",
+        "step": "OPX_AE_630.step",
+        "stl": "OPX_AE_630.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895529778253600",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -875,12 +975,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_CE_630",
+      "asset_files": {
+        "glb": "OPX_CE_630.glb",
+        "step": "OPX_CE_630.step",
+        "stl": "OPX_CE_630.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895633847379900",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -1021,12 +1131,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_1000",
+      "asset_files": {
+        "glb": "OPX_BE_1000.glb",
+        "step": "OPX_BE_1000.step",
+        "stl": "OPX_BE_1000.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895787462522500",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -1167,12 +1287,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_1600",
+      "asset_files": {
+        "glb": "OPX_BE_1600.glb",
+        "step": "OPX_BE_1600.step",
+        "stl": "OPX_BE_1600.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895956647037300",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -1313,12 +1443,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_2500",
+      "asset_files": {
+        "glb": "OPX_BE_2500.glb",
+        "step": "OPX_BE_2500.step",
+        "stl": "OPX_BE_2500.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796896122268316500",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -1459,12 +1599,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_4000",
+      "asset_files": {
+        "glb": "OPX_BE_4000.glb",
+        "step": "OPX_BE_4000.step",
+        "stl": "OPX_BE_4000.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796896285451470400",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -1605,12 +1755,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_6300",
+      "asset_files": {
+        "glb": "OPX_BE_6300.glb",
+        "step": "OPX_BE_6300.step",
+        "stl": "OPX_BE_6300.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895270290929000",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -1767,12 +1927,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_8000",
+      "asset_files": {
+        "glb": "OPX_BE_8000.glb",
+        "step": "OPX_BE_8000.step",
+        "stl": "OPX_BE_8000.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895415699283600",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -1929,12 +2099,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_10000",
+      "asset_files": {
+        "glb": "OPX_BE_10000.glb",
+        "step": "OPX_BE_10000.step",
+        "stl": "OPX_BE_10000.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895585711760900",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -2091,12 +2271,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_12500",
+      "asset_files": {
+        "glb": "OPX_BE_12500.glb",
+        "step": "OPX_BE_12500.step",
+        "stl": "OPX_BE_12500.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796895804078526300",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -2253,12 +2443,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_16000",
+      "asset_files": {
+        "glb": "OPX_BE_16000.glb",
+        "step": "OPX_BE_16000.step",
+        "stl": "OPX_BE_16000.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796896040618368000",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -2415,12 +2615,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_20000",
+      "asset_files": {
+        "glb": "OPX_BE_20000.glb",
+        "step": "OPX_BE_20000.step",
+        "stl": "OPX_BE_20000.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796896271494561900",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -2577,12 +2787,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_25000",
+      "asset_files": {
+        "glb": "OPX_BE_25000.glb",
+        "step": "OPX_BE_25000.step",
+        "stl": "OPX_BE_25000.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796896426216490500",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -2739,12 +2959,22 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_32000",
+      "asset_files": {
+        "glb": "OPX_BE_32000.glb",
+        "step": "OPX_BE_32000.step",
+        "stl": "OPX_BE_32000.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796896566923473000",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
       }
     },
     {
@@ -2901,12 +3131,329 @@
           "alpha_deg": 225.0
         }
       },
+      "equipment_type": "reactor",
+      "category_id": "reactors",
+      "manufacturer": "De Dietrich",
+      "asset_dir": "OPX_BE_40000",
+      "asset_files": {
+        "glb": "OPX_BE_40000.glb",
+        "step": "OPX_BE_40000.step",
+        "stl": "OPX_BE_40000.stl"
+      },
       "export_tier": "SuperExport",
       "glb_version": "1796896708300965800",
       "available_exports": {
         "glb": true,
         "step": true,
-        "stl": true
+        "stl": true,
+        "sc": false
+      }
+    },
+    {
+      "model_id": "EBARA_TH50_200",
+      "equipment_type": "centrifugal_pump",
+      "category_id": "centrifugal_pumps",
+      "category_name": "Centrifugal Pumps",
+      "series_id": "EBARA_TH",
+      "series_name": "EBARA Model TH \u00b7 End-Suction",
+      "series_subtitle": "ANSI B16.1 Class 125 FF \u00b7 Close-Coupled NEMA JP",
+      "display_name": "EBARA TH 50-200",
+      "short_label": "TH 50-200",
+      "short_sub": "DN80\u00d750 \u00b7 10HP",
+      "manufacturer": "EBARA Fluid Handling",
+      "reference_url": "https://www.ebara.com/",
+      "datasheet_title": "Equipment Datasheet \u00b7 ANSI B16.1 / NEMA 213/5JP",
+      "subtitle": "Horizontal End-Suction Close-Coupled Centrifugal Pump \u00b7 NEMA 213/5JP 10 HP TEFC",
+      "asset_dir": "Ebara",
+      "asset_files": {
+        "glb": "Ebara_TH50-200_Centrifugal_Pump.glb",
+        "step": "Ebara_TH50-200_Centrifugal_Pump.step",
+        "stl": "Ebara_TH50-200_Centrifugal_Pump.stl",
+        "sc": "Centrifugal_Pump.sc"
+      },
+      "units_mm_in_glb": true,
+      "shaft_axis_cad": [
+        1,
+        0,
+        0
+      ],
+      "shaft_center_cad_mm": [
+        0,
+        0,
+        160
+      ],
+      "default_rpm": 120,
+      "max_rpm": 360,
+      "kpis": [
+        [
+          "Suction / Discharge",
+          "DN 80 (3\") / DN 50 (2\")"
+        ],
+        [
+          "Impeller / Frame",
+          "\u00d8200 mm \u00b7 NEMA 213/5JP"
+        ],
+        [
+          "Motor Power / Speed",
+          "10 HP (7.5 kW) \u00b7 3500 RPM"
+        ],
+        [
+          "Flange Rating / Bodies",
+          "ANSI 125 lb FF \u00b7 172 Solids"
+        ]
+      ],
+      "ratings_rows": [
+        [
+          "Pump Standard",
+          "ANSI B16.1 Class 125 Flat Face"
+        ],
+        [
+          "Casing & Cover Material",
+          "ASTM A48 CL250 Cast Iron"
+        ],
+        [
+          "Impeller Construction",
+          "6-Vane Shrouded w/ Balance Holes"
+        ],
+        [
+          "Shaft Sleeve & Hardware",
+          "AISI 304 Sleeve / 316L Fasteners"
+        ],
+        [
+          "Mechanical Seal (Pos. 11)",
+          "Type 21 Ceramic / Carbon / Buna-N"
+        ],
+        [
+          "Drive Motor (Pos. 1)",
+          "WEG 213/5JP \u00b7 10 HP 2-Pole TEFC"
+        ]
+      ],
+      "dimensions_mm": {
+        "DN1": 80,
+        "DN2": 50,
+        "f1": 306,
+        "f2": 100,
+        "h1": 160,
+        "h2": 200,
+        "n1": 265,
+        "n2": 212,
+        "b": 50,
+        "m1": 100,
+        "m2": 70,
+        "s1": 14,
+        "imp_d": 200,
+        "motor_A": 215.9,
+        "motor_AB": 248.01,
+        "motor_AD": 218.01,
+        "motor_AC": 135.5,
+        "motor_B": 177.8,
+        "motor_BB": 224.99,
+        "motor_C": 88.9,
+        "motor_K": 10.31,
+        "motor_H": 133.35,
+        "motor_L": 409.8
+      },
+      "dimension_rows": [
+        [
+          "Suction / Discharge (DN1 / DN2)",
+          "80 mm (3\") / 50 mm (2\")"
+        ],
+        [
+          "Shaft Axis / Total Height (h1 / h1+h2)",
+          "160 mm / 360 mm"
+        ],
+        [
+          "Bracket / Nozzle Offset (f1 / f2)",
+          "306 mm / 100 mm"
+        ],
+        [
+          "Pump Foot Span (n1 / n2 / b)",
+          "265 / 212 / 50 mm (s1 = 14)"
+        ],
+        [
+          "Motor Frame / H / L (213/5JP)",
+          "H = 133.35 \u00b7 L = 409.80 mm"
+        ],
+        [
+          "Motor Footprint (A / B / AB / AD)",
+          "215.9 / 177.8 / 248.0 / 218.0 mm"
+        ]
+      ],
+      "schedule_rows": [
+        [
+          "DN1",
+          "80 mm (3\")",
+          "X = 0 \u00b7 Axial",
+          "ANSI 125 lb FF Suction Flange & Spool"
+        ],
+        [
+          "DN2",
+          "50 mm (2\")",
+          "X = 100 \u00b7 Z = 360",
+          "ANSI 125 lb FF Top Centerline Discharge"
+        ],
+        [
+          "PI-101",
+          "\u00d863 mm",
+          "Suction Spool",
+          "Compound Vacuum/Pressure Glycerin Gauge"
+        ],
+        [
+          "PI-102",
+          "\u00d863 mm",
+          "Discharge Spool",
+          "Discharge Pressure Glycerin Gauge"
+        ],
+        [
+          "DRN",
+          "3/8\" Plug",
+          "Lower Volute",
+          "ASTM SAE 1020 / Brass Volute Drain Plug"
+        ],
+        [
+          "PRM",
+          "3/8\" Plug",
+          "Suction Neck",
+          "Suction Priming Brass Hex Plug"
+        ],
+        [
+          "VNT",
+          "3/8\" Plug",
+          "Disch. Throat",
+          "Discharge Venting Brass Hex Plug"
+        ],
+        [
+          "FLS",
+          "1/4\" Plug",
+          "Seal Chamber",
+          "Mechanical Seal Flush / Vent Boss"
+        ],
+        [
+          "JBX",
+          "114\u00d7114 mm",
+          "AD = 218.01",
+          "Terminal Box, 6-Post Block & Brass Gland"
+        ]
+      ],
+      "pins_cad_mm": [
+        {
+          "tag": "DN1 \u00b7 80 mm",
+          "title": "3\" ANSI 125 lb FF Suction & Companion Spool",
+          "spec": "Suction Bore 80 mm \u00b7 4 \u00d7 \u00d819 mm Bolts on BCD 152.4 mm \u00b7 Elastomer Full-Face Gasket",
+          "cad_mm": [
+            -22,
+            0,
+            160
+          ]
+        },
+        {
+          "tag": "DN2 \u00b7 50 mm",
+          "title": "2\" ANSI 125 lb FF Top Discharge Flange",
+          "spec": "Centerline Elevation h1 + h2 = 360 mm \u00b7 f2 = 100 mm \u00b7 4 \u00d7 \u00d819 mm on BCD 120.65 mm",
+          "cad_mm": [
+            100,
+            0,
+            360
+          ]
+        },
+        {
+          "tag": "PI-101 \u00b7 SUCT",
+          "title": "Suction Vacuum / Compound Gauge",
+          "spec": "\u00d863 mm Stainless Glycerin Case, Brass Hex Stem & Sight Glass",
+          "cad_mm": [
+            -95,
+            -15,
+            268
+          ]
+        },
+        {
+          "tag": "PI-102 \u00b7 DISCH",
+          "title": "Discharge Pressure Gauge",
+          "spec": "\u00d863 mm Stainless Glycerin Case on Brass Street Elbow \u00b7 Top Spool Tap",
+          "cad_mm": [
+            100,
+            -71,
+            492
+          ]
+        },
+        {
+          "tag": "VOLUTE \u00b7 17",
+          "title": "Spiral Volute Casing & Reactor Recipe Spec Boss",
+          "spec": "ASTM A48 CL250 Cast Iron \u00b7 Contoured Cutwater Throat & Slotted Feet (s1 = 14 mm)",
+          "cad_mm": [
+            62,
+            -94,
+            160
+          ]
+        },
+        {
+          "tag": "IMPELLER \u00b7 13",
+          "title": "6-Vane Shrouded Impeller (\u00d8200 mm)",
+          "spec": "ASTM A48 CL250 \u00b7 Hydrodynamic Inlet Cone, 6\u00d7 Balance Holes & Back Pump-Out Vanes",
+          "cad_mm": [
+            100,
+            0,
+            160
+          ]
+        },
+        {
+          "tag": "SEAL \u00b7 11",
+          "title": "Type 21 Mechanical Seal & Seal Flush Chamber",
+          "spec": "Helical Stainless Spring, Buna-N Bellows, Carbon Face & Alumina Ceramic Seat",
+          "cad_mm": [
+            168,
+            0,
+            196
+          ]
+        },
+        {
+          "tag": "BRACKET \u00b7 5",
+          "title": "Open-Window Motor Lantern Bracket",
+          "spec": "ASTM A48 CL250 \u00b7 f1 = 306 mm \u00b7 Spotfaced Flanges & Dual Access Windows",
+          "cad_mm": [
+            258,
+            -95,
+            160
+          ]
+        },
+        {
+          "tag": "MOTOR \u00b7 213/5JP",
+          "title": "WEG 10 HP NEMA 213/5JP TEFC Motor",
+          "spec": "24-Slot Silicon Steel Stator, Copper Windings, Aluminum Rotor, 6308/6208 Bearings & 9-Blade Fan",
+          "cad_mm": [
+            480,
+            0,
+            305
+          ]
+        },
+        {
+          "tag": "J-BOX \u00b7 AD",
+          "title": "Terminal Box & Reactor Recipe Nameplate",
+          "spec": "AD = 218.01 mm \u00b7 Gasketed Cover, 6-Post Phenolic Terminal Block & Brass Cable Gland",
+          "cad_mm": [
+            470,
+            -231,
+            160
+          ]
+        },
+        {
+          "tag": "SKID \u00b7 BASE",
+          "title": "Welded C-Channel Steel Skid & Risers",
+          "spec": "Supporting Pump Feet (Z = 0) & Motor Riser Pedestals (Z = 26.65 mm) on Elastomer Pads",
+          "cad_mm": [
+            340,
+            -165,
+            -45
+          ]
+        }
+      ],
+      "export_tier": "SuperExport",
+      "glb_version": "1797344390261743700",
+      "available_exports": {
+        "glb": true,
+        "step": true,
+        "stl": true,
+        "sc": true
       }
     }
   ]

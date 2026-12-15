@@ -19,6 +19,12 @@ env/
 Thumbs.db
 scratch/
 
+# Large local recordings & CAD lock/backup files
+*.mp4
+*.sc.lock
+*.sc.bak
+.~*
+
 # Duplicate root font binaries (studio loads from viewer/fonts/)
 /*.ttf
 

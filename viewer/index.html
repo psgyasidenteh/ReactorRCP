@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reactor Catalog 3D Studio — De Dietrich OptiMix®</title>
-  <meta name="description" content="Explore 20 interactive glass-lined process reactors (63L–40,000L) with exploded assemblies, cutaway CAD inspection, and .STEP/.GLB/.STL exports." />
+  <title>ReactorRCP · Process Equipment 3D Studio</title>
+  <meta name="description" content="Explore 21 interactive 3D process equipment CAD assemblies (20 De Dietrich OptiMix® reactors &amp; EBARA TH 50-200 centrifugal pump) with exploded views, cutaway inspection &amp; .STEP/.GLB/.STL exports." />
 
   <!-- Open Graph / LinkedIn / Discord / WhatsApp -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ReactorRCP 3D Studio" />
   <meta property="og:url" content="https://reactrcp.psgyasi.workers.dev/" />
-  <meta property="og:title" content="ReactorRCP — Interactive 3D Reactor Catalog Studio" />
-  <meta property="og:description" content="Explore 20 interactive glass-lined process reactors (63L–40,000L) in a Liquid-Glass 3D CAD Studio with exploded assemblies &amp; engineering datasheets." />
+  <meta property="og:title" content="ReactorRCP — Interactive 3D Process Equipment CAD Studio" />
+  <meta property="og:description" content="Explore 21 interactive 3D CAD models (De Dietrich OptiMix® reactors 63L–40,000L &amp; EBARA TH 50-200 centrifugal pump) in a Liquid-Glass 3D Studio." />
   <meta property="og:image" content="https://reactrcp.psgyasi.workers.dev/icons/og-preview.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="ReactorRCP Liquid-Glass 3D Reactor Catalog Studio showing OPX AE 160 OptiMix reactor" />
+  <meta property="og:image:alt" content="ReactorRCP Liquid-Glass 3D Process Equipment Catalog Studio" />
 
   <!-- X (Twitter) Summary Large Image Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:creator" content="@psgyasidenteh" />
-  <meta name="twitter:title" content="ReactorRCP — Interactive 3D Reactor Catalog Studio" />
-  <meta name="twitter:description" content="Explore 20 interactive glass-lined process reactors (63L–40,000L) in a Liquid-Glass 3D CAD Studio with exploded assemblies &amp; engineering datasheets." />
+  <meta name="twitter:title" content="ReactorRCP — Interactive 3D Process Equipment CAD Studio" />
+  <meta name="twitter:description" content="Explore 21 interactive 3D CAD models (De Dietrich OptiMix® reactors 63L–40,000L &amp; EBARA TH 50-200 centrifugal pump) in a Liquid-Glass 3D Studio." />
   <meta name="twitter:image" content="https://reactrcp.psgyasi.workers.dev/icons/og-preview.jpg" />
   <meta name="twitter:image:alt" content="ReactorRCP Liquid-Glass 3D Reactor Catalog Studio showing OPX AE 160 OptiMix reactor" />
   <style>
@@ -559,6 +559,51 @@
       color: var(--muted);
       margin: 0 0 5px 0;
     }
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      margin-bottom: 11px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .cat-btn {
+      position: relative;
+      overflow: hidden;
+      background: rgba(241, 238, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 7px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.8px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px -4px rgba(30, 0, 50, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 0 1px rgba(89, 28, 109, 0.1);
+      transition: transform 0.2s cubic-bezier(.2,.8,.2,1), background 0.2s var(--ease-liquid), box-shadow 0.2s var(--ease-liquid);
+    }
+    .cat-btn:hover { background: var(--surface-hover); transform: translateY(-1px); }
+    .cat-btn.active {
+      background: linear-gradient(135deg, #6b2482 0%, #3f0c54 100%);
+      color: #ffffff;
+      border-color: rgba(151, 143, 255, 0.65);
+      box-shadow: 0 8px 18px -6px rgba(63, 12, 84, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .cat-btn .cat-cnt {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      background: rgba(89, 28, 109, 0.1);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .cat-btn.active .cat-cnt {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
     .series-tabs {
       display: flex;
       flex-direction: column;
@@ -925,7 +970,7 @@
 </head>
 <body data-mobile-view="viewport">
   <header class="mobile-bar" aria-label="Studio Mobile Navigation">
-    <span class="mobile-bar-title">OPX OptiMix® 3D Studio</span>
+    <span class="mobile-bar-title" id="mobile-bar-title">ReactorRCP 3D Studio</span>
     <div class="mobile-tabs">
       <button type="button" class="mob-tab active" data-mob-view="viewport">3D View</button>
       <button type="button" class="mob-tab" data-mob-view="controls">Controls</button>
@@ -936,22 +981,24 @@
   <aside class="controls-pane">
     <div class="brand">
       <div class="brand-top">
-        <span class="brand-tag">Glass-Lined Process Systems</span>
-        <span class="brand-badge">DIN 28136</span>
+        <span class="brand-tag" id="brand-tag">Glass-Lined Process Systems</span>
+        <span class="brand-badge" id="brand-badge">DIN 28136</span>
       </div>
       <div class="brand-bottom">
         <div>
-          <small>3D Reactor Catalog</small>
-          <h1>OPX OptiMix® Studio</h1>
+          <small id="studio-subtitle">3D Process Equipment Catalog</small>
+          <h1 id="studio-title">OPX OptiMix® Studio</h1>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <h2>1. Reactor Series &amp; Unit Selection</h2>
-      <div class="sub-label">Equipment Series Category</div>
+      <h2 id="selection-heading">1. Equipment Category &amp; Unit Selection</h2>
+      <div class="sub-label">Equipment Type</div>
+      <div class="cat-tabs" id="cat-tabs"></div>
+      <div class="sub-label">Equipment Series</div>
       <div class="series-tabs" id="series-tabs"></div>
-      <div class="sub-label">Nominal Reactor Capacity</div>
+      <div class="sub-label" id="size-label">Nominal Capacity / Frame</div>
       <div class="size-grid" id="size-grid"></div>
     </div>
 
@@ -962,15 +1009,15 @@
         <button class="action" id="btn-reset-cam">Reset View</button>
       </div>
       <div class="ctrl">
-        <div class="ctrl-head"><span>Agitator Speed</span><span class="val" id="val-rpm">95 RPM</span></div>
+        <div class="ctrl-head"><span id="lbl-rpm">Agitator Speed</span><span class="val" id="val-rpm">95 RPM</span></div>
         <input type="range" id="sl-rpm" min="0" max="240" value="95" />
       </div>
-      <div class="ctrl">
+      <div class="ctrl" id="ctrl-valve-wrap">
         <div class="ctrl-head"><span>Bottom Flush Valve (L)</span><span class="val" id="val-valve">Closed (0%)</span></div>
         <input type="range" id="sl-valve" min="0" max="100" value="0" />
       </div>
       <div class="ctrl">
-        <div class="ctrl-head"><span>Liquid Fill Level</span><span class="val" id="val-fill">65%</span></div>
+        <div class="ctrl-head"><span id="lbl-fill">Liquid Fill Level</span><span class="val" id="val-fill">65%</span></div>
         <input type="range" id="sl-fill" min="0" max="90" value="65" />
       </div>
     </div>
@@ -996,6 +1043,7 @@
       <button class="export-btn" data-fmt="step"><span>Fusion 360 / SolidWorks B-Rep</span><span class="fmt">.STEP</span></button>
       <button class="export-btn" data-fmt="glb"><span>Animated PBR 3D Model</span><span class="fmt">.GLB</span></button>
       <button class="export-btn" data-fmt="stl"><span>3D Print / Mesh Solid</span><span class="fmt">.STL</span></button>
+      <button class="export-btn" id="btn-sc-export" data-fmt="sc" style="display:none;"><span>SolidCraft Parametric CAD</span><span class="fmt">.SC</span></button>
     </div>
 
     <div class="author-card" aria-label="Author Signature and Socials">
@@ -1020,8 +1068,8 @@
         </a>
       </div>
       <div class="quiet-ref-row">
-        <span>Equipment reference</span>
-        <a class="quiet-ref-link" href="https://www.dedietrich.com/en" target="_blank" rel="noopener noreferrer">dedietrich.com/en ↗</a>
+        <span id="ref-label">OEM Reference</span>
+        <a class="quiet-ref-link" id="ref-link" href="https://www.dedietrich.com/en" target="_blank" rel="noopener noreferrer">dedietrich.com/en ↗</a>
       </div>
     </div>
   </aside>
@@ -1046,7 +1094,7 @@
   <aside class="datasheet-pane" aria-label="Engineering Datasheet">
     <div class="ds-header">
       <div class="ds-doc-meta">
-        <span>Equipment Datasheet · DIN 28136</span>
+        <span id="ds-doc-meta-title">Equipment Datasheet · DIN 28136</span>
         <span class="ds-tag-pill" id="ds-eq-tag">TAG: R-101</span>
       </div>
       <h2 class="ds-title" id="ds-model-title">De Dietrich OPX OptiMix®</h2>
@@ -1133,10 +1181,15 @@
     let fluidMesh = null;
     let fluidBaseGeom = null;
     let fluidSpec = null;
+    let pumpFlowMesh = null;
+    const pumpFlowDummy = new THREE.Object3D();
+    const PUMP_FLOW_COUNT = 54;
 
     const state = {
+      categories: [],
       series: [],
       catalog: [],
+      activeCategoryId: 'reactors',
       activeSeriesId: 'OPX_AE',
       activeId: 'OPX_AE_160',
       playing: true,
@@ -1150,6 +1203,7 @@
     };
 
     let reactorRoot = null;
+    let rotatingPumpMeshes = [];
     let namedNodes = {};
     let basePos = {};
     let explodeTargets = {};
@@ -1157,9 +1211,81 @@
     let pins = [];
     let currentScaleH = 1.0;
     let currentMaxW = 1.0;
+    let currentClipCenterX = 0.0;
     let currentClipHalfW = 0.75;
     let defaultCamPos = new THREE.Vector3(2.4, 1.85, 2.5);
     let defaultTarget = new THREE.Vector3(0, 1.25, 0);
+
+    const PUMP_ROTOR_NAMES = new Set([
+      'Impeller',
+      'Impeller_Key',
+      'Impeller_Fastener',
+      'Pump_Shaft',
+      'Shaft_Key',
+      'Motor_NDE_Fan_Shaft',
+      'Motor_Cooling_Fan',
+      'Fan_Retaining_Clip',
+    ]);
+
+    function getPumpExplodeDelta(name) {
+      if (name.startsWith('Suction_Gauge')) return { dx: -360, dy: 0, dz: 110, lift: 0 };
+      if (name === 'Suction_Companion_Flange' || name.startsWith('Suction_Flange_Bolt')) return { dx: -360, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Suction_Gasket_DN1') return { dx: -260, dy: 0, dz: 0, lift: 0 };
+      if (name.startsWith('Discharge_Gauge')) return { dx: -60, dy: 0, dz: 250, lift: 0 };
+      if (name === 'Discharge_Companion_Flange' || name.startsWith('Discharge_Flange_Bolt')) return { dx: -60, dy: 0, dz: 170, lift: 0 };
+      if (name === 'Discharge_Gasket_DN2') return { dx: -60, dy: 0, dz: 105, lift: 0 };
+      if (name === 'Pump_Casing' || name === 'Plug_Drain' || name === 'Plug_Suction_Prime' || name === 'Plug_Discharge_Vent') return { dx: -140, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Wear_Ring_Front') return { dx: -75, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Impeller_Fastener') return { dx: -52, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Impeller_Key') return { dx: -38, dy: 0, dz: 48, lift: 0 };
+      if (name === 'Impeller') return { dx: -15, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Wear_Ring_Rear') return { dx: 35, dy: 0, dz: 0, lift: 0 };
+      if (name === 'O_Ring_Casing') return { dx: 75, dy: 0, dz: 0, lift: 0 };
+      if (name.startsWith('Seal_SetScrew') || name === 'Mechanical_Seal') return { dx: 105, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Mechanical_Seal_Spring' || name === 'Seal_Bellows_Elastomer') return { dx: 125, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Seal_Rotating_Face_Carbon') return { dx: 145, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Seal_Stationary_Seat_Ceramic' || name === 'Seal_Seat_ORing') return { dx: 165, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Seal_Gland_Collar') return { dx: 185, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Sleeve_ORing' || name === 'Shaft_Sleeve') return { dx: 205, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Case_Cover' || name === 'Plug_Seal_Flush') return { dx: 235, dy: 0, dz: 0, lift: 0 };
+      if (name.startsWith('Case_Cover_Bolt') || name.startsWith('Case_Cover_Jackscrew')) return { dx: 275, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Motor_Bracket') return { dx: 325, dy: 0, dz: 0, lift: 0 };
+      if (name.startsWith('Bracket_Bolt')) return { dx: 370, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Pump_Shaft' || name === 'Motor_NDE_Fan_Shaft') return { dx: 410, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Shaft_Key') return { dx: 410, dy: 0, dz: 52, lift: 0 };
+      if (name === 'Motor_DE_LipSeal') return { dx: 435, dy: 0, dz: 0, lift: 0 };
+      if (name.startsWith('Motor_Bearing_DE') || name.startsWith('Motor_DE_Ball') || name === 'Motor_DE_Cage') return { dx: 465, dy: 0, dz: 0, lift: 0 };
+      if (name.startsWith('Motor_CFlange_Bolt')) return { dx: 445, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Motor_Rotor_SquirrelCage') return { dx: 515, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Motor_Copper_Windings_DE') return { dx: 535, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Motor_Stator_Core') return { dx: 565, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Motor_Copper_Windings_NDE') return { dx: 595, dy: 0, dz: 0, lift: 0 };
+      if (
+        name === 'Electric_Motor_213_5JP' ||
+        name === 'Motor_Lifting_Eyebolt' ||
+        name.startsWith('Motor_Grease') ||
+        name.startsWith('Motor_Drain') ||
+        name === 'Motor_Ground_Screw'
+      ) return { dx: 565, dy: 0, dz: 0, lift: 0 };
+      if (name.startsWith('TBox_Terminal') || name.startsWith('TBox_Lead')) return { dx: 565, dy: -45, dz: 0, lift: 0 };
+      if (name === 'TBox_Cable_Gland' || name === 'TBox_Gland_Nut') return { dx: 565, dy: -55, dz: -55, lift: 0 };
+      if (name === 'Motor_TBox_Gasket') return { dx: 565, dy: -90, dz: 0, lift: 0 };
+      if (
+        name === 'Motor_TBox_Cover' ||
+        name === 'Motor_Nameplate' ||
+        name.startsWith('Nameplate_Rivet') ||
+        name.startsWith('TBox_Screw') ||
+        name.startsWith('TBox_Washer')
+      ) return { dx: 565, dy: -165, dz: 0, lift: 0 };
+      if (name.startsWith('Motor_Bearing_NDE') || name.startsWith('Motor_NDE_Ball') || name === 'Motor_NDE_Cage') return { dx: 660, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Motor_NDE_LipSeal') return { dx: 695, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Motor_Cooling_Fan') return { dx: 745, dy: 0, dz: 0, lift: 0 };
+      if (name === 'Fan_Retaining_Clip' || name.startsWith('Motor_Cowl_Screw')) return { dx: 790, dy: 0, dz: 0, lift: 0 };
+      if (name.startsWith('Skid_')) return { dx: 120, dy: 0, dz: -135, lift: 0 };
+      if (name.startsWith('Pump_Anchor_Bolt')) return { dx: -140, dy: 0, dz: 75, lift: 0 };
+      if (name.startsWith('Motor_Anchor_Bolt')) return { dx: 565, dy: 0, dz: 85, lift: 0 };
+      return null;
+    }
 
     function getExplodeSlotKey(name) {
       if (name.includes('Support')) return 'SUPPORT';
@@ -1181,10 +1307,20 @@
       return null;
     }
 
-    function computeExplodeTargets(root) {
+    function computeExplodeTargets(root, spec) {
       explodeTargets = {};
       if (!root) return;
       root.updateMatrixWorld(true);
+
+      if (spec && spec.equipment_type === 'centrifugal_pump') {
+        root.traverse((obj) => {
+          if (!obj.name) return;
+          const d = getPumpExplodeDelta(obj.name);
+          if (d) explodeTargets[obj.name] = d;
+        });
+        explodeFloorSpan = 3.2;
+        return;
+      }
 
       // Collect direct assembly parts (either top-level root children or 1 level inside wrapper)
       const assemblyNode = (root.children.length === 1 && root.children[0].children.length > 0)
@@ -1275,6 +1411,7 @@
     }
 
     function getModelHeightMeters(spec) {
+      if (spec.equipment_type === 'centrifugal_pump') return 0.65;
       const d = spec.dimensions_mm;
       if (spec.construction && spec.construction !== 'AE_CLAMPED_JACKET') {
         return (d.z_drive + d.h_drive) * 0.001;
@@ -1283,11 +1420,42 @@
     }
 
     function updateGridAndFraming(spec) {
+      if (spec.equipment_type === 'centrifugal_pump' && reactorRoot) {
+        reactorRoot.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(reactorRoot);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+
+        currentMaxW = Math.max(size.x, size.z);
+        currentScaleH = Math.max(0.85, size.y / 1.2);
+        currentClipCenterX = center.x;
+        currentClipHalfW = size.x * 0.56;
+
+        scene.remove(grid);
+        grid.geometry.dispose();
+        grid.material.dispose();
+        const gridSize = Math.max(3.6, Math.ceil(Math.max(size.x * 2.5, explodeFloorSpan)));
+        grid = new THREE.GridHelper(gridSize, 24, 0x9b92ad, 0xdcd7e8);
+        grid.position.set(center.x, box.min.y, center.z);
+        scene.add(grid);
+
+        const dist = Math.max(size.x, size.y, size.z) * 1.15;
+        defaultTarget.copy(center);
+        defaultCamPos.set(center.x - dist * 0.92, center.y + dist * 0.42, center.z + dist * 0.95);
+        controls.target.copy(defaultTarget);
+        camera.position.copy(defaultCamPos);
+        controls.update();
+        return;
+      }
+
       const d = spec.dimensions_mm;
       const totalH = getModelHeightMeters(spec);
       const maxW = Math.max(d.d7 || d.d2, d.d2) * 0.001;
       currentMaxW = maxW;
       currentScaleH = Math.max(1.0, totalH / 2.6);
+      currentClipCenterX = 0.0;
       currentClipHalfW = maxW * 0.58;
 
       scene.remove(grid);
@@ -1312,7 +1480,33 @@
         fluidMesh.material.dispose();
         fluidMesh = null;
       }
+      if (pumpFlowMesh) {
+        scene.remove(pumpFlowMesh);
+        pumpFlowMesh.geometry.dispose();
+        pumpFlowMesh.material.dispose();
+        pumpFlowMesh = null;
+      }
       fluidSpec = spec;
+
+      if (spec.equipment_type === 'centrifugal_pump') {
+        const pGeo = new THREE.SphereGeometry(0.0085, 10, 8);
+        const pMat = new THREE.MeshStandardMaterial({
+          color: 0x06b6d4,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.65,
+          roughness: 0.2,
+          metalness: 0.1,
+          transparent: true,
+          opacity: 0.88,
+          clippingPlanes: [clipPlane],
+        });
+        pumpFlowMesh = new THREE.InstancedMesh(pGeo, pMat, PUMP_FLOW_COUNT);
+        pumpFlowMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        scene.add(pumpFlowMesh);
+        updateFluidTransform(0);
+        return;
+      }
+
       const d = spec.dimensions_mm;
       const r = (d.d1 / 2 - 8) * 0.001;
       const isMonobloc = spec.construction && spec.construction !== 'AE_CLAMPED_JACKET';
@@ -1336,6 +1530,56 @@
     }
 
     function updateFluidTransform(timeSec) {
+      if (fluidSpec && fluidSpec.equipment_type === 'centrifugal_pump') {
+        if (!pumpFlowMesh) return;
+        const visible = state.fillPct > 1 && state.explodePct < 8;
+        pumpFlowMesh.visible = visible;
+        if (!visible) return;
+        const activeCount = Math.max(1, Math.round((state.fillPct / 100) * PUMP_FLOW_COUNT));
+        const speed = state.playing ? Math.max(0.12, (state.rpm || 60) / 160) : 0;
+        pumpFlowMesh.material.opacity = 0.35 + 0.55 * (state.fillPct / 100);
+        for (let i = 0; i < PUMP_FLOW_COUNT; i++) {
+          if (i >= activeCount) {
+            pumpFlowDummy.scale.setScalar(0);
+            pumpFlowDummy.updateMatrix();
+            pumpFlowMesh.setMatrixAt(i, pumpFlowDummy.matrix);
+            continue;
+          }
+          const lane = i % 3;
+          const u = ((i / PUMP_FLOW_COUNT) + timeSec * speed * 0.55) % 1;
+          let x = 0, y = 0.16, z = 0;
+          if (u < 0.34) {
+            // Suction spool & eye entry (+X along centerline)
+            const s = u / 0.34;
+            x = -0.155 + s * 0.245;
+            const r = 0.024 * (0.4 + 0.6 * (lane / 2));
+            const th = s * Math.PI * 2 + lane * 2.09;
+            y = 0.16 + Math.sin(th) * r;
+            z = Math.cos(th) * r;
+          } else if (u < 0.68) {
+            // Impeller spiral radial acceleration into volute
+            const s = (u - 0.34) / 0.34;
+            const r = 0.026 + s * 0.078;
+            const th = lane * 2.09 + s * Math.PI * 1.65;
+            x = 0.09 + s * 0.012;
+            y = 0.16 + Math.sin(th) * r;
+            z = Math.cos(th) * r;
+          } else {
+            // Vertical upward acceleration through DN2 discharge spool
+            const s = (u - 0.68) / 0.32;
+            x = 0.1 + Math.cos(lane * 2.09 + s * 2.2) * 0.015;
+            y = 0.255 + s * 0.24;
+            z = Math.sin(lane * 2.09 + s * 2.2) * 0.015;
+          }
+          pumpFlowDummy.position.set(x, y, z);
+          pumpFlowDummy.scale.setScalar(0.85 + 0.35 * Math.sin(u * Math.PI));
+          pumpFlowDummy.updateMatrix();
+          pumpFlowMesh.setMatrixAt(i, pumpFlowDummy.matrix);
+        }
+        pumpFlowMesh.instanceMatrix.needsUpdate = true;
+        return;
+      }
+
       if (!fluidMesh || !fluidSpec) return;
       const visible = state.fillPct > 1 && state.explodePct < 8;
       fluidMesh.visible = visible;
@@ -1391,8 +1635,62 @@
       calloutEl.style.display = 'none';
     }
 
+    function describePumpPartName(partName, spec) {
+      const d = spec.dimensions_mm || {};
+      if (partName === 'Pump_Casing') {
+        return { tag: '01 · VOLUTE CASING (POS. 17)', title: 'Spiral Volute Casing & Slotted Cast Feet', spec: `ASTM A48 CL250 · DN1 ${d.DN1} mm Suction · DN2 ${d.DN2} mm Discharge · Reactor Recipe Spec Boss` };
+      }
+      if (partName.includes('Wear_Ring')) {
+        return { tag: '02 · WEAR RINGS (POS. 12/14)', title: partName.includes('Front') ? 'Front Case Wear Ring' : 'Rear Impeller Wear Ring', spec: 'ASTM A536 65-45-12 Ductile Iron / Bronze · Replaceable Radial Clearance Ring' };
+      }
+      if (partName === 'Impeller' || partName === 'Impeller_Fastener' || partName === 'Impeller_Key') {
+        return { tag: '03 · IMPELLER ASSEMBLY (POS. 13/15/16)', title: '6-Vane Shrouded Impeller & Nose Cap', spec: `Dia ${d.imp_d} mm · Hydrodynamic Inlet Cone, Keyed Hub, 6× Balance Holes & Back Pump-Out Vanes` };
+      }
+      if (partName === 'O_Ring_Casing') {
+        return { tag: '04 · CASING O-RING (POS. 10)', title: 'Buna-N Casing-to-Cover O-Ring', spec: 'Elastomer Pressure Boundary Seal Seated in Spigot Register' };
+      }
+      if (partName === 'Case_Cover' || partName.startsWith('Plug_')) {
+        return { tag: '05 · CASE COVER & PLUGS (POS. 8/18)', title: partName.startsWith('Plug_') ? `Brass Hex Pipe Plug (${partName.replace('Plug_', '')})` : 'Bolted Case Cover & Seal Chamber', spec: 'ASTM A48 CL250 · Integrated Seal Chamber, Flush Boss & Drain/Prime/Vent Taps' };
+      }
+      if (partName === 'Pump_Shaft' || partName === 'Shaft_Key' || partName === 'Shaft_Sleeve' || partName === 'Sleeve_ORing') {
+        return { tag: '06 · SHAFT & SLEEVE (POS. 2/4)', title: 'Stepped JP Pump Shaft & AISI 304 Sleeve', spec: 'Milled Keyways, AISI 304 Shaft Sleeve & Buna-N Sleeve O-Ring' };
+      }
+      if (partName.includes('Mechanical_Seal') || partName.startsWith('Seal_')) {
+        return { tag: '07 · MECHANICAL SEAL (POS. 11)', title: 'Type 21 Single Mechanical Seal Stack', spec: 'Helical Stainless Coil Spring, Elastomer Bellows, Carbon Face, Alumina Ceramic Seat & Gland' };
+      }
+      if (partName === 'Motor_Bracket') {
+        return { tag: '08 · MOTOR BRACKET (POS. 5)', title: 'Open-Window Cast Lantern Bracket', spec: `ASTM A48 CL250 · f1 = ${d.f1} mm · NEMA C-Face Register & Dual Inspection Windows` };
+      }
+      if (partName === 'Electric_Motor_213_5JP' || partName === 'Motor_Lifting_Eyebolt' || partName.startsWith('Motor_Grease') || partName.startsWith('Motor_Drain') || partName === 'Motor_Ground_Screw') {
+        return { tag: '09 · TEFC MOTOR (POS. 1)', title: 'WEG 10 HP NEMA 213/5JP TEFC Motor', spec: `Frame 213/5JP · H=${d.motor_H} mm, L=${d.motor_L} mm · Slotted Feet, Zerk Grease Fittings & Drain Plugs` };
+      }
+      if (partName === 'Motor_Stator_Core' || partName.includes('Copper_Windings') || partName === 'Motor_Rotor_SquirrelCage' || partName === 'Motor_Cooling_Fan' || partName === 'Fan_Retaining_Clip' || partName === 'Motor_NDE_Fan_Shaft') {
+        return { tag: '10 · MOTOR ELECTRO-MAGNETICS & FAN', title: '24-Slot Stator, Copper Windings, Rotor & Cooling Fan', spec: 'Silicon Steel Stator Core, Copper Coil End-Turns, Cast Aluminum Squirrel-Cage & 9-Blade Fan' };
+      }
+      if (partName.includes('Bearing') || partName.includes('_Ball_') || partName.includes('_Cage') || partName.includes('LipSeal')) {
+        return { tag: '11 · BEARINGS & SEALS', title: partName.includes('NDE') ? 'NDE 6208 Deep-Groove Ball Bearing' : 'DE 6308 Deep-Groove Ball Bearing', spec: '10× Chrome Bearing Balls, Stamped Brass Retainer Cage & Elastomer V-Ring Lip Seal' };
+      }
+      if (partName.includes('TBox') || partName === 'Motor_Nameplate' || partName.startsWith('Nameplate_Rivet')) {
+        return { tag: '12 · TERMINAL BOX & NAMEPLATE', title: 'Gasketed Conduit Box & Reactor Recipe Nameplate', spec: `AD = ${d.motor_AD} mm · 6-Post Phenolic Block, Brass Gland & Engraved Brushed Aluminum Plate` };
+      }
+      if (partName.startsWith('Skid_')) {
+        return { tag: '13 · SKID BASEPLATE & RISERS', title: 'Welded C-Channel Steel Skid & Motor Risers', spec: 'Supports Pump Feet (Z = 0) & Motor Riser Pedestals (Z = 26.65 mm) on Vibration Pads' };
+      }
+      if (partName.includes('Companion_Flange') || partName.includes('_Gasket_')) {
+        return { tag: '14 · ANSI COMPANION PIPING', title: partName.includes('Suction') ? `DN1 ${d.DN1} mm Suction Weld-Neck Spool` : `DN2 ${d.DN2} mm Discharge Weld-Neck Spool`, spec: 'ANSI Class 125 FF Forged Steel Flange, Elastomer Gasket & Sched 40 Pipe Stub' };
+      }
+      if (partName.includes('_Gauge_')) {
+        return { tag: '15 · PROCESS INSTRUMENTATION', title: partName.includes('Suction') ? 'PI-101 Suction Compound Gauge' : 'PI-102 Discharge Pressure Gauge', spec: 'Ø63 mm Stainless Glycerin Case, Brass Stem, Dial Face, Red Needle & Sight Glass' };
+      }
+      if (partName.includes('Bolt') || partName.includes('Screw') || partName.includes('Washer') || partName.includes('Jackscrew')) {
+        return { tag: '16 · FASTENERS & HARDWARE', title: '316L Stainless & Brass Bolting Hardware', spec: 'Flange Studs, Case Cover & Bracket Hex Bolts, Socket Cap Screws & Anchor Hardware' };
+      }
+      return null;
+    }
+
     function describePartName(partName, spec) {
       if (!spec || !partName) return null;
+      if (spec.equipment_type === 'centrifugal_pump') return describePumpPartName(partName, spec);
       const d = spec.dimensions_mm;
       const isMonobloc = spec.construction && spec.construction !== 'AE_CLAMPED_JACKET';
       const thermalKey = isMonobloc ? 'Half Coil' : 'Jacket';
@@ -1540,6 +1838,14 @@
         pins.push({ el, pos: new THREE.Vector3(x, y, z), tag, title, specText });
       };
 
+      if (Array.isArray(spec.pins_cad_mm) && spec.pins_cad_mm.length) {
+        for (const p of spec.pins_cad_mm) {
+          const [cx, cy, cz] = p.cad_mm;
+          addPin(p.tag, p.title, p.spec, cx * 0.001, cz * 0.001, -cy * 0.001);
+        }
+        return;
+      }
+
       if (!isMonobloc) {
         const zLFace = d.h6_min * 0.001;
         const zJacketBot = (d.h6_min + d.h4) * 0.001;
@@ -1645,40 +1951,54 @@
       }
     }
 
+    const PUMP_SHELL_NAMES = new Set([
+      'Pump_Casing',
+      'Case_Cover',
+      'Motor_Bracket',
+      'Electric_Motor_213_5JP',
+      'Motor_TBox_Cover',
+      'Suction_Companion_Flange',
+      'Discharge_Companion_Flange',
+    ]);
+
     function applyVisualStates() {
       const t = state.explodePct / 100;
       const ease = t * t * (3 - 2 * t);
       const liftPhase = Math.sin(t * Math.PI);
+      const isPump = activeSpec && activeSpec.equipment_type === 'centrifugal_pump';
 
       for (const [name, obj] of Object.entries(namedNodes)) {
         const bp = basePos[name] || { x: 0, y: 0, z: 0 };
         const tgt = explodeTargets[name];
         const dx = tgt ? tgt.dx * ease : 0;
+        const dy = tgt ? (isPump ? tgt.dy * ease : (tgt.dy * t + tgt.lift * liftPhase)) : 0;
         const dz = tgt ? tgt.dz * ease : 0;
-        const dy = tgt ? (tgt.dy * t + tgt.lift * liftPhase) : 0;
-        const valveExtra = name === 'Bottom_Valve_Plug' ? -(state.valveOpenPct / 100) * 0.045 * (1 - t) : 0;
+        const valveExtra = (!isPump && name === 'Bottom_Valve_Plug') ? -(state.valveOpenPct / 100) * 0.045 * (1 - t) : 0;
 
         obj.position.set(bp.x + dx, bp.y + dy + valveExtra, bp.z + dz);
 
         obj.traverse((child) => {
           if (child.isMesh && child.material) {
             child.material.clippingPlanes = [clipPlane];
-            const isShell =
-              name === '08_Heating_Cooling_Jacket' ||
-              name === '08_Half_Coil_Jacket' ||
-              name === '01_Lower_Vessel_Body' ||
-              name === '01_Monobloc_Vessel_Body' ||
-              name === '02_Upper_Cover_Head' ||
-              name === '02_CE_500mm_Cover_Head' ||
-              name === 'Heating_Jacket' ||
-              name === 'Vessel_Lower_Body' ||
-              name === 'Vessel_Upper_Head';
+            const isShell = isPump
+              ? PUMP_SHELL_NAMES.has(name)
+              : (
+                name === '08_Heating_Cooling_Jacket' ||
+                name === '08_Half_Coil_Jacket' ||
+                name === '01_Lower_Vessel_Body' ||
+                name === '01_Monobloc_Vessel_Body' ||
+                name === '02_Upper_Cover_Head' ||
+                name === '02_CE_500mm_Cover_Head' ||
+                name === 'Heating_Jacket' ||
+                name === 'Vessel_Lower_Body' ||
+                name === 'Vessel_Upper_Head'
+              );
             if (isShell) {
               if (state.xray) {
                 child.material.transparent = true;
-                child.material.opacity = (name.includes('Jacket') || name.includes('Coil')) ? 0.20 : 0.30;
+                child.material.opacity = (name.includes('Jacket') || name.includes('Coil')) ? 0.20 : 0.24;
                 child.material.depthWrite = false;
-              } else {
+              } else if (!name.includes('_Glass')) {
                 child.material.transparent = false;
                 child.material.opacity = 1.0;
                 child.material.depthWrite = true;
@@ -1687,7 +2007,7 @@
           }
         });
       }
-      // Hide assembly-only marker pins while disassembled on the ground (raycast mesh hover remains active!)
+      // Hide assembly-only marker pins while disassembled (raycast mesh hover remains active!)
       labelsEl.style.display = (state.showLabels && state.explodePct < 5) ? 'block' : 'none';
       renderer.shadowMap.needsUpdate = true;
     }
@@ -1697,9 +2017,57 @@
         clipPlane.constant = 100;
         document.getElementById('val-clip').textContent = 'Off';
       } else {
-        const x = (state.clipPct / 100) * currentClipHalfW;
+        const x = currentClipCenterX + (state.clipPct / 100) * currentClipHalfW;
         clipPlane.constant = x;
         document.getElementById('val-clip').textContent = `${Math.round(x * 1000)} mm`;
+      }
+    }
+
+    function getAssetUrl(spec, fmt, staticMode) {
+      const assetDir = spec.asset_dir || spec.model_id;
+      const assetName = (spec.asset_files && spec.asset_files[fmt]) || `${spec.model_id}.${fmt}`;
+      if (staticMode) {
+        return fmt === 'glb'
+          ? `./SuperExport/${assetDir}/${assetName}`
+          : `https://raw.githubusercontent.com/psgyasidenteh/ReactorRCP/main/SuperExport/${assetDir}/${assetName}`;
+      }
+      return fmt === 'glb'
+        ? `/exports/${assetDir}/${assetName}`
+        : `/api/download/${spec.model_id}/${fmt}`;
+    }
+
+    function syncCategoryUI(spec) {
+      const catId = spec.category_id || (spec.equipment_type === 'centrifugal_pump' ? 'centrifugal_pumps' : 'reactors');
+      state.activeCategoryId = catId;
+      const cat = state.categories.find((c) => c.category_id === catId);
+      if (cat) {
+        document.getElementById('brand-tag').textContent = cat.brand_tag;
+        document.getElementById('brand-badge').textContent = cat.brand_badge;
+        document.getElementById('studio-subtitle').textContent = cat.studio_subtitle;
+        document.getElementById('studio-title').textContent = cat.studio_title;
+        document.getElementById('selection-heading').textContent = cat.selection_heading;
+        document.getElementById('size-label').textContent = cat.size_label;
+        document.getElementById('ref-label').textContent = cat.ref_label;
+        const refLink = document.getElementById('ref-link');
+        refLink.textContent = cat.ref_name;
+        refLink.href = cat.ref_url;
+      }
+      const isPump = spec.equipment_type === 'centrifugal_pump';
+      document.getElementById('lbl-rpm').textContent = isPump ? 'Impeller Speed' : 'Agitator Speed';
+      const rpmSlider = document.getElementById('sl-rpm');
+      rpmSlider.max = String(spec.max_rpm || (isPump ? 360 : 240));
+      if (Number(rpmSlider.value) > Number(rpmSlider.max)) {
+        state.rpm = Number(rpmSlider.max);
+        rpmSlider.value = String(state.rpm);
+      }
+      document.getElementById('val-rpm').textContent = `${state.rpm} RPM`;
+      document.getElementById('ctrl-valve-wrap').style.display = isPump ? 'none' : 'block';
+      document.getElementById('lbl-fill').textContent = isPump ? 'Flow Streamlines' : 'Liquid Fill Level';
+      const fillSlider = document.getElementById('sl-fill');
+      fillSlider.max = isPump ? '100' : '90';
+      const scBtn = document.getElementById('btn-sc-export');
+      if (scBtn) {
+        scBtn.style.display = (spec.available_exports && spec.available_exports.sc) ? 'flex' : 'none';
       }
     }
 
@@ -1709,6 +2077,8 @@
       activeSpec = spec;
       state.activeId = modelId;
       state.activeSeriesId = spec.series_id || state.activeSeriesId;
+      syncCategoryUI(spec);
+      renderCategoryTabs();
       renderSeriesTabs();
       renderSizeGrid();
       renderSpecsTable(spec);
@@ -1739,15 +2109,15 @@
         );
       });
 
-      const primaryGlbUrl = isStaticHost
-        ? `./SuperExport/${modelId}/${modelId}.glb?${cacheBust}`
-        : `/exports/${modelId}/${modelId}.glb?${cacheBust}`;
+      const primaryGlbUrl = `${getAssetUrl(spec, 'glb', isStaticHost)}?${cacheBust}`;
       let gltf;
       try {
         gltf = await loadGlb(primaryGlbUrl);
       } catch (err) {
         if (!isStaticHost) throw err;
-        gltf = await loadGlb(`https://raw.githubusercontent.com/psgyasidenteh/ReactorRCP/main/SuperExport/${modelId}/${modelId}.glb`);
+        const assetDir = spec.asset_dir || spec.model_id;
+        const assetName = (spec.asset_files && spec.asset_files.glb) || `${spec.model_id}.glb`;
+        gltf = await loadGlb(`https://raw.githubusercontent.com/psgyasidenteh/ReactorRCP/main/SuperExport/${assetDir}/${assetName}`);
       }
 
       setBusy(true, `Preparing WebGL scene for ${spec.display_name}...`);
@@ -1763,6 +2133,8 @@
       reactorRoot = gltf.scene;
       namedNodes = {};
       basePos = {};
+      rotatingPumpMeshes = [];
+      const isPump = spec.equipment_type === 'centrifugal_pump';
       const NO_SHADOW_CAST = new Set([
         '04_Nozzle_Fasteners_Hex_Bolts',
         '05_PTFE_Envelope_Gaskets',
@@ -1786,20 +2158,30 @@
           const skipShadow = NO_SHADOW_CAST.has(obj.name) || NO_SHADOW_CAST.has(obj.parent?.name);
           obj.castShadow = !skipShadow;
           obj.receiveShadow = true;
-          if (SHELL_NAMES.has(obj.name) || SHELL_NAMES.has(obj.parent?.name)) {
+          const isGlass = obj.name.includes('_Glass') || obj.parent?.name?.includes('_Glass');
+          const needClone = isPump
+            ? (PUMP_SHELL_NAMES.has(obj.name) || PUMP_SHELL_NAMES.has(obj.parent?.name))
+            : (SHELL_NAMES.has(obj.name) || SHELL_NAMES.has(obj.parent?.name));
+          if (needClone && !isGlass) {
             obj.material = obj.material.clone();
           }
         }
         if (obj.name) {
+          if (isPump && PUMP_ROTOR_NAMES.has(obj.name)) {
+            obj.traverse((child) => {
+              if (child.isMesh && child.geometry) {
+                child.geometry.translate(0, 0, -160);
+              }
+            });
+            obj.position.set(0, 0, 160);
+            rotatingPumpMeshes.push(obj);
+          }
           namedNodes[obj.name] = obj;
           basePos[obj.name] = { x: obj.position.x, y: obj.position.y, z: obj.position.z };
         }
       });
       scene.add(reactorRoot);
-      const totalH = getModelHeightMeters(spec);
-      currentMaxW = Math.max(spec.dimensions_mm.d7 || spec.dimensions_mm.d2, spec.dimensions_mm.d2) * 0.001;
-      currentScaleH = Math.max(1.0, totalH / 2.6);
-      computeExplodeTargets(reactorRoot);
+      computeExplodeTargets(reactorRoot, spec);
       updateGridAndFraming(spec);
       updateClipFromSlider();
       buildFluidMesh(spec);
@@ -1807,13 +2189,40 @@
       applyVisualStates();
       renderer.shadowMap.needsUpdate = true;
 
-      setBusy(false, `${spec.display_name} (${spec.nominal_capacity_l.toLocaleString()} L) Ready`);
+      const statusMeta = isPump
+        ? `${spec.dimensions_mm.DN1}×${spec.dimensions_mm.DN2} mm · ${spec.dimensions_mm.motor_hp} HP`
+        : `${spec.nominal_capacity_l.toLocaleString()} L`;
+      setBusy(false, `${spec.display_name} (${statusMeta}) Ready`);
+    }
+
+    function renderCategoryTabs() {
+      const el = document.getElementById('cat-tabs');
+      if (!el) return;
+      el.innerHTML = '';
+      for (const cat of state.categories) {
+        const count = state.catalog.filter((m) => (m.category_id || 'reactors') === cat.category_id).length;
+        const btn = document.createElement('button');
+        btn.className = 'cat-btn' + (cat.category_id === state.activeCategoryId ? ' active' : '');
+        btn.innerHTML = `<span>${cat.category_name}</span><span class="cat-cnt">${count}</span>`;
+        btn.onclick = () => {
+          if (state.activeCategoryId === cat.category_id) return;
+          state.activeCategoryId = cat.category_id;
+          const catSeries = state.series.filter((s) => (s.category_id || 'reactors') === cat.category_id);
+          if (catSeries.length) {
+            state.activeSeriesId = catSeries[0].series_id;
+            loadModel(catSeries[0].model_ids[0]);
+          }
+        };
+        el.appendChild(btn);
+      }
     }
 
     function renderSeriesTabs() {
       const el = document.getElementById('series-tabs');
       el.innerHTML = '';
-      for (const s of state.series) {
+      const filteredSeries = state.series.filter((s) => (s.category_id || 'reactors') === state.activeCategoryId);
+      const list = filteredSeries.length ? filteredSeries : state.series;
+      for (const s of list) {
         const btn = document.createElement('button');
         btn.className = 'series-btn' + (s.series_id === state.activeSeriesId ? ' active' : '');
         btn.innerHTML = `
@@ -1821,7 +2230,7 @@
             <span class="s-title">${s.series_name}</span>
             <span class="s-sub">${s.subtitle}</span>
           </div>
-          <span class="s-cnt">${s.model_ids.length} UNITS</span>
+          <span class="s-cnt">${s.model_ids.length} ${s.model_ids.length === 1 ? 'UNIT' : 'UNITS'}</span>
         `;
         btn.onclick = () => {
           state.activeSeriesId = s.series_id;
@@ -1844,8 +2253,12 @@
         if (allowedIds && !allowedIds.has(m.model_id)) continue;
         const btn = document.createElement('button');
         btn.className = 'size-btn' + (m.model_id === state.activeId ? ' active' : '');
-        const tag = m.model_id.startsWith('OPX_CE_') ? 'CE' : (m.model_id.startsWith('OPX_BE_') ? 'BE' : 'AE');
-        btn.innerHTML = `<span>${tag} ${m.nominal_capacity_l}</span><span class="sub">d1=${m.dimensions_mm.d1}</span>`;
+        if (m.equipment_type === 'centrifugal_pump') {
+          btn.innerHTML = `<span>${m.short_label || m.display_name}</span><span class="sub">${m.short_sub || 'NEMA 213/5JP'}</span>`;
+        } else {
+          const tag = m.model_id.startsWith('OPX_CE_') ? 'CE' : (m.model_id.startsWith('OPX_BE_') ? 'BE' : 'AE');
+          btn.innerHTML = `<span>${tag} ${m.nominal_capacity_l}</span><span class="sub">d1=${m.dimensions_mm.d1}</span>`;
+        }
         btn.onclick = () => loadModel(m.model_id);
         gridEl.appendChild(btn);
       }
@@ -1853,18 +2266,20 @@
 
     function renderSpecsTable(spec) {
       const d = spec.dimensions_mm;
-      const isMonobloc = spec.construction && spec.construction !== 'AE_CLAMPED_JACKET';
-      const thermalKey = isMonobloc ? 'Half Coil' : 'Jacket';
-      const thermalRating = spec.design_ratings[thermalKey] || spec.design_ratings.Jacket;
+      const isPump = spec.equipment_type === 'centrifugal_pump';
+      const isMonobloc = !isPump && spec.construction && spec.construction !== 'AE_CLAMPED_JACKET';
+
+      document.getElementById('ds-doc-meta-title').textContent =
+        spec.datasheet_title || (isPump ? 'Equipment Datasheet · ANSI B16.1 / NEMA JP' : 'Equipment Datasheet · DIN 28136');
 
       const tagEl = document.getElementById('ds-eq-tag');
       const titleEl = document.getElementById('ds-model-title');
       const subEl = document.getElementById('ds-model-sub');
       tagEl.textContent = `TAG: ${spec.model_id}`;
       titleEl.textContent = spec.display_name;
-      subEl.textContent = isMonobloc
+      subEl.textContent = spec.subtitle || (isMonobloc
         ? `Monobloc Welded Vessel · Half-Coil Jacket · ${spec.series_name || 'OPX BE / CE'}`
-        : `Clamped Cover Vessel · Full Jacket · ${spec.series_name || 'OPX AE 63–630'}`;
+        : `Clamped Cover Vessel · Full Jacket · ${spec.series_name || 'OPX AE 63–630'}`);
       [tagEl, titleEl, subEl].forEach((el) => {
         el.classList.remove('glass-in');
         void el.offsetWidth;
@@ -1877,6 +2292,29 @@
         void dsPane.offsetWidth;
         dsPane.classList.add('is-updating');
       }
+
+      if (isPump) {
+        const kpis = spec.kpis || [];
+        document.getElementById('ds-kpi-grid').innerHTML = kpis
+          .map(([lbl, val]) => `<div class="kpi-box"><div class="kpi-label">${lbl}</div><div class="kpi-val">${val}</div></div>`)
+          .join('');
+        document.getElementById('specs-ratings-table').innerHTML = (spec.ratings_rows || [])
+          .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+          .join('');
+        document.getElementById('specs-table').innerHTML = (spec.dimension_rows || [])
+          .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+          .join('');
+        document.getElementById('nozzle-sched-table').innerHTML =
+          '<thead><tr><th>Tag</th><th>Size</th><th>Location</th><th>Service / Description</th></tr></thead><tbody>' +
+          (spec.schedule_rows || [])
+            .map(([t, s, p, a]) => `<tr><td class="tag-col">${t}</td><td class="num-col">${s}</td><td class="num-col">${p}</td><td>${a}</td></tr>`)
+            .join('') +
+          '</tbody>';
+        return;
+      }
+
+      const thermalKey = isMonobloc ? 'Half Coil' : 'Jacket';
+      const thermalRating = spec.design_ratings[thermalKey] || spec.design_ratings.Jacket;
 
       const kpis = [
         ['Nominal / Total Vol.', `${spec.nominal_capacity_l.toLocaleString()} / ${spec.total_capacity_l.toLocaleString()} L`],
@@ -1951,9 +2389,9 @@
     };
     document.getElementById('btn-reset-cam').onclick = () => {
       if (state.explodePct > 20) {
-        const d = Math.max(4.2, explodeFloorSpan * 0.92);
-        controls.target.set(0, currentScaleH * 0.35, 0);
-        camera.position.set(-d * 0.55, d * 0.72, d * 0.88);
+        const d = Math.max(2.2, explodeFloorSpan * 0.85);
+        controls.target.copy(defaultTarget);
+        camera.position.set(defaultTarget.x - d * 0.55, defaultTarget.y + d * 0.65, defaultTarget.z + d * 0.88);
       } else {
         camera.position.copy(defaultCamPos);
         controls.target.copy(defaultTarget);
@@ -1998,22 +2436,22 @@
       const baseLabel = fmtSpan ? fmtSpan.textContent : '';
       let doneTimer = null;
       btn.onclick = () => {
+        if (!activeSpec) return;
         const fmt = btn.dataset.fmt;
-        setBusy(true, `Preparing .${fmt.toUpperCase()} download for ${state.activeId}...`);
+        setBusy(true, `Preparing .${fmt.toUpperCase()} download for ${activeSpec.display_name}...`);
+        const url = getAssetUrl(activeSpec, fmt, isStaticHost);
+        const dlName = (activeSpec.asset_files && activeSpec.asset_files[fmt]) || `${state.activeId}.${fmt}`;
         if (isStaticHost) {
-          const url = fmt === 'glb'
-            ? `./SuperExport/${state.activeId}/${state.activeId}.glb`
-            : `https://raw.githubusercontent.com/psgyasidenteh/ReactorRCP/main/SuperExport/${state.activeId}/${state.activeId}.${fmt}`;
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${state.activeId}.${fmt}`;
+          a.download = dlName;
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
           document.body.appendChild(a);
           a.click();
           a.remove();
         } else {
-          window.location.href = `/api/download/${state.activeId}/${fmt}`;
+          window.location.href = url;
         }
         if (fmtSpan) {
           clearTimeout(doneTimer);
@@ -2024,7 +2462,7 @@
             fmtSpan.innerHTML = `<span class="glass-in">${baseLabel}</span>`;
           }, 1800);
         }
-        setTimeout(() => setBusy(false, `${state.activeId} Ready`), 1200);
+        setTimeout(() => setBusy(false, `${activeSpec.display_name} Ready`), 1200);
       };
     });
 
@@ -2101,9 +2539,16 @@
       const dt = clock.getDelta();
       const elapsed = clock.elapsedTime;
 
-      if (state.playing && namedNodes.Agitator_Rotor) {
+      if (state.playing) {
         const radPerSec = (state.rpm * 2 * Math.PI) / 60;
-        namedNodes.Agitator_Rotor.rotation.y += radPerSec * dt;
+        if (namedNodes.Agitator_Rotor) {
+          namedNodes.Agitator_Rotor.rotation.y += radPerSec * dt;
+        }
+        if (rotatingPumpMeshes.length) {
+          for (const m of rotatingPumpMeshes) {
+            m.rotation.x += radPerSec * dt;
+          }
+        }
       }
 
       updateFluidTransform(elapsed);
@@ -2139,9 +2584,12 @@
         const res = await fetch('./catalog.json');
         data = await res.json();
       }
+      state.categories = data.equipment_categories || [];
       state.series = data.series || [];
       state.catalog = data.models || [];
-      await loadModel('OPX_AE_160');
+      const reqId = new URLSearchParams(window.location.search).get('model');
+      const initialId = (reqId && state.catalog.some((m) => m.model_id === reqId)) ? reqId : 'OPX_AE_160';
+      await loadModel(initialId);
       animate();
     })();
   </script>

@@ -1,0 +1,154 @@
+{
+  "model_id": "EBARA_TH50_200",
+  "equipment_type": "centrifugal_pump",
+  "category_id": "centrifugal_pumps",
+  "category_name": "Centrifugal Pumps",
+  "series_id": "EBARA_TH",
+  "series_name": "EBARA Model TH · End-Suction",
+  "series_subtitle": "ANSI B16.1 Class 125 FF · Close-Coupled NEMA JP",
+  "display_name": "EBARA TH 50-200",
+  "short_label": "TH 50-200",
+  "short_sub": "DN80×50 · 10HP",
+  "manufacturer": "EBARA Fluid Handling",
+  "reference_url": "https://www.ebara.com/",
+  "datasheet_title": "Equipment Datasheet · ANSI B16.1 / NEMA 213/5JP",
+  "subtitle": "Horizontal End-Suction Close-Coupled Centrifugal Pump · NEMA 213/5JP 10 HP TEFC",
+  "asset_dir": "Ebara",
+  "asset_files": {
+    "glb": "Ebara_TH50-200_Centrifugal_Pump.glb",
+    "step": "Ebara_TH50-200_Centrifugal_Pump.step",
+    "stl": "Ebara_TH50-200_Centrifugal_Pump.stl",
+    "sc": "Centrifugal_Pump.sc"
+  },
+  "units_mm_in_glb": true,
+  "shaft_axis_cad": [1, 0, 0],
+  "shaft_center_cad_mm": [0, 0, 160],
+  "default_rpm": 120,
+  "max_rpm": 360,
+  "kpis": [
+    ["Suction / Discharge", "DN 80 (3\") / DN 50 (2\")"],
+    ["Impeller / Frame", "Ø200 mm · NEMA 213/5JP"],
+    ["Motor Power / Speed", "10 HP (7.5 kW) · 3500 RPM"],
+    ["Flange Rating / Bodies", "ANSI 125 lb FF · 172 Solids"]
+  ],
+  "ratings_rows": [
+    ["Pump Standard", "ANSI B16.1 Class 125 Flat Face"],
+    ["Casing & Cover Material", "ASTM A48 CL250 Cast Iron"],
+    ["Impeller Construction", "6-Vane Shrouded w/ Balance Holes"],
+    ["Shaft Sleeve & Hardware", "AISI 304 Sleeve / 316L Fasteners"],
+    ["Mechanical Seal (Pos. 11)", "Type 21 Ceramic / Carbon / Buna-N"],
+    ["Drive Motor (Pos. 1)", "WEG 213/5JP · 10 HP 2-Pole TEFC"]
+  ],
+  "dimensions_mm": {
+    "DN1": 80,
+    "DN2": 50,
+    "f1": 306,
+    "f2": 100,
+    "h1": 160,
+    "h2": 200,
+    "n1": 265,
+    "n2": 212,
+    "b": 50,
+    "m1": 100,
+    "m2": 70,
+    "s1": 14,
+    "imp_d": 200,
+    "motor_A": 215.9,
+    "motor_AB": 248.01,
+    "motor_AD": 218.01,
+    "motor_AC": 135.5,
+    "motor_B": 177.8,
+    "motor_BB": 224.99,
+    "motor_C": 88.9,
+    "motor_K": 10.31,
+    "motor_H": 133.35,
+    "motor_L": 409.8
+  },
+  "dimension_rows": [
+    ["Suction / Discharge (DN1 / DN2)", "80 mm (3\") / 50 mm (2\")"],
+    ["Shaft Axis / Total Height (h1 / h1+h2)", "160 mm / 360 mm"],
+    ["Bracket / Nozzle Offset (f1 / f2)", "306 mm / 100 mm"],
+    ["Pump Foot Span (n1 / n2 / b)", "265 / 212 / 50 mm (s1 = 14)"],
+    ["Motor Frame / H / L (213/5JP)", "H = 133.35 · L = 409.80 mm"],
+    ["Motor Footprint (A / B / AB / AD)", "215.9 / 177.8 / 248.0 / 218.0 mm"]
+  ],
+  "schedule_rows": [
+    ["DN1", "80 mm (3\")", "X = 0 · Axial", "ANSI 125 lb FF Suction Flange & Spool"],
+    ["DN2", "50 mm (2\")", "X = 100 · Z = 360", "ANSI 125 lb FF Top Centerline Discharge"],
+    ["PI-101", "Ø63 mm", "Suction Spool", "Compound Vacuum/Pressure Glycerin Gauge"],
+    ["PI-102", "Ø63 mm", "Discharge Spool", "Discharge Pressure Glycerin Gauge"],
+    ["DRN", "3/8\" Plug", "Lower Volute", "ASTM SAE 1020 / Brass Volute Drain Plug"],
+    ["PRM", "3/8\" Plug", "Suction Neck", "Suction Priming Brass Hex Plug"],
+    ["VNT", "3/8\" Plug", "Disch. Throat", "Discharge Venting Brass Hex Plug"],
+    ["FLS", "1/4\" Plug", "Seal Chamber", "Mechanical Seal Flush / Vent Boss"],
+    ["JBX", "114×114 mm", "AD = 218.01", "Terminal Box, 6-Post Block & Brass Gland"]
+  ],
+  "pins_cad_mm": [
+    {
+      "tag": "DN1 · 80 mm",
+      "title": "3\" ANSI 125 lb FF Suction & Companion Spool",
+      "spec": "Suction Bore 80 mm · 4 × Ø19 mm Bolts on BCD 152.4 mm · Elastomer Full-Face Gasket",
+      "cad_mm": [-22, 0, 160]
+    },
+    {
+      "tag": "DN2 · 50 mm",
+      "title": "2\" ANSI 125 lb FF Top Discharge Flange",
+      "spec": "Centerline Elevation h1 + h2 = 360 mm · f2 = 100 mm · 4 × Ø19 mm on BCD 120.65 mm",
+      "cad_mm": [100, 0, 360]
+    },
+    {
+      "tag": "PI-101 · SUCT",
+      "title": "Suction Vacuum / Compound Gauge",
+      "spec": "Ø63 mm Stainless Glycerin Case, Brass Hex Stem & Sight Glass",
+      "cad_mm": [-95, -15, 268]
+    },
+    {
+      "tag": "PI-102 · DISCH",
+      "title": "Discharge Pressure Gauge",
+      "spec": "Ø63 mm Stainless Glycerin Case on Brass Street Elbow · Top Spool Tap",
+      "cad_mm": [100, -71, 492]
+    },
+    {
+      "tag": "VOLUTE · 17",
+      "title": "Spiral Volute Casing & Reactor Recipe Spec Boss",
+      "spec": "ASTM A48 CL250 Cast Iron · Contoured Cutwater Throat & Slotted Feet (s1 = 14 mm)",
+      "cad_mm": [62, -94, 160]
+    },
+    {
+      "tag": "IMPELLER · 13",
+      "title": "6-Vane Shrouded Impeller (Ø200 mm)",
+      "spec": "ASTM A48 CL250 · Hydrodynamic Inlet Cone, 6× Balance Holes & Back Pump-Out Vanes",
+      "cad_mm": [100, 0, 160]
+    },
+    {
+      "tag": "SEAL · 11",
+      "title": "Type 21 Mechanical Seal & Seal Flush Chamber",
+      "spec": "Helical Stainless Spring, Buna-N Bellows, Carbon Face & Alumina Ceramic Seat",
+      "cad_mm": [168, 0, 196]
+    },
+    {
+      "tag": "BRACKET · 5",
+      "title": "Open-Window Motor Lantern Bracket",
+      "spec": "ASTM A48 CL250 · f1 = 306 mm · Spotfaced Flanges & Dual Access Windows",
+      "cad_mm": [258, -95, 160]
+    },
+    {
+      "tag": "MOTOR · 213/5JP",
+      "title": "WEG 10 HP NEMA 213/5JP TEFC Motor",
+      "spec": "24-Slot Silicon Steel Stator, Copper Windings, Aluminum Rotor, 6308/6208 Bearings & 9-Blade Fan",
+      "cad_mm": [480, 0, 305]
+    },
+    {
+      "tag": "J-BOX · AD",
+      "title": "Terminal Box & Reactor Recipe Nameplate",
+      "spec": "AD = 218.01 mm · Gasketed Cover, 6-Post Phenolic Terminal Block & Brass Cable Gland",
+      "cad_mm": [470, -231, 160]
+    },
+    {
+      "tag": "SKID · BASE",
+      "title": "Welded C-Channel Steel Skid & Risers",
+      "spec": "Supporting Pump Feet (Z = 0) & Motor Riser Pedestals (Z = 26.65 mm) on Elastomer Pads",
+      "cad_mm": [340, -165, -45]
+    }
+  ]
+}
