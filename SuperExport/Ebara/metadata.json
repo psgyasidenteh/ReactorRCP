@@ -42,6 +42,9 @@
   "dimensions_mm": {
     "DN1": 80,
     "DN2": 50,
+    "motor_hp": 10,
+    "motor_kw": 7.5,
+    "motor_rpm": 3500,
     "f1": 306,
     "f2": 100,
     "h1": 160,

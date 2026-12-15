@@ -1494,14 +1494,14 @@
         keyLight.target.position.copy(center);
         keyLight.position.set(center.x + 2.8, center.y + 5.2, center.z + 3.4);
         const sc = keyLight.shadow.camera;
-        const sh = Math.max(0.95, maxW * 1.15);
+        const sh = Math.max(0.95, currentMaxW * 1.15);
         sc.left = -sh; sc.right = sh; sc.top = sh; sc.bottom = -sh;
         sc.near = 0.5; sc.far = 14;
         sc.updateProjectionMatrix();
 
-        const dist = Math.max(size.x, size.y, size.z) * 1.12;
-        defaultTarget.copy(center);
-        defaultCamPos.set(center.x - dist * 0.92, center.y + dist * 0.42, center.z + dist * 0.95);
+        const dist = Math.max(size.x, size.y, size.z) * 1.32;
+        defaultTarget.set(center.x - 0.03, center.y + 0.03, center.z);
+        defaultCamPos.set(defaultTarget.x - dist * 0.90, defaultTarget.y + dist * 0.44, defaultTarget.z + dist * 0.96);
         controls.target.copy(defaultTarget);
         camera.position.copy(defaultCamPos);
         controls.update();
@@ -1586,10 +1586,10 @@
           const basePhase = (k / PUMP_CFD_STREAMS) * Math.PI * 2;
           const rEye = 0.015 + (k % 2) * 0.008;
           const pts = [];
-          // 1. Laminar suction plume entering DN1 pipe (-0.215 m -> +0.075 m)
+          // 1. Laminar suction plume entering DN1 pipe (-0.255 m -> +0.075 m)
           for (let i = 0; i <= 5; i++) {
             const s = i / 5;
-            const x = -0.215 + s * 0.290;
+            const x = -0.255 + s * 0.330;
             const th = basePhase + s * 0.45;
             const r = rEye * (1.0 - 0.18 * s);
             pts.push(new THREE.Vector3(x, 0.16 + Math.sin(th) * r, Math.cos(th) * r));
@@ -1967,10 +1967,7 @@
       pins = [];
       hoveredPin = null;
       hideCallout();
-      const d = spec.dimensions_mm;
-      const isMonobloc = spec.construction && spec.construction !== 'AE_CLAMPED_JACKET';
-      const thermalKey = isMonobloc ? 'Half Coil' : 'Jacket';
-      const thermalRating = spec.design_ratings[thermalKey] || spec.design_ratings.Jacket;
+      const d = spec.dimensions_mm || {};
 
       const addPin = (tag, title, specText, x, y, z) => {
         const el = document.createElement('div');
@@ -2004,6 +2001,11 @@
         }
         return;
       }
+
+      const isMonobloc = spec.construction && spec.construction !== 'AE_CLAMPED_JACKET';
+      const thermalKey = isMonobloc ? 'Half Coil' : 'Jacket';
+      const dr = spec.design_ratings || {};
+      const thermalRating = dr[thermalKey] || dr.Jacket || { pressure_bar: '—', temperature_c: '—' };
 
       if (!isMonobloc) {
         const zLFace = d.h6_min * 0.001;
@@ -2227,6 +2229,11 @@
       document.getElementById('lbl-fill').textContent = isPump ? 'CFD Velocity Vectors' : 'Liquid Fill Level';
       const fillSlider = document.getElementById('sl-fill');
       fillSlider.max = isPump ? '100' : '90';
+      if (Number(fillSlider.value) > Number(fillSlider.max)) {
+        state.fillPct = Number(fillSlider.max);
+        fillSlider.value = String(state.fillPct);
+        document.getElementById('val-fill').textContent = `${state.fillPct}%`;
+      }
       const scBtn = document.getElementById('btn-sc-export');
       if (scBtn) {
         scBtn.style.display = (spec.available_exports && spec.available_exports.sc) ? 'flex' : 'none';
@@ -2370,7 +2377,7 @@
       renderer.shadowMap.needsUpdate = true;
 
       const statusMeta = isPump
-        ? `${spec.dimensions_mm.DN1}×${spec.dimensions_mm.DN2} mm · ${spec.dimensions_mm.motor_hp} HP`
+        ? `${spec.dimensions_mm.DN1}×${spec.dimensions_mm.DN2} mm · ${spec.dimensions_mm.motor_hp || 10} HP`
         : `${spec.nominal_capacity_l.toLocaleString()} L`;
       setBusy(false, `${spec.display_name} (${statusMeta}) Ready`);
     }
@@ -2767,8 +2774,18 @@
       state.categories = data.equipment_categories || [];
       state.series = data.series || [];
       state.catalog = data.models || [];
-      const reqId = new URLSearchParams(window.location.search).get('model');
+      const q = new URLSearchParams(window.location.search);
+      const reqId = q.get('model');
       const initialId = (reqId && state.catalog.some((m) => m.model_id === reqId)) ? reqId : 'OPX_AE_160';
+      if (q.get('xray') === '1') {
+        state.xray = true;
+        document.getElementById('btn-xray').classList.add('active');
+      }
+      if (q.get('explode')) {
+        state.explodePct = Math.max(0, Math.min(100, Number(q.get('explode')) || 0));
+        document.getElementById('sl-explode').value = String(state.explodePct);
+        document.getElementById('val-explode').textContent = `${state.explodePct}%`;
+      }
       await loadModel(initialId);
       animate();
     })();

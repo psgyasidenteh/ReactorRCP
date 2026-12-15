@@ -3231,6 +3231,9 @@
       "dimensions_mm": {
         "DN1": 80,
         "DN2": 50,
+        "motor_hp": 10,
+        "motor_kw": 7.5,
+        "motor_rpm": 3500,
         "f1": 306,
         "f2": 100,
         "h1": 160,
@@ -3448,7 +3451,7 @@
         }
       ],
       "export_tier": "SuperExport",
-      "glb_version": "1797344390261743700",
+      "glb_version": "1797348116518052800",
       "available_exports": {
         "glb": true,
         "step": true,
