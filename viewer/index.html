@@ -1779,11 +1779,23 @@
       if (partName === 'O_Ring_Casing') {
         return { tag: '04 · CASING O-RING (POS. 10)', title: 'Buna-N Casing-to-Cover O-Ring', spec: 'Elastomer Pressure Boundary Seal Seated in Spigot Register' };
       }
-      if (partName === 'Case_Cover' || partName.startsWith('Plug_')) {
-        return { tag: '05 · CASE COVER & PLUGS (POS. 8/18)', title: partName.startsWith('Plug_') ? `Brass Hex Pipe Plug (${partName.replace('Plug_', '')})` : 'Bolted Case Cover & Seal Chamber', spec: 'ASTM A48 CL250 · Integrated Seal Chamber, Flush Boss & Drain/Prime/Vent Taps' };
+      if (partName === 'Plug_Drain') {
+        return { tag: 'DRN · 3/8" DRAIN PLUG', title: 'Lower Volute Drain Brass Plug', spec: '3/8" NPT Brass Hex Drain Plug at Bottom Volute Pocket' };
+      }
+      if (partName === 'Plug_Suction_Prime') {
+        return { tag: 'PRM · 3/8" PRIMING PLUG', title: 'Suction Priming Brass Hex Plug', spec: '3/8" NPT Brass Hex Priming Tap in Upper Suction Neck Boss' };
+      }
+      if (partName === 'Plug_Discharge_Vent') {
+        return { tag: 'VNT · 3/8" VENT PLUG', title: 'Discharge Vent Brass Hex Plug', spec: '3/8" NPT Brass Hex Venting Tap in Upper Volute Throat Boss' };
+      }
+      if (partName === 'Plug_Seal_Flush') {
+        return { tag: 'FLS · 1/4" FLUSH BOSS', title: 'Mechanical Seal Flush / Vent Plug', spec: '1/4" NPT Brass Plug Serving Integral Type 21 Seal Chamber' };
+      }
+      if (partName === 'Case_Cover' || partName.includes('Jackscrew')) {
+        return { tag: '05 · CASE COVER (POS. 8)', title: partName.includes('Jackscrew') ? 'Case Cover Extraction Jackscrew' : 'Bolted Case Cover & Seal Chamber', spec: 'ASTM A48 CL250 · Integrated Seal Chamber, Flush Boss & M10 Jackscrew Taps' };
       }
       if (partName === 'Pump_Shaft' || partName === 'Shaft_Key' || partName === 'Shaft_Sleeve' || partName === 'Sleeve_ORing') {
-        return { tag: '06 · SHAFT & SLEEVE (POS. 2/4)', title: 'Stepped JP Pump Shaft & AISI 304 Sleeve', spec: 'Milled Keyways, AISI 304 Shaft Sleeve & Buna-N Sleeve O-Ring' };
+        return { tag: '06 · SHAFT & SLEEVE (POS. 2/4)', title: 'Stepped JP Pump Shaft & AISI 304 Sleeve', spec: 'Milled Keyways, AISI 304 Renewable Sleeve & Buna-N Sleeve O-Ring' };
       }
       if (partName.includes('Mechanical_Seal') || partName.startsWith('Seal_')) {
         return { tag: '07 · MECHANICAL SEAL (POS. 11)', title: 'Type 21 Single Mechanical Seal Stack', spec: 'Helical Stainless Coil Spring, Elastomer Bellows, Carbon Face, Alumina Ceramic Seat & Gland' };
@@ -1791,20 +1803,41 @@
       if (partName === 'Motor_Bracket') {
         return { tag: '08 · MOTOR BRACKET (POS. 5)', title: 'Open-Window Cast Lantern Bracket', spec: `ASTM A48 CL250 · f1 = ${d.f1} mm · NEMA C-Face Register & Dual Inspection Windows` };
       }
-      if (partName === 'Electric_Motor_213_5JP' || partName === 'Motor_Lifting_Eyebolt' || partName.startsWith('Motor_Grease') || partName.startsWith('Motor_Drain') || partName === 'Motor_Ground_Screw') {
-        return { tag: '09 · TEFC MOTOR (POS. 1)', title: 'WEG 10 HP NEMA 213/5JP TEFC Motor', spec: `Frame 213/5JP · H=${d.motor_H} mm, L=${d.motor_L} mm · Slotted Feet, Zerk Grease Fittings & Drain Plugs` };
+      if (partName === 'Motor_Lifting_Eyebolt') {
+        return { tag: 'EYEBOLT · DIN 580', title: 'Forged M10 Motor Lifting Eyebolt', spec: 'Threaded Galvanized Steel Rigging Eye on Upper Motor Stator Frame' };
       }
-      if (partName === 'Motor_Stator_Core' || partName.includes('Copper_Windings') || partName === 'Motor_Rotor_SquirrelCage' || partName === 'Motor_Cooling_Fan' || partName === 'Fan_Retaining_Clip' || partName === 'Motor_NDE_Fan_Shaft') {
-        return { tag: '10 · MOTOR ELECTRO-MAGNETICS & FAN', title: '24-Slot Stator, Copper Windings, Rotor & Cooling Fan', spec: 'Silicon Steel Stator Core, Copper Coil End-Turns, Cast Aluminum Squirrel-Cage & 9-Blade Fan' };
+      if (partName.startsWith('Motor_Grease') || partName.startsWith('Motor_Drain')) {
+        return { tag: partName.includes('Grease') ? 'GREASE · ZERK' : 'MOTOR DRAIN', title: partName.includes('Grease') ? 'Bearing Relubrication Zerk Fitting' : 'Frame Condensation Drain Plug', spec: partName.includes('_DE') ? 'Drive-End (6308 Bearing) Endbell Port' : 'Non-Drive-End (6208 Bearing) Endbell Port' };
+      }
+      if (partName === 'Electric_Motor_213_5JP' || partName === 'Motor_Ground_Screw') {
+        return { tag: '09 · TEFC MOTOR (POS. 1)', title: 'WEG 10 HP NEMA 213/5JP TEFC Motor', spec: `Frame 213/5JP · H=${d.motor_H} mm, L=${d.motor_L} mm · Finned Housing, Ground Screw & Feet` };
+      }
+      if (partName === 'Motor_Cooling_Fan' || partName === 'Fan_Retaining_Clip' || partName === 'Motor_NDE_Fan_Shaft') {
+        return { tag: '10A · NDE COOLING FAN', title: '9-Blade TEFC Cooling Fan & Retainer', spec: 'Aerodynamic External Cooling Impeller Under Perforated Steel Shroud' };
+      }
+      if (partName === 'Motor_Stator_Core' || partName.includes('Copper_Windings') || partName === 'Motor_Rotor_SquirrelCage') {
+        return { tag: '10B · STATOR & ROTOR', title: '24-Slot Stator, Copper Windings & Rotor', spec: 'Laminated Silicon Steel Core, Copper End-Turns & Cast Aluminum Squirrel-Cage Rotor' };
       }
       if (partName.includes('Bearing') || partName.includes('_Ball_') || partName.includes('_Cage') || partName.includes('LipSeal')) {
         return { tag: '11 · BEARINGS & SEALS', title: partName.includes('NDE') ? 'NDE 6208 Deep-Groove Ball Bearing' : 'DE 6308 Deep-Groove Ball Bearing', spec: '10× Chrome Bearing Balls, Stamped Brass Retainer Cage & Elastomer V-Ring Lip Seal' };
       }
-      if (partName.includes('TBox') || partName === 'Motor_Nameplate' || partName.startsWith('Nameplate_Rivet')) {
-        return { tag: '12 · TERMINAL BOX & NAMEPLATE', title: 'Gasketed Conduit Box & Reactor Recipe Nameplate', spec: `AD = ${d.motor_AD} mm · 6-Post Phenolic Block, Brass Gland & Engraved Brushed Aluminum Plate` };
+      if (partName === 'Motor_Nameplate' || partName.startsWith('Nameplate_Rivet')) {
+        return { tag: '12A · NAMEPLATE', title: 'Reactor Recipe Engraved Spec Plate', spec: 'Riveted Brushed Aluminum Plate · EBARA TH50-200 · 10HP 3500RPM · WEG 213/5JP' };
+      }
+      if (partName.startsWith('TBox_Cable_Gland') || partName.startsWith('TBox_Gland_Nut')) {
+        return { tag: '12B · CABLE GLAND', title: 'Brass 3/4" NPT Conduit Cable Gland', spec: 'Compression Seal Nut & Hex Body Below NEMA Terminal Box' };
+      }
+      if (partName.includes('TBox')) {
+        return { tag: '12 · TERMINAL BOX (AD)', title: 'Gasketed Conduit Box & 6-Post Block', spec: `AD = ${d.motor_AD} mm · Gasketed Cover, 6-Post Phenolic Block & Color Lead Wires` };
+      }
+      if (partName.startsWith('Skid_Motor_Riser')) {
+        return { tag: '13A · MOTOR RISERS', title: 'Machined 26.65 mm Motor Riser Pedestal', spec: 'Centers NEMA 213/5JP Frame (H=133.35 mm) to Pump Shaft Elevation h1 = 160 mm' };
+      }
+      if (partName.startsWith('Skid_VibPad')) {
+        return { tag: '13B · VIBRATION PADS', title: 'Elastomer Isolation Mounting Pad', spec: '4× Structural Anti-Vibration Elastomer Foot Pads Under Skid Channels' };
       }
       if (partName.startsWith('Skid_')) {
-        return { tag: '13 · SKID BASEPLATE & RISERS', title: 'Welded C-Channel Steel Skid & Motor Risers', spec: 'Supports Pump Feet (Z = 0) & Motor Riser Pedestals (Z = 26.65 mm) on Vibration Pads' };
+        return { tag: '13 · SKID BASEPLATE', title: 'Welded C-Channel Steel Skid Frame', spec: 'Supports Pump Feet (Z = 0) & Motor Riser Pedestals on Leveling Isolation Pads' };
       }
       if (partName.includes('Companion_Flange') || partName.includes('_Gasket_')) {
         return { tag: '14 · ANSI COMPANION PIPING', title: partName.includes('Suction') ? `DN1 ${d.DN1} mm Suction Weld-Neck Spool` : `DN2 ${d.DN2} mm Discharge Weld-Neck Spool`, spec: 'ANSI Class 125 FF Forged Steel Flange, Elastomer Gasket & Sched 40 Pipe Stub' };
@@ -1812,7 +1845,7 @@
       if (partName.includes('_Gauge_')) {
         return { tag: '15 · PROCESS INSTRUMENTATION', title: partName.includes('Suction') ? 'PI-101 Suction Compound Gauge' : 'PI-102 Discharge Pressure Gauge', spec: 'Ø63 mm Stainless Glycerin Case, Brass Stem, Dial Face, Red Needle & Sight Glass' };
       }
-      if (partName.includes('Bolt') || partName.includes('Screw') || partName.includes('Washer') || partName.includes('Jackscrew')) {
+      if (partName.includes('Bolt') || partName.includes('Screw') || partName.includes('Washer')) {
         return { tag: '16 · FASTENERS & HARDWARE', title: '316L Stainless & Brass Bolting Hardware', spec: 'Flange Studs, Case Cover & Bracket Hex Bolts, Socket Cap Screws & Anchor Hardware' };
       }
       return null;
@@ -2640,7 +2673,8 @@
         if (state.explodePct < 5) {
           const hitPt = hits[0].point;
           let closestPin = null;
-          let closestDist = 0.12 * currentScaleH;
+          const isPump = activeSpec.equipment_type === 'centrifugal_pump';
+          let closestDist = isPump ? 0.028 : 0.12 * currentScaleH;
           for (const p of pins) {
             const d3 = p.pos.distanceTo(hitPt);
             if (d3 < closestDist) {

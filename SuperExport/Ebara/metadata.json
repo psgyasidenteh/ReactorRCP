@@ -89,21 +89,45 @@
   "pins_cad_mm": [
     {
       "tag": "DN1 · 80 mm",
-      "title": "3\" ANSI 125 lb FF Suction & Companion Spool",
-      "spec": "Suction Bore 80 mm · 4 × Ø19 mm Bolts on BCD 152.4 mm · Elastomer Full-Face Gasket",
-      "cad_mm": [-22, 0, 160]
+      "title": "3\" ANSI 125 lb FF Suction Flange & Spool",
+      "spec": "Suction Bore 80 mm · 4 × Ø19 mm Bolts on BCD 152.4 mm · Schedule 40 Inlet Stub",
+      "cad_mm": [-22, -64, 214]
     },
     {
-      "tag": "DN2 · 50 mm",
-      "title": "2\" ANSI 125 lb FF Top Discharge Flange",
-      "spec": "Centerline Elevation h1 + h2 = 360 mm · f2 = 100 mm · 4 × Ø19 mm on BCD 120.65 mm",
-      "cad_mm": [100, 0, 360]
+      "tag": "GASKET · DN1",
+      "title": "Elastomer Full-Face Suction Gasket",
+      "spec": "ANSI Class 125 Full-Face Elastomer Sealing Ring (OD 190.5 mm · ID 80 mm)",
+      "cad_mm": [-2, -95, 160]
     },
     {
       "tag": "PI-101 · SUCT",
       "title": "Suction Vacuum / Compound Gauge",
-      "spec": "Ø63 mm Stainless Glycerin Case, Brass Hex Stem & Sight Glass",
+      "spec": "Ø63 mm Stainless Glycerin Case, Brass Hex Stem, Red Needle & Sight Glass",
       "cad_mm": [-95, -15, 268]
+    },
+    {
+      "tag": "PRM · 3/8\"",
+      "title": "Suction Priming Brass Hex Plug",
+      "spec": "3/8\" NPT Brass Hex Plug in Upper Suction Neck Boss",
+      "cad_mm": [40, -10, 256]
+    },
+    {
+      "tag": "DRN · 3/8\"",
+      "title": "Lower Volute Drain Brass Plug",
+      "spec": "3/8\" NPT Brass Hex Casing Drain Plug at Volute Bottom Pocket",
+      "cad_mm": [58, -12, 48]
+    },
+    {
+      "tag": "VNT · 3/8\"",
+      "title": "Discharge Vent Brass Hex Plug",
+      "spec": "3/8\" NPT Brass Venting Plug in Upper Volute Throat Boss",
+      "cad_mm": [58, -10, 322]
+    },
+    {
+      "tag": "DN2 · 50 mm",
+      "title": "2\" ANSI 125 lb FF Top Discharge Flange",
+      "spec": "Centerline Elevation h1 + h2 = 360 mm · f2 = 100 mm · 4 × Ø19 mm Bolts on BCD 120.65 mm",
+      "cad_mm": [100, -76, 360]
     },
     {
       "tag": "PI-102 · DISCH",
@@ -115,43 +139,97 @@
       "tag": "VOLUTE · 17",
       "title": "Spiral Volute Casing & Reactor Recipe Spec Boss",
       "spec": "ASTM A48 CL250 Cast Iron · Contoured Cutwater Throat & Slotted Feet (s1 = 14 mm)",
-      "cad_mm": [62, -94, 160]
+      "cad_mm": [62, -112, 160]
     },
     {
       "tag": "IMPELLER · 13",
-      "title": "6-Vane Shrouded Impeller (Ø200 mm)",
-      "spec": "ASTM A48 CL250 · Hydrodynamic Inlet Cone, 6× Balance Holes & Back Pump-Out Vanes",
+      "title": "6-Vane Shrouded Impeller & Wear Rings",
+      "spec": "Ø200 mm ASTM A48 CL250 · Inlet Cone, Keyed Hub, 6× Balance Holes & Front/Rear Wear Rings",
       "cad_mm": [100, 0, 160]
     },
     {
+      "tag": "COVER · 8",
+      "title": "Bolted Case Cover & Extraction Jackscrews",
+      "spec": "ASTM A48 CL250 · 8× Hex Flange Bolts, Buna-N Casing O-Ring & Dual M10 Jackscrews",
+      "cad_mm": [156, -126, 160]
+    },
+    {
+      "tag": "FLS · 1/4\"",
+      "title": "Mechanical Seal Flush / Vent Boss",
+      "spec": "1/4\" NPT Brass Hex Flush Plug Serving Integral Seal Chamber",
+      "cad_mm": [174, -8, 240]
+    },
+    {
       "tag": "SEAL · 11",
-      "title": "Type 21 Mechanical Seal & Seal Flush Chamber",
-      "spec": "Helical Stainless Spring, Buna-N Bellows, Carbon Face & Alumina Ceramic Seat",
-      "cad_mm": [168, 0, 196]
+      "title": "Type 21 Mechanical Seal Stack",
+      "spec": "Helical Stainless Spring, Buna-N Bellows, Carbon Face, Alumina Ceramic Seat & Gland Collar",
+      "cad_mm": [176, -24, 178]
+    },
+    {
+      "tag": "SHAFT · 2/4",
+      "title": "Stepped JP Pump Shaft & AISI 304 Sleeve",
+      "spec": "Precision Ground Stainless Shaft, AISI 304 Renewable Sleeve & Milled Keyways",
+      "cad_mm": [245, 0, 160]
     },
     {
       "tag": "BRACKET · 5",
       "title": "Open-Window Motor Lantern Bracket",
       "spec": "ASTM A48 CL250 · f1 = 306 mm · Spotfaced Flanges & Dual Access Windows",
-      "cad_mm": [258, -95, 160]
+      "cad_mm": [258, -108, 160]
+    },
+    {
+      "tag": "GREASE · DE",
+      "title": "DE 6308 Bearing Zerk Grease Fitting",
+      "spec": "Drive-End Cast Endbell Relubrication Fitting & Bearing Housing (6308 Ball Bearing)",
+      "cad_mm": [328, -135, 160]
+    },
+    {
+      "tag": "EYEBOLT",
+      "title": "Forged Motor Lifting Eyebolt",
+      "spec": "DIN 580 M10 Galvanized Steel Lifting Eye Threaded into Top Motor Housing Boss",
+      "cad_mm": [470, 0, 342]
     },
     {
       "tag": "MOTOR · 213/5JP",
       "title": "WEG 10 HP NEMA 213/5JP TEFC Motor",
-      "spec": "24-Slot Silicon Steel Stator, Copper Windings, Aluminum Rotor, 6308/6208 Bearings & 9-Blade Fan",
-      "cad_mm": [480, 0, 305]
+      "spec": "24-Slot Silicon Steel Stator, Copper Windings, Aluminum Rotor & 6308/6208 Bearings",
+      "cad_mm": [459, -65, 278]
     },
     {
       "tag": "J-BOX · AD",
-      "title": "Terminal Box & Reactor Recipe Nameplate",
-      "spec": "AD = 218.01 mm · Gasketed Cover, 6-Post Phenolic Terminal Block & Brass Cable Gland",
+      "title": "Terminal Box & 6-Post Block",
+      "spec": "AD = 218.01 mm · Gasketed NEMA Cover, 6-Post Phenolic Terminal Block & Internal Leads",
+      "cad_mm": [470, -220, 206]
+    },
+    {
+      "tag": "NAMEPLATE",
+      "title": "Reactor Recipe Spec Nameplate",
+      "spec": "Riveted Brushed Aluminum Plate · EBARA TH50-200 · 10HP 3500RPM · WEG 213/5JP",
       "cad_mm": [470, -231, 160]
     },
     {
+      "tag": "GLAND · NPT",
+      "title": "Brass Conduit Cable Gland",
+      "spec": "3/4\" NPT Hex Brass Compression Gland & Locknut Under Terminal Box",
+      "cad_mm": [470, -172, 65]
+    },
+    {
+      "tag": "COOLING FAN",
+      "title": "NDE Cooling Fan & Perforated Cowl",
+      "spec": "9-Blade Aerodynamic Cooling Impeller, Circlip Retainer & Slotted Steel Fan Shroud",
+      "cad_mm": [655, -75, 210]
+    },
+    {
+      "tag": "SKID · RISER",
+      "title": "Motor Riser Pedestal & Anchor Bolts",
+      "spec": "Machined 26.65 mm Steel Risers Centering NEMA 213/5JP Frame (H=133.35 mm) to h1=160 mm",
+      "cad_mm": [484, -124, 13]
+    },
+    {
       "tag": "SKID · BASE",
-      "title": "Welded C-Channel Steel Skid & Risers",
-      "spec": "Supporting Pump Feet (Z = 0) & Motor Riser Pedestals (Z = 26.65 mm) on Elastomer Pads",
-      "cad_mm": [340, -165, -45]
+      "title": "Welded C-Channel Steel Skid & Pads",
+      "spec": "Structural Baseplate on 4× Elastomer Vibration Isolation Pads & Anchor Hardware",
+      "cad_mm": [280, -165, -45]
     }
   ]
 }
