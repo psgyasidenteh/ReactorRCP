@@ -8,10 +8,17 @@ Large `.stl` and `.step` files are omitted so every deployed asset stays under C
 25 MiB per-file limit, while download buttons link to GitHub raw binaries.
 """
 
+import os
 import shutil
+import stat
 from pathlib import Path
 
 CF_MAX_BYTES = 25 * 1024 * 1024
+
+
+def _force_remove_readonly(func, path, _exc_info):
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
 
 
 def build_cf_site(root: Path = Path(".")) -> Path:
@@ -20,7 +27,7 @@ def build_cf_site(root: Path = Path(".")) -> Path:
     out_dir = root / "_cf_site"
 
     if out_dir.exists():
-        shutil.rmtree(out_dir)
+        shutil.rmtree(out_dir, onexc=_force_remove_readonly)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     shutil.copytree(docs_dir, out_dir, dirs_exist_ok=True)

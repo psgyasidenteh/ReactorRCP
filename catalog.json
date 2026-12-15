@@ -3182,8 +3182,8 @@
         0,
         160
       ],
-      "default_rpm": 120,
-      "max_rpm": 360,
+      "default_rpm": 48,
+      "max_rpm": 180,
       "kpis": [
         [
           "Suction / Discharge",

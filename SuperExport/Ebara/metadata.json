@@ -23,8 +23,8 @@
   "units_mm_in_glb": true,
   "shaft_axis_cad": [1, 0, 0],
   "shaft_center_cad_mm": [0, 0, 160],
-  "default_rpm": 120,
-  "max_rpm": 360,
+  "default_rpm": 48,
+  "max_rpm": 180,
   "kpis": [
     ["Suction / Discharge", "DN 80 (3\") / DN 50 (2\")"],
     ["Impeller / Frame", "Ø200 mm · NEMA 213/5JP"],
