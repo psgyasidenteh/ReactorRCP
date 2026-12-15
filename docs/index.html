@@ -1153,43 +1153,18 @@
     renderer.shadowMap.autoUpdate = false;
     renderer.localClippingEnabled = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.15;
     host.appendChild(renderer.domElement);
-
-    // Procedural Studio IBL Environment for crisp PBR steel, cast iron, brass & copper reflections
-    (function setupStudioEnvironment() {
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0x282538);
-
-      const addPanel = (w, h, pos, lookAt, colorHex, mult) => {
-        const geo = new THREE.PlaneGeometry(w, h);
-        const col = new THREE.Color(colorHex).multiplyScalar(mult);
-        const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
-        const m = new THREE.Mesh(geo, mat);
-        m.position.set(...pos);
-        m.lookAt(...lookAt);
-        envScene.add(m);
-      };
-      addPanel(14, 14, [0, 9, 0], [0, 0, 0], 0xffffff, 2.8);
-      addPanel(10, 7, [-8, 4, 6], [0, 0, 0], 0xfff8f0, 3.0);
-      addPanel(10, 7, [7, 5, -6], [0, 0, 0], 0xdbeafe, 2.4);
-      addPanel(8, 6, [0, 3, -9], [0, 0, 0], 0xc4b5fd, 1.9);
-      addPanel(16, 16, [0, -7, 0], [0, 0, 0], 0x6b6480, 0.9);
-
-      scene.environment = pmrem.fromScene(envScene, 0.035).texture;
-      pmrem.dispose();
-    })();
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.target.set(0, 1.25, 0);
 
-    // 3-Point Studio daylight lighting rig
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xc8c1da, 1.05));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.15);
-    keyLight.position.set(4.5, 9, 5.5);
+    // Studio daylight lighting rig
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d2e6, 1.55));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
+    keyLight.position.set(6, 12, 6);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.bias = -0.00035;
@@ -1197,12 +1172,8 @@
     scene.add(keyLight);
     scene.add(keyLight.target);
 
-    const fillLight = new THREE.DirectionalLight(0xedf4ff, 1.2);
-    fillLight.position.set(-5, 3, 4.5);
-    scene.add(fillLight);
-
-    const rimLight = new THREE.DirectionalLight(0xa59dff, 0.95);
-    rimLight.position.set(-5, 4.5, -5);
+    const rimLight = new THREE.DirectionalLight(0x978fff, 0.9);
+    rimLight.position.set(-6, 5, -5);
     scene.add(rimLight);
 
     // Dynamic architectural floor grid
@@ -2333,23 +2304,24 @@
             obj.material = obj.material.clone();
           }
           if (isPump && obj.material && !isGlass) {
-            obj.material.envMapIntensity = 1.35;
             const n = obj.name || '';
             if (n === 'Electric_Motor_213_5JP' || n === 'Motor_TBox_Cover') {
-              obj.material.metalness = 0.22;
-              obj.material.roughness = 0.30;
+              obj.material.metalness = 0.15;
+              obj.material.roughness = 0.36;
             } else if (n === 'Pump_Casing' || n === 'Case_Cover' || n === 'Motor_Bracket' || n.startsWith('Skid_Motor_Riser')) {
-              obj.material.metalness = 0.38;
-              obj.material.roughness = 0.42;
+              obj.material.metalness = 0.22;
+              obj.material.roughness = 0.48;
             } else if (n === 'Skid_Baseplate') {
-              obj.material.metalness = 0.45;
-              obj.material.roughness = 0.38;
+              obj.material.metalness = 0.26;
+              obj.material.roughness = 0.44;
             } else if (n.includes('Companion_Flange')) {
-              obj.material.metalness = 0.78;
-              obj.material.roughness = 0.28;
+              obj.material.metalness = 0.35;
+              obj.material.roughness = 0.36;
             } else if (n.includes('Bolt') || n.includes('Screw') || n.includes('Washer') || n.includes('Shaft') || n.includes('Gauge_Case') || n.includes('Gauge_Bezel') || n === 'Impeller_Fastener') {
-              obj.material.metalness = 0.85;
-              obj.material.roughness = 0.24;
+              obj.material.metalness = 0.38;
+              obj.material.roughness = 0.32;
+            } else {
+              obj.material.metalness = Math.min(obj.material.metalness ?? 0.25, 0.35);
             }
           }
         }
