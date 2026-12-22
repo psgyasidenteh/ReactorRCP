@@ -2,7 +2,7 @@ name: Deploy ReactorRCP to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "v2"]
   workflow_dispatch:
 
 permissions:
@@ -31,8 +31,9 @@ jobs:
           for dir in SuperExport/*/; do
             id=$(basename "$dir")
             mkdir -p "_site/SuperExport/$id"
-            cp "$dir"/*.glb "_site/SuperExport/$id/"
-            cp "$dir/metadata.json" "_site/SuperExport/$id/"
+            cp "$dir"/*.glb "_site/SuperExport/$id/" 2>/dev/null || true
+            cp "$dir"/*.dwxmz "_site/SuperExport/$id/" 2>/dev/null || true
+            cp "$dir/metadata.json" "_site/SuperExport/$id/" 2>/dev/null || true
           done
           touch _site/.nojekyll
 

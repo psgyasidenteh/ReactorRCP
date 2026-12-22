@@ -49,7 +49,7 @@ CATEGORIES_META = [
 
 def _check_exports(mdir: Path, asset_files: dict, model_id: str) -> dict:
     available = {}
-    for fmt in ("glb", "step", "stl", "sc"):
+    for fmt in ("glb", "step", "stl", "sc", "dwxmz"):
         fname = asset_files.get(fmt) or f"{model_id}.{fmt}"
         fpath = mdir / fname
         exists = fpath.is_file()
@@ -61,7 +61,7 @@ def _check_exports(mdir: Path, asset_files: dict, model_id: str) -> dict:
                     f"[WARN] {model_id}/{fname} is {size / (1024 * 1024):.2f} MiB "
                     f"(exceeds 25 MiB Cloudflare limit)"
                 )
-            if fmt in ("step", "stl", "glb", "sc") and size > GH_MAX_BYTES:
+            if fmt in ("step", "stl", "glb", "sc", "dwxmz") and size > GH_MAX_BYTES:
                 print(
                     f"[WARN] {model_id}/{fname} is {size / (1024 * 1024):.2f} MiB "
                     f"(exceeds 100 MB GitHub limit)"

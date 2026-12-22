@@ -208,7 +208,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -334,7 +335,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -460,7 +462,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -590,7 +593,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -720,7 +724,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -850,7 +855,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -990,7 +996,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -1146,7 +1153,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -1302,7 +1310,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -1458,7 +1467,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -1614,7 +1624,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -1770,7 +1781,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -1942,7 +1954,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -2114,7 +2127,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -2286,7 +2300,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -2458,7 +2473,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -2630,7 +2646,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -2802,7 +2819,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -2974,7 +2992,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -3146,7 +3165,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": false
+        "sc": false,
+        "dwxmz": false
       }
     },
     {
@@ -3169,7 +3189,8 @@
         "glb": "Ebara_TH50-200_Centrifugal_Pump.glb",
         "step": "Ebara_TH50-200_Centrifugal_Pump.step",
         "stl": "Ebara_TH50-200_Centrifugal_Pump.stl",
-        "sc": "Centrifugal_Pump.sc"
+        "sc": "Centrifugal_Pump.sc",
+        "dwxmz": "Ebara_TH50-200_Process.dwxmz"
       },
       "units_mm_in_glb": true,
       "shaft_axis_cad": [
@@ -3586,7 +3607,8 @@
         "glb": true,
         "step": true,
         "stl": true,
-        "sc": true
+        "sc": true,
+        "dwxmz": true
       }
     }
   ]

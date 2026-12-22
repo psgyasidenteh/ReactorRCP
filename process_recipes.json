@@ -1,0 +1,481 @@
+{
+  "schema_version": "2.0",
+  "generated_at_utc": "2026-12-22T16:40:10.089431+00:00",
+  "solver_engine": "DWSIM MCP Server v1.0.0 (Headless Automation)",
+  "pump_curve_ebara_th50_200": {
+    "model_id": "EBARA_TH50_200",
+    "rated_rpm": 3500.0,
+    "impeller_mm": 200.0,
+    "motor_kw": 7.5,
+    "motor_hp": 10.0,
+    "q_bep_m3_h": 36.0,
+    "q_max_m3_h": 54.0,
+    "h_shutoff_m": 44.5,
+    "h_bep_m": 36.0,
+    "eta_bep_pct": 74.0,
+    "npshr_min_m": 1.8,
+    "npshr_bep_m": 3.1,
+    "npshr_max_m": 6.4,
+    "dwxmz_relpath": "SuperExport/Ebara/Ebara_TH50-200_Process.dwxmz"
+  },
+  "pump_fluids": [
+    {
+      "fluid_id": "water",
+      "name": "Process Water (H\u2082O)",
+      "compound": "Water",
+      "property_package": "Steam Tables (IAPWS-IF97)",
+      "viscosity_cP_25C": 0.89,
+      "notes": "Standard aqueous transfer & jacket utility service",
+      "sweep": [
+        {
+          "T_C": 20.0,
+          "density_kg_m3": 998.23,
+          "vapor_pressure_kPa": 2.39,
+          "enthalpy_kJ_kg": 84.059,
+          "ref_head_m": 35.741,
+          "ref_npsha_m": 15.079,
+          "ref_power_kW": 4.501,
+          "ref_delta_T_C": 0.0345
+        },
+        {
+          "T_C": 40.0,
+          "density_kg_m3": 992.25,
+          "vapor_pressure_kPa": 7.433,
+          "enthalpy_kJ_kg": 167.667,
+          "ref_head_m": 35.957,
+          "ref_npsha_m": 14.651,
+          "ref_power_kW": 4.528,
+          "ref_delta_T_C": 0.0399
+        },
+        {
+          "T_C": 60.0,
+          "density_kg_m3": 983.23,
+          "vapor_pressure_kPa": 19.99,
+          "enthalpy_kJ_kg": 251.264,
+          "ref_head_m": 36.286,
+          "ref_npsha_m": 13.483,
+          "ref_power_kW": 4.57,
+          "ref_delta_T_C": 0.0447
+        },
+        {
+          "T_C": 80.0,
+          "density_kg_m3": 971.82,
+          "vapor_pressure_kPa": 47.45,
+          "enthalpy_kJ_kg": 335.03,
+          "ref_head_m": 36.712,
+          "ref_npsha_m": 10.76,
+          "ref_power_kW": 4.624,
+          "ref_delta_T_C": 0.0496
+        }
+      ]
+    },
+    {
+      "fluid_id": "methanol",
+      "name": "Methanol (CH\u2083OH)",
+      "compound": "Methanol",
+      "property_package": "NRTL",
+      "viscosity_cP_25C": 0.54,
+      "notes": "Volatile alcohol solvent; monitor NPSH margin above 50 \u00b0C",
+      "sweep": [
+        {
+          "T_C": 20.0,
+          "density_kg_m3": 809.08,
+          "vapor_pressure_kPa": 12.943,
+          "enthalpy_kJ_kg": -12.385,
+          "ref_head_m": 44.097,
+          "ref_npsha_m": 17.274,
+          "ref_power_kW": 5.554,
+          "ref_delta_T_C": 0.0608
+        },
+        {
+          "T_C": 35.0,
+          "density_kg_m3": 791.25,
+          "vapor_pressure_kPa": 27.871,
+          "enthalpy_kJ_kg": 25.798,
+          "ref_head_m": 45.091,
+          "ref_npsha_m": 15.739,
+          "ref_power_kW": 5.679,
+          "ref_delta_T_C": 0.0599
+        },
+        {
+          "T_C": 50.0,
+          "density_kg_m3": 772.97,
+          "vapor_pressure_kPa": 55.425,
+          "enthalpy_kJ_kg": 65.507,
+          "ref_head_m": 46.157,
+          "ref_npsha_m": 12.476,
+          "ref_power_kW": 5.813,
+          "ref_delta_T_C": 0.0589
+        },
+        {
+          "T_C": 60.0,
+          "density_kg_m3": 760.51,
+          "vapor_pressure_kPa": 84.327,
+          "enthalpy_kJ_kg": 92.938,
+          "ref_head_m": 46.913,
+          "ref_npsha_m": 8.806,
+          "ref_power_kW": 5.908,
+          "ref_delta_T_C": 0.0581
+        }
+      ]
+    },
+    {
+      "fluid_id": "ethanol",
+      "name": "Ethanol (C\u2082H\u2085OH)",
+      "compound": "Ethanol",
+      "property_package": "NRTL",
+      "viscosity_cP_25C": 1.07,
+      "notes": "Esterification & pharma extraction solvent transfer",
+      "sweep": [
+        {
+          "T_C": 20.0,
+          "density_kg_m3": 841.84,
+          "vapor_pressure_kPa": 5.917,
+          "enthalpy_kJ_kg": -11.885,
+          "ref_head_m": 42.381,
+          "ref_npsha_m": 17.453,
+          "ref_power_kW": 5.337,
+          "ref_delta_T_C": 0.0611
+        },
+        {
+          "T_C": 40.0,
+          "density_kg_m3": 816.63,
+          "vapor_pressure_kPa": 17.921,
+          "enthalpy_kJ_kg": 37.677,
+          "ref_head_m": 43.689,
+          "ref_npsha_m": 16.493,
+          "ref_power_kW": 5.502,
+          "ref_delta_T_C": 0.0586
+        },
+        {
+          "T_C": 60.0,
+          "density_kg_m3": 790.6,
+          "vapor_pressure_kPa": 46.591,
+          "enthalpy_kJ_kg": 91.118,
+          "ref_head_m": 45.128,
+          "ref_npsha_m": 13.338,
+          "ref_power_kW": 5.683,
+          "ref_delta_T_C": 0.056
+        },
+        {
+          "T_C": 72.0,
+          "density_kg_m3": 774.51,
+          "vapor_pressure_kPa": 77.683,
+          "enthalpy_kJ_kg": 125.335,
+          "ref_head_m": 46.065,
+          "ref_npsha_m": 9.521,
+          "ref_power_kW": 5.801,
+          "ref_delta_T_C": 0.0543
+        }
+      ]
+    },
+    {
+      "fluid_id": "toluene",
+      "name": "Toluene (C\u2087H\u2088)",
+      "compound": "Toluene",
+      "property_package": "Peng-Robinson (PR)",
+      "viscosity_cP_25C": 0.56,
+      "notes": "Aromatic process solvent; low specific gravity reduces shaft kW",
+      "sweep": [
+        {
+          "T_C": 20.0,
+          "density_kg_m3": 869.24,
+          "vapor_pressure_kPa": 2.949,
+          "enthalpy_kJ_kg": -411.297,
+          "ref_head_m": 41.045,
+          "ref_npsha_m": 17.251,
+          "ref_power_kW": 5.169,
+          "ref_delta_T_C": 0.1519
+        },
+        {
+          "T_C": 40.0,
+          "density_kg_m3": 850.56,
+          "vapor_pressure_kPa": 7.778,
+          "enthalpy_kJ_kg": -379.383,
+          "ref_head_m": 41.946,
+          "ref_npsha_m": 17.051,
+          "ref_power_kW": 5.283,
+          "ref_delta_T_C": 0.1589
+        },
+        {
+          "T_C": 60.0,
+          "density_kg_m3": 831.34,
+          "vapor_pressure_kPa": 18.194,
+          "enthalpy_kJ_kg": -345.796,
+          "ref_head_m": 42.916,
+          "ref_npsha_m": 16.167,
+          "ref_power_kW": 5.405,
+          "ref_delta_T_C": 0.1673
+        },
+        {
+          "T_C": 80.0,
+          "density_kg_m3": 811.52,
+          "vapor_pressure_kPa": 38.382,
+          "enthalpy_kJ_kg": -310.501,
+          "ref_head_m": 43.964,
+          "ref_npsha_m": 14.025,
+          "ref_power_kW": 5.537,
+          "ref_delta_T_C": 0.1777
+        }
+      ]
+    },
+    {
+      "fluid_id": "acetone",
+      "name": "Acetone (C\u2083H\u2086O)",
+      "compound": "Acetone",
+      "property_package": "NRTL",
+      "viscosity_cP_25C": 0.31,
+      "notes": "Low boiling point (56 \u00b0C atm) \u2014 ideal cavitation/NPSH stress test",
+      "sweep": [
+        {
+          "T_C": 15.0,
+          "density_kg_m3": 790.74,
+          "vapor_pressure_kPa": 19.643,
+          "enthalpy_kJ_kg": -21.386,
+          "ref_head_m": 45.119,
+          "ref_npsha_m": 16.81,
+          "ref_power_kW": 5.682,
+          "ref_delta_T_C": 0.0726
+        },
+        {
+          "T_C": 25.0,
+          "density_kg_m3": 779.79,
+          "vapor_pressure_kPa": 30.706,
+          "enthalpy_kJ_kg": 0.192,
+          "ref_head_m": 45.753,
+          "ref_npsha_m": 15.6,
+          "ref_power_kW": 5.762,
+          "ref_delta_T_C": 0.0727
+        },
+        {
+          "T_C": 40.0,
+          "density_kg_m3": 762.97,
+          "vapor_pressure_kPa": 56.464,
+          "enthalpy_kJ_kg": 33.14,
+          "ref_head_m": 46.762,
+          "ref_npsha_m": 12.501,
+          "ref_power_kW": 5.889,
+          "ref_delta_T_C": 0.0726
+        },
+        {
+          "T_C": 50.0,
+          "density_kg_m3": 751.47,
+          "vapor_pressure_kPa": 81.767,
+          "enthalpy_kJ_kg": 55.549,
+          "ref_head_m": 47.477,
+          "ref_npsha_m": 9.259,
+          "ref_power_kW": 5.979,
+          "ref_delta_T_C": 0.0725
+        }
+      ]
+    }
+  ],
+  "reactor_recipes": [
+    {
+      "recipe_id": "acetic_anhydride_hydrolysis",
+      "name": "Acetic Anhydride Hydrolysis",
+      "equation": "Ac\u2082O + H\u2082O \u2192 2 CH\u2083COOH",
+      "category": "Strongly Exothermic \u00b7 Cooling-Limited",
+      "description": "Acid-catalyzed liquid hydrolysis in glass-lined steel (DD 3009). Strong exotherm governs jacket heat-transfer area sizing.",
+      "compounds": [
+        "Acetic anhydride",
+        "Water",
+        "Acetic acid"
+      ],
+      "property_package": "NRTL",
+      "feed_mass_fractions": {
+        "Acetic anhydride": 0.85,
+        "Water": 0.15
+      },
+      "stoichiometry": {
+        "Acetic anhydride": -1,
+        "Water": -1,
+        "Acetic acid": 2
+      },
+      "base_compound": "Acetic anhydride",
+      "reacting_phase": "Liquid",
+      "default_conversion_pct": 95.0,
+      "feed_T_C": 25.0,
+      "reactor_T_C": 55.0,
+      "pressure_bar_abs": 1.5,
+      "default_batch_L": 1000,
+      "default_cycle_hr": 1.5,
+      "default_jacket_T_C": 15.0,
+      "jacket_utility": "Chilled Water / Brine (15 \u00b0C)",
+      "U_W_m2K": 410.0,
+      "recommended_rpm": 110,
+      "dwxmz_relpath": "SuperExport/DWSIM_Recipes/OPX_Acetic_Anhydride_Hydrolysis.dwxmz",
+      "dwsim_solution": {
+        "ref_mass_flow_kg_s": 0.5,
+        "ref_heat_duty_kW": -166.895,
+        "duty_kJ_per_kg_at_default": -333.791,
+        "reaction_heat_kJ_per_kg_100pct": -424.209,
+        "sensible_heat_kJ_per_kg": 69.207,
+        "feed_density_kg_m3": 1067.33,
+        "product_density_kg_m3": 1025.27,
+        "liquid_product_mass_frac": {
+          "Acetic anhydride": 0.0425,
+          "Water": 0.0075,
+          "Acetic acid": 0.95
+        },
+        "vapor_flow_frac": 0.0
+      }
+    },
+    {
+      "recipe_id": "ethyl_acetate_esterification",
+      "name": "Ethyl Acetate Esterification",
+      "equation": "CH\u2083COOH + C\u2082H\u2085OH \u2192 CH\u2083COOC\u2082H\u2085 + H\u2082O",
+      "category": "Corrosive Acid Batch \u00b7 Heating/Reflux",
+      "description": "Fischer esterification of acetic acid with ethanol. Glass-lined OPX vessel required for organic acid corrosion resistance.",
+      "compounds": [
+        "Acetic acid",
+        "Ethanol",
+        "Ethyl acetate",
+        "Water"
+      ],
+      "property_package": "NRTL",
+      "feed_mass_fractions": {
+        "Acetic acid": 0.566,
+        "Ethanol": 0.434
+      },
+      "stoichiometry": {
+        "Acetic acid": -1,
+        "Ethanol": -1,
+        "Ethyl acetate": 1,
+        "Water": 1
+      },
+      "base_compound": "Acetic acid",
+      "reacting_phase": "Liquid",
+      "default_conversion_pct": 85.0,
+      "feed_T_C": 25.0,
+      "reactor_T_C": 75.0,
+      "pressure_bar_abs": 1.5,
+      "default_batch_L": 630,
+      "default_cycle_hr": 2.0,
+      "default_jacket_T_C": 135.0,
+      "jacket_utility": "LP Steam / Thermal Fluid (135 \u00b0C)",
+      "U_W_m2K": 390.0,
+      "recommended_rpm": 95,
+      "dwxmz_relpath": "SuperExport/DWSIM_Recipes/OPX_Ethyl_Acetate_Esterification.dwxmz",
+      "dwsim_solution": {
+        "ref_mass_flow_kg_s": 0.5,
+        "ref_heat_duty_kW": -14.463,
+        "duty_kJ_per_kg_at_default": -28.925,
+        "reaction_heat_kJ_per_kg_100pct": -174.591,
+        "sensible_heat_kJ_per_kg": 119.478,
+        "feed_density_kg_m3": 952.64,
+        "product_density_kg_m3": 867.39,
+        "liquid_product_mass_frac": {
+          "Acetic acid": 0.0849,
+          "Ethanol": 0.0649,
+          "Ethyl acetate": 0.7058,
+          "Water": 0.1443
+        },
+        "vapor_flow_frac": 0.0
+      }
+    },
+    {
+      "recipe_id": "methyl_acetate_esterification",
+      "name": "Methyl Acetate Synthesis",
+      "equation": "CH\u2083COOH + CH\u2083OH \u2192 CH\u2083COOCH\u2083 + H\u2082O",
+      "category": "Fine-Chem Batch \u00b7 Mild Thermal Load",
+      "description": "Liquid-phase esterification of methanol and acetic acid at 60 \u00b0C under slight positive N\u2082 blanket pressure.",
+      "compounds": [
+        "Acetic acid",
+        "Methanol",
+        "Methyl acetate",
+        "Water"
+      ],
+      "property_package": "NRTL",
+      "feed_mass_fractions": {
+        "Acetic acid": 0.652,
+        "Methanol": 0.348
+      },
+      "stoichiometry": {
+        "Acetic acid": -1,
+        "Methanol": -1,
+        "Methyl acetate": 1,
+        "Water": 1
+      },
+      "base_compound": "Acetic acid",
+      "reacting_phase": "Liquid",
+      "default_conversion_pct": 88.0,
+      "feed_T_C": 25.0,
+      "reactor_T_C": 60.0,
+      "pressure_bar_abs": 2.0,
+      "default_batch_L": 250,
+      "default_cycle_hr": 1.8,
+      "default_jacket_T_C": 120.0,
+      "jacket_utility": "Hot Water / LP Steam (120 \u00b0C)",
+      "U_W_m2K": 400.0,
+      "recommended_rpm": 100,
+      "dwxmz_relpath": "SuperExport/DWSIM_Recipes/OPX_Methyl_Acetate_Synthesis.dwxmz",
+      "dwsim_solution": {
+        "ref_mass_flow_kg_s": 0.5,
+        "ref_heat_duty_kW": -53.179,
+        "duty_kJ_per_kg_at_default": -106.358,
+        "reaction_heat_kJ_per_kg_100pct": -212.874,
+        "sensible_heat_kJ_per_kg": 80.971,
+        "feed_density_kg_m3": 961.97,
+        "product_density_kg_m3": 909.34,
+        "liquid_product_mass_frac": {
+          "Acetic acid": 0.0782,
+          "Methanol": 0.0419,
+          "Methyl acetate": 0.7078,
+          "Water": 0.1721
+        },
+        "vapor_flow_frac": 0.0
+      }
+    },
+    {
+      "recipe_id": "benzene_hydrogenation",
+      "name": "Benzene Hydrogenation",
+      "equation": "C\u2086H\u2086 + 3 H\u2082 \u2192 C\u2086H\u2081\u2082",
+      "category": "High-P / High-Exotherm \u00b7 Half-Coil Duty",
+      "description": "High-exotherm catalytic hydrogenation at 5 bar / 160 \u00b0C demanding large heat-transfer surface and high-speed OptiMix\u00ae dispersion.",
+      "compounds": [
+        "Benzene",
+        "Hydrogen",
+        "Cyclohexane"
+      ],
+      "property_package": "Peng-Robinson (PR)",
+      "feed_mass_fractions": {
+        "Benzene": 0.928,
+        "Hydrogen": 0.072
+      },
+      "stoichiometry": {
+        "Benzene": -1,
+        "Hydrogen": -3,
+        "Cyclohexane": 1
+      },
+      "base_compound": "Benzene",
+      "reacting_phase": "Mixture",
+      "default_conversion_pct": 92.0,
+      "feed_T_C": 40.0,
+      "reactor_T_C": 160.0,
+      "pressure_bar_abs": 5.0,
+      "default_batch_L": 4000,
+      "default_cycle_hr": 3.0,
+      "default_jacket_T_C": 45.0,
+      "jacket_utility": "Tempered Cooling Oil (45 \u00b0C)",
+      "U_W_m2K": 360.0,
+      "recommended_rpm": 130,
+      "dwxmz_relpath": "SuperExport/DWSIM_Recipes/OPX_Benzene_Hydrogenation.dwxmz",
+      "dwsim_solution": {
+        "ref_mass_flow_kg_s": 0.4,
+        "ref_heat_duty_kW": -701.514,
+        "duty_kJ_per_kg_at_default": -1753.784,
+        "reaction_heat_kJ_per_kg_100pct": -2548.969,
+        "sensible_heat_kJ_per_kg": 591.268,
+        "feed_density_kg_m3": 857.46,
+        "product_density_kg_m3": 10.01,
+        "liquid_product_mass_frac": {
+          "Benzene": 0.0742,
+          "Hydrogen": 0.0059,
+          "Cyclohexane": 0.9199
+        },
+        "vapor_flow_frac": 1.0
+      }
+    }
+  ]
+}

@@ -122,6 +122,85 @@ def api_catalog():
     return jsonify(build_unified_catalog())
 
 
+@app.route("/process_recipes.json")
+@app.route("/api/recipes")
+def api_recipes():
+    target = ROOT_DIR / "process_recipes.json"
+    if not target.is_file():
+        return jsonify({"error": "process_recipes.json not generated yet"}), 404
+    return _serve_compressed_file(ROOT_DIR, "process_recipes.json", max_age=0)
+
+
+@app.route("/api/dwsim/status")
+def api_dwsim_status():
+    from catalog.dwsim_bridge import get_shared_bridge
+
+    return jsonify(get_shared_bridge().status())
+
+
+@app.route("/api/simulate/pump", methods=["POST"])
+def api_simulate_pump():
+    from catalog.dwsim_bridge import get_shared_bridge
+
+    bridge = get_shared_bridge()
+    if not bridge.is_installed:
+        return jsonify({"error": "Local DWSIM engine unavailable; use static DWSIM mode."}), 503
+
+    body = request.get_json(silent=True) or {}
+    try:
+        res = bridge.simulate_pump(
+            compound=str(body.get("compound", "Water")),
+            property_package=str(body.get("property_package", "Steam Tables (IAPWS-IF97)")),
+            temperature_c=float(body.get("temperature_c", 25.0)),
+            suction_pressure_bar_abs=float(body.get("suction_pressure_bar_abs", 1.01325)),
+            mass_flow_kg_s=float(body.get("mass_flow_kg_s", 8.0)),
+            delta_p_bar=float(body.get("delta_p_bar", 3.5)),
+            efficiency_pct=float(body.get("efficiency_pct", 72.0)),
+        )
+        return jsonify(res)
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/simulate/reactor", methods=["POST"])
+def api_simulate_reactor():
+    from catalog.dwsim_bridge import get_shared_bridge
+
+    bridge = get_shared_bridge()
+    if not bridge.is_installed:
+        return jsonify({"error": "Local DWSIM engine unavailable; use static DWSIM mode."}), 503
+
+    body = request.get_json(silent=True) or {}
+    recipe_id = body.get("recipe_id")
+    recipes_file = ROOT_DIR / "process_recipes.json"
+    recipe_cfg = None
+    if recipe_id and recipes_file.is_file():
+        data = json.loads(recipes_file.read_text(encoding="utf-8"))
+        recipe_cfg = next((r for r in data.get("reactor_recipes", []) if r.get("recipe_id") == recipe_id), None)
+
+    if not recipe_cfg:
+        return jsonify({"error": f"Unknown recipe_id: {recipe_id}"}), 400
+
+    try:
+        res = bridge.simulate_reactor(
+            compounds=recipe_cfg["compounds"],
+            property_package=recipe_cfg["property_package"],
+            feed_mass_fractions=recipe_cfg["feed_mass_fractions"],
+            stoichiometry=recipe_cfg["stoichiometry"],
+            base_compound=recipe_cfg["base_compound"],
+            conversion_pct=float(body.get("conversion_pct", recipe_cfg["default_conversion_pct"])),
+            reacting_phase=recipe_cfg.get("reacting_phase", "Liquid"),
+            feed_T_C=float(body.get("feed_T_C", recipe_cfg["feed_T_C"])),
+            reactor_T_C=float(body.get("reactor_T_C", recipe_cfg["reactor_T_C"])),
+            pressure_bar_abs=float(body.get("pressure_bar_abs", recipe_cfg["pressure_bar_abs"])),
+            mass_flow_kg_s=float(body.get("mass_flow_kg_s", recipe_cfg["dwsim_solution"]["ref_mass_flow_kg_s"])),
+            reaction_name=recipe_cfg["recipe_id"],
+        )
+        return jsonify(res)
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
 @app.route("/api/generate/<model_id>", methods=["POST"])
 def api_generate(model_id: str):
     if model_id not in ALL_REACTORS_CATALOG:
@@ -134,7 +213,7 @@ def api_generate(model_id: str):
 
 @app.route("/api/download/<model_id>/<fmt>")
 def api_download(model_id: str, fmt: str):
-    if fmt not in ("step", "stl", "glb", "sc"):
+    if fmt not in ("step", "stl", "glb", "sc", "dwxmz"):
         return jsonify({"error": "Invalid format"}), 400
     payload = build_unified_catalog()
     spec = next((m for m in payload["models"] if m["model_id"] == model_id), None)
@@ -143,7 +222,7 @@ def api_download(model_id: str, fmt: str):
     asset_dir = spec.get("asset_dir") or model_id
     asset_name = (spec.get("asset_files") or {}).get(fmt) or f"{model_id}.{fmt}"
     target = SUPER_DIR / asset_dir / asset_name
-    if not target.exists() and model_id in ALL_REACTORS_CATALOG and fmt != "sc":
+    if not target.exists() and model_id in ALL_REACTORS_CATALOG and fmt not in ("sc", "dwxmz"):
         from catalog.exporter.export_all import export_reactor_model
 
         export_reactor_model(model_id, out_root=SUPER_DIR, pro_fidelity=True)

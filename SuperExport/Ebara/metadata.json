@@ -18,7 +18,8 @@
     "glb": "Ebara_TH50-200_Centrifugal_Pump.glb",
     "step": "Ebara_TH50-200_Centrifugal_Pump.step",
     "stl": "Ebara_TH50-200_Centrifugal_Pump.stl",
-    "sc": "Centrifugal_Pump.sc"
+    "sc": "Centrifugal_Pump.sc",
+    "dwxmz": "Ebara_TH50-200_Process.dwxmz"
   },
   "units_mm_in_glb": true,
   "shaft_axis_cad": [1, 0, 0],

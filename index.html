@@ -960,6 +960,189 @@
       border-radius: 9999px;
       box-shadow: 0 10px 24px -8px rgba(30, 0, 50, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.94), inset 0 0 0 1px var(--glass-edge);
     }
+    .hud-telemetry {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100% - 28px);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(22px) saturate(195%);
+      -webkit-backdrop-filter: blur(22px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 12px 28px -10px rgba(30, 0, 50, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.98), inset 0 0 0 1px rgba(89, 28, 109, 0.15);
+    }
+    .hud-telemetry .ht-badge {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: rgba(89, 28, 109, 0.11);
+      color: var(--accent);
+      border: 1px solid rgba(89, 28, 109, 0.26);
+    }
+    .hud-telemetry .ht-badge.live {
+      background: rgba(21, 128, 61, 0.14);
+      color: var(--ok);
+      border-color: rgba(21, 128, 61, 0.38);
+    }
+    .hud-telemetry .ht-sep { color: rgba(89, 28, 109, 0.35); }
+    .hud-telemetry .ht-alert { color: #b91c1c; font-weight: 800; }
+    .hud-telemetry .ht-ok { color: var(--ok); font-weight: 700; }
+    .dwsim-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .dwsim-head h2 { margin-bottom: 0; }
+    .dwsim-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(89, 28, 109, 0.28);
+      background: rgba(89, 28, 109, 0.09);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .dwsim-pill .dp-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-2);
+    }
+    .dwsim-pill.live {
+      border-color: rgba(21, 128, 61, 0.42);
+      background: rgba(21, 128, 61, 0.12);
+      color: var(--ok);
+    }
+    .dwsim-pill.live .dp-dot { background: var(--ok); animation: pulse 1.8s infinite; }
+    .dwsim-select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(89, 28, 109, 0.22);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      margin-bottom: 7px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+    .dwsim-select:focus { border-color: var(--accent); }
+    .dwsim-eq {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent-2);
+      background: rgba(241, 238, 255, 0.72);
+      border: 1px solid rgba(89, 28, 109, 0.14);
+      border-radius: 9px;
+      padding: 5px 8px;
+      margin-bottom: 9px;
+      line-height: 1.35;
+    }
+    .dwsim-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin: 9px 0 9px;
+    }
+    .dwsim-kpi {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(89, 28, 109, 0.12);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .dwsim-kpi .dk-l {
+      display: block;
+      font-size: 8.8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--muted);
+    }
+    .dwsim-kpi .dk-v {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dwsim-kpi .dk-sub {
+      display: block;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .dwsim-kpi.ok { border-color: rgba(21, 128, 61, 0.35); background: rgba(240, 253, 244, 0.78); }
+    .dwsim-kpi.ok .dk-v { color: var(--ok); }
+    .dwsim-kpi.warn { border-color: rgba(180, 83, 9, 0.4); background: rgba(255, 251, 235, 0.82); }
+    .dwsim-kpi.warn .dk-v { color: var(--warn); }
+    .dwsim-kpi.danger { border-color: rgba(185, 28, 28, 0.45); background: rgba(254, 242, 242, 0.85); }
+    .dwsim-kpi.danger .dk-v { color: #b91c1c; }
+    .dwsim-curve-box {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(89, 28, 109, 0.14);
+      border-radius: 12px;
+      padding: 6px 8px 4px;
+      margin-bottom: 9px;
+    }
+    .dwsim-curve-title {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .dwsim-primary-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 9999px;
+      border: 1px solid rgba(151, 143, 255, 0.55);
+      background: linear-gradient(135deg, #6b2482 0%, #4d155f 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 7px 16px -6px rgba(89, 28, 109, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.2s cubic-bezier(.2,.8,.2,1), filter 0.2s;
+      margin-bottom: 6px;
+    }
+    .dwsim-primary-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .dwsim-primary-btn:active { transform: scale(0.97); }
+    .dwsim-primary-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .dwsim-sec-row { display: flex; gap: 6px; }
+    .dwsim-sec-row button { flex: 1; font-size: 10.5px; padding: 6px 8px; }
   </style>
   <script type="importmap">
     {
@@ -1003,8 +1186,81 @@
       <div class="size-grid" id="size-grid"></div>
     </div>
 
+    <div class="card" id="card-dwsim">
+      <div class="dwsim-head">
+        <h2>2. DWSIM Process &amp; Auto-Sizer</h2>
+        <span class="dwsim-pill" id="dwsim-engine-pill"><span class="dp-dot"></span><span id="dwsim-engine-label">DWSIM Envelope</span></span>
+      </div>
+
+      <!-- Reactor Recipe Mode -->
+      <div id="dwsim-reactor-panel">
+        <div class="sub-label" style="margin-top:0;">Chemical Reaction Recipe</div>
+        <select class="dwsim-select" id="dwsim-recipe-select" aria-label="DWSIM Chemical Recipe"></select>
+        <div class="dwsim-eq" id="dwsim-recipe-eq">Ac₂O + H₂O → 2 CH₃COOH · NRTL</div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Target Batch Volume</span><span class="val" id="val-batch-vol">1,000 L</span></div>
+          <input type="range" id="sl-batch-vol" min="0" max="100" value="44" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Reaction Conversion (X)</span><span class="val" id="val-conv">95%</span></div>
+          <input type="range" id="sl-conv" min="40" max="99" value="95" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Batch Cycle Time</span><span class="val" id="val-cycle">1.5 hr</span></div>
+          <input type="range" id="sl-cycle" min="5" max="60" value="15" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Jacket Utility Temp (Tj)</span><span class="val" id="val-tj">15 °C</span></div>
+          <input type="range" id="sl-tj" min="-10" max="180" value="15" />
+        </div>
+
+        <div class="dwsim-kpi-grid" id="dwsim-rxr-kpis"></div>
+        <button class="dwsim-primary-btn" id="btn-autosize-rxr">Auto-Size &amp; Load Optimal 3D Vessel</button>
+        <div class="dwsim-sec-row">
+          <button class="action" id="btn-live-rxr" style="display:none;">Live DWSIM Solve</button>
+          <button class="action" id="btn-dl-rxr-dwxmz">Download .DWXMZ</button>
+        </div>
+      </div>
+
+      <!-- Pump Hydraulic Mode -->
+      <div id="dwsim-pump-panel" style="display:none;">
+        <div class="sub-label" style="margin-top:0;">Process Fluid (DWSIM Thermo)</div>
+        <select class="dwsim-select" id="dwsim-fluid-select" aria-label="DWSIM Process Fluid"></select>
+        <div class="dwsim-eq" id="dwsim-fluid-eq">Steam Tables (IAPWS-IF97) · EBARA TH 50-200</div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Volumetric Flow (Q)</span><span class="val" id="val-q">36 m³/h</span></div>
+          <input type="range" id="sl-q" min="4" max="52" value="36" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Suction Temp (T₁)</span><span class="val" id="val-t1">25 °C</span></div>
+          <input type="range" id="sl-t1" min="15" max="80" value="25" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Suction Pressure (P₁ abs)</span><span class="val" id="val-p1">1.50 bar</span></div>
+          <input type="range" id="sl-p1" min="80" max="400" value="150" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>VFD Motor Speed (N)</span><span class="val" id="val-vfd">3500 RPM</span></div>
+          <input type="range" id="sl-vfd" min="1750" max="3500" step="50" value="3500" />
+        </div>
+
+        <div class="dwsim-curve-box">
+          <div class="dwsim-curve-title"><span>H-Q &amp; NPSHr Pump Curve</span><span id="dwsim-curve-rpm">3500 RPM</span></div>
+          <svg id="dwsim-pump-svg" viewBox="0 0 260 108" width="100%" height="108" role="img" aria-label="EBARA TH 50-200 H-Q Performance Curve"></svg>
+        </div>
+
+        <div class="dwsim-kpi-grid" id="dwsim-pump-kpis"></div>
+        <div class="dwsim-sec-row">
+          <button class="action active" id="btn-live-pump" style="display:none;">Live DWSIM Solve</button>
+          <button class="action" id="btn-dl-pump-dwxmz">Download .DWXMZ</button>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
-      <h2>2. Kinematics &amp; Process Simulation</h2>
+      <h2>3. Kinematics &amp; Visual Overrides</h2>
       <div class="btn-row" style="margin-bottom: 10px;">
         <button class="action active" id="btn-play">Pause Motor</button>
         <button class="action" id="btn-reset-cam">Reset View</button>
@@ -1024,7 +1280,7 @@
     </div>
 
     <div class="card">
-      <h2>3. CAD Inspection &amp; Cutaway</h2>
+      <h2>4. CAD Inspection &amp; Cutaway</h2>
       <div class="btn-row" style="margin-bottom: 10px;">
         <button class="action" id="btn-xray">X-Ray Shell</button>
         <button class="action active" id="btn-labels">Part Markers</button>
@@ -1040,11 +1296,12 @@
     </div>
 
     <div class="card">
-      <h2>4. Export CAD &amp; 3D Formats</h2>
+      <h2>5. Export CAD &amp; DWSIM Formats</h2>
       <button class="export-btn" data-fmt="step"><span>Fusion 360 / SolidWorks B-Rep</span><span class="fmt">.STEP</span></button>
       <button class="export-btn" data-fmt="glb"><span>Animated PBR 3D Model</span><span class="fmt">.GLB</span></button>
       <button class="export-btn" data-fmt="stl"><span>3D Print / Mesh Solid</span><span class="fmt">.STL</span></button>
       <button class="export-btn" id="btn-sc-export" data-fmt="sc" style="display:none;"><span>SolidCraft Parametric CAD</span><span class="fmt">.SC</span></button>
+      <button class="export-btn" id="btn-dwxmz-export" data-fmt="dwxmz"><span>DWSIM Process Flowsheet</span><span class="fmt">.DWXMZ</span></button>
     </div>
 
     <div class="author-card" aria-label="Author Signature and Socials">
@@ -1090,6 +1347,7 @@
       </div>
       <div class="hud-help">Hover Parts: Inspect · Drag: Orbit · Right-Drag: Pan · Scroll: Zoom</div>
     </div>
+    <div class="hud-telemetry" id="hud-telemetry" style="display:none;"></div>
   </main>
 
   <aside class="datasheet-pane" aria-label="Engineering Datasheet">
@@ -1103,18 +1361,23 @@
       <div class="kpi-grid" id="ds-kpi-grid"></div>
     </div>
 
+    <div class="card" id="card-ds-dwsim">
+      <h2>A. DWSIM Process &amp; Stream Balance</h2>
+      <table class="specs" id="dwsim-balance-table"></table>
+    </div>
+
     <div class="card">
-      <h2>A. Design Ratings &amp; Mechanical Spec</h2>
+      <h2>B. Design Ratings &amp; Mechanical Spec</h2>
       <table class="specs" id="specs-ratings-table"></table>
     </div>
 
     <div class="card">
-      <h2>B. Principal Dimensions (mm)</h2>
+      <h2>C. Principal Dimensions (mm)</h2>
       <table class="specs" id="specs-table"></table>
     </div>
 
     <div class="card">
-      <h2>C. Nozzle &amp; Instrumentation Schedule</h2>
+      <h2>D. Nozzle &amp; Instrumentation Schedule</h2>
       <table class="nozzle-sched" id="nozzle-sched-table"></table>
     </div>
   </aside>
@@ -2385,6 +2648,7 @@
       const statusMeta = isPump
         ? `${spec.dimensions_mm.DN1}×${spec.dimensions_mm.DN2} mm · ${spec.dimensions_mm.motor_hp || 10} HP`
         : `${spec.nominal_capacity_l.toLocaleString()} L`;
+      syncDwsimForModel(spec);
       setBusy(false, `${spec.display_name} (${statusMeta}) Ready`);
     }
 
@@ -2632,8 +2896,16 @@
         if (!activeSpec) return;
         const fmt = btn.dataset.fmt;
         setBusy(true, `Preparing .${fmt.toUpperCase()} download for ${activeSpec.display_name}...`);
-        const url = getAssetUrl(activeSpec, fmt, isStaticHost);
-        const dlName = (activeSpec.asset_files && activeSpec.asset_files[fmt]) || `${state.activeId}.${fmt}`;
+        let url;
+        let dlName;
+        if (fmt === 'dwxmz') {
+          const dwx = getDwxmzDownload(activeSpec);
+          url = dwx.url;
+          dlName = dwx.filename;
+        } else {
+          url = getAssetUrl(activeSpec, fmt, isStaticHost);
+          dlName = (activeSpec.asset_files && activeSpec.asset_files[fmt]) || `${state.activeId}.${fmt}`;
+        }
         if (isStaticHost) {
           const a = document.createElement('a');
           a.href = url;
@@ -2765,6 +3037,616 @@
       renderer.render(scene, camera);
     }
 
+    // =========================================================================
+    // DWSIM Hybrid Process Simulation, Auto-Sizer & Live Telemetry Engine (v2)
+    // =========================================================================
+    const dwsim = {
+      data: null,
+      liveAvailable: false,
+      engineLabel: 'DWSIM Envelope',
+      activeRecipeId: 'acetic_anhydride_hydrolysis',
+      batchL: 1000,
+      convPct: 95,
+      cycleHr: 1.5,
+      tjC: 15,
+      activeFluidId: 'water',
+      qM3h: 36,
+      t1C: 25,
+      p1Bar: 1.5,
+      vfdRpm: 3500,
+      optimalModelId: null,
+      livePumpOverride: null,
+      liveRxrOverride: null,
+    };
+
+    function sliderToBatchL(val) {
+      const t = Math.max(0, Math.min(100, Number(val))) / 100;
+      const raw = 50 * Math.pow(32000 / 50, t);
+      if (raw < 200) return Math.round(raw / 10) * 10;
+      if (raw < 2000) return Math.round(raw / 50) * 50;
+      return Math.round(raw / 250) * 250;
+    }
+
+    function batchLToSlider(liters) {
+      const clamped = Math.max(50, Math.min(32000, Number(liters) || 1000));
+      return Math.round((Math.log(clamped / 50) / Math.log(32000 / 50)) * 100);
+    }
+
+    function getActiveRecipe() {
+      if (!dwsim.data || !dwsim.data.reactor_recipes) return null;
+      return dwsim.data.reactor_recipes.find((r) => r.recipe_id === dwsim.activeRecipeId) || dwsim.data.reactor_recipes[0];
+    }
+
+    function getActiveFluid() {
+      if (!dwsim.data || !dwsim.data.pump_fluids) return null;
+      return dwsim.data.pump_fluids.find((f) => f.fluid_id === dwsim.activeFluidId) || dwsim.data.pump_fluids[0];
+    }
+
+    function getDwxmzDownload(spec) {
+      const isPump = spec && spec.equipment_type === 'centrifugal_pump';
+      let rel = 'SuperExport/Ebara/Ebara_TH50-200_Process.dwxmz';
+      if (!isPump) {
+        const rec = getActiveRecipe();
+        if (rec && rec.dwxmz_relpath) rel = rec.dwxmz_relpath;
+      }
+      const filename = rel.split('/').pop();
+      const url = isStaticHost ? `./${rel}` : `/exports/${rel.replace(/^SuperExport\//, '')}`;
+      return { url, filename };
+    }
+
+    function triggerDwxmzDownload() {
+      if (!activeSpec) return;
+      const { url, filename } = getDwxmzDownload(activeSpec);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function interpFluidProps(fluid, tempC) {
+      const pts = fluid.sweep || [];
+      if (!pts.length) return { density_kg_m3: 997, vapor_pressure_kPa: 3.2, enthalpy_kJ_kg: 105 };
+      if (tempC <= pts[0].T_C) return pts[0];
+      if (tempC >= pts[pts.length - 1].T_C) return pts[pts.length - 1];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        if (tempC >= a.T_C && tempC <= b.T_C) {
+          const f = (tempC - a.T_C) / Math.max(1e-6, b.T_C - a.T_C);
+          return {
+            density_kg_m3: a.density_kg_m3 + (b.density_kg_m3 - a.density_kg_m3) * f,
+            vapor_pressure_kPa: a.vapor_pressure_kPa + (b.vapor_pressure_kPa - a.vapor_pressure_kPa) * f,
+            enthalpy_kJ_kg: a.enthalpy_kJ_kg + (b.enthalpy_kJ_kg - a.enthalpy_kJ_kg) * f,
+          };
+        }
+      }
+      return pts[0];
+    }
+
+    function evalEbaraCurveAt(qM3h, vfdRpm) {
+      const c = (dwsim.data && dwsim.data.pump_curve_ebara_th50_200) || {
+        rated_rpm: 3500, motor_kw: 7.5, motor_hp: 10, q_bep_m3_h: 36, q_max_m3_h: 54,
+        h_shutoff_m: 44.5, h_bep_m: 36.0, eta_bep_pct: 74.0, npshr_min_m: 1.8, npshr_bep_m: 3.1, npshr_max_m: 6.4,
+      };
+      const nr = vfdRpm / c.rated_rpm;
+      const q0 = nr > 0.05 ? qM3h / nr : 0;
+      // Quadratic head curve passing through (0, h_shutoff) and (q_bep, h_bep)
+      const kH = (c.h_shutoff_m - c.h_bep_m) / (c.q_bep_m3_h * c.q_bep_m3_h);
+      const h0 = Math.max(2.0, c.h_shutoff_m - kH * q0 * q0);
+      const headM = h0 * nr * nr;
+      // Parabolic BEP efficiency curve
+      const dq = (q0 - c.q_bep_m3_h) / c.q_bep_m3_h;
+      const etaPct = Math.max(18.0, c.eta_bep_pct * (1 - 0.72 * dq * dq));
+      // NPSHr rising smoothly with Q^2
+      const qFrac = Math.max(0, q0 / c.q_max_m3_h);
+      const npshr0 = c.npshr_min_m + (c.npshr_max_m - c.npshr_min_m) * Math.pow(qFrac, 1.85);
+      const npshrM = npshr0 * nr * nr;
+      return { headM, etaPct, npshrM, qMaxScaled: c.q_max_m3_h * nr, motorKw: c.motor_kw, motorHp: c.motor_hp, hShutoffScaled: c.h_shutoff_m * nr * nr };
+    }
+
+    function renderPumpCurveSvg(qOp, hOp, npshrOp, npshaOp, vfdRpm) {
+      const svg = document.getElementById('dwsim-pump-svg');
+      if (!svg) return;
+      const W = 260, H = 108;
+      const padL = 28, padR = 12, padT = 10, padB = 18;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const qMax = 56, hMax = 52;
+      const sx = (q) => padL + (Math.min(qMax, Math.max(0, q)) / qMax) * pw;
+      const sy = (h) => padT + (1 - Math.min(hMax, Math.max(0, h)) / hMax) * ph;
+
+      const hPts = [];
+      const nPts = [];
+      const qLim = Math.min(qMax, 54 * (vfdRpm / 3500));
+      for (let i = 0; i <= 24; i++) {
+        const q = (qLim * i) / 24;
+        const ev = evalEbaraCurveAt(q, vfdRpm);
+        hPts.push(`${sx(q).toFixed(1)},${sy(ev.headM).toFixed(1)}`);
+        nPts.push(`${sx(q).toFixed(1)},${sy(ev.npshrM * 2.5).toFixed(1)}`);
+      }
+      const npshaY = sy(Math.min(hMax, npshaOp * 2.5));
+      const cavRisk = npshaOp < npshrOp + 0.5;
+      const dotCol = cavRisk ? '#dc2626' : '#6b2482';
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="rgba(89,28,109,0.22)" stroke-width="1"/>
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(89,28,109,0.22)" stroke-width="1"/>
+        <line x1="${padL}" y1="${sy(25).toFixed(1)}" x2="${W - padR}" y2="${sy(25).toFixed(1)}" stroke="rgba(89,28,109,0.08)" stroke-dasharray="2,2"/>
+        <line x1="${padL}" y1="${npshaY.toFixed(1)}" x2="${W - padR}" y2="${npshaY.toFixed(1)}" stroke="${cavRisk ? '#dc2626' : '#15803d'}" stroke-width="1" stroke-dasharray="3,2" opacity="0.8"/>
+        <polyline fill="none" stroke="#6b2482" stroke-width="2.1" stroke-linecap="round" points="${hPts.join(' ')}"/>
+        <polyline fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4,2" points="${nPts.join(' ')}"/>
+        <line x1="${sx(qOp).toFixed(1)}" y1="${sy(hOp).toFixed(1)}" x2="${sx(qOp).toFixed(1)}" y2="${H - padB}" stroke="rgba(107,36,130,0.28)" stroke-dasharray="2,2"/>
+        <circle cx="${sx(qOp).toFixed(1)}" cy="${sy(hOp).toFixed(1)}" r="4.2" fill="${dotCol}" stroke="#ffffff" stroke-width="1.6"/>
+        <text x="${padL - 3}" y="${padT + 5}" text-anchor="end" font-size="7.5" fill="#6b647d">50m</text>
+        <text x="${padL - 3}" y="${H - padB}" text-anchor="end" font-size="7.5" fill="#6b647d">0</text>
+        <text x="${W - padR}" y="${H - 5}" text-anchor="end" font-size="7.5" fill="#6b647d">Q (m³/h) →</text>
+        <text x="${padL + 4}" y="${padT + 8}" font-size="7.5" font-weight="700" fill="#6b2482">H-Q</text>
+        <text x="${padL + 26}" y="${padT + 8}" font-size="7.5" font-weight="700" fill="#d97706">NPSHr (×2.5)</text>
+        <text x="${W - padR - 2}" y="${Math.max(padT + 8, npshaY - 3).toFixed(1)}" text-anchor="end" font-size="7" font-weight="700" fill="${cavRisk ? '#dc2626' : '#15803d'}">NPSHa ${npshaOp.toFixed(1)}m</text>
+      `;
+      document.getElementById('dwsim-curve-rpm').textContent = `${vfdRpm} RPM`;
+    }
+
+    function computePumpSimulation() {
+      const fluid = getActiveFluid();
+      if (!fluid) return;
+      const sweep = fluid.sweep || [];
+      const minT = sweep.length ? sweep[0].T_C : 15;
+      const maxT = sweep.length ? sweep[sweep.length - 1].T_C : 80;
+      const tSl = document.getElementById('sl-t1');
+      if (tSl) {
+        tSl.min = String(minT);
+        tSl.max = String(maxT);
+        if (dwsim.t1C < minT) dwsim.t1C = minT;
+        if (dwsim.t1C > maxT) dwsim.t1C = maxT;
+        tSl.value = String(dwsim.t1C);
+      }
+
+      const props = interpFluidProps(fluid, dwsim.t1C);
+      const ev = evalEbaraCurveAt(dwsim.qM3h, dwsim.vfdRpm);
+      const g = 9.80665;
+      const rho = dwsim.livePumpOverride ? dwsim.livePumpOverride.density_kg_m3 : props.density_kg_m3;
+      const pvKpa = dwsim.livePumpOverride ? dwsim.livePumpOverride.vapor_pressure_kPa : props.vapor_pressure_kPa;
+      const p1Pa = dwsim.p1Bar * 1e5;
+      const dpBar = (rho * g * ev.headM) / 1e5;
+      const p2BarAbs = dwsim.livePumpOverride ? dwsim.livePumpOverride.discharge_P_bar_abs : (dwsim.p1Bar + dpBar);
+      const p1Barg = dwsim.p1Bar - 1.01325;
+      const p2Barg = p2BarAbs - 1.01325;
+      const headM = dwsim.livePumpOverride ? dwsim.livePumpOverride.head_m : ev.headM;
+      const npshaM = dwsim.livePumpOverride ? dwsim.livePumpOverride.npsha_m : Math.max(0, (p1Pa - pvKpa * 1000) / (rho * g));
+      const massFlowKgS = (dwsim.qM3h / 3600) * rho;
+      const powerKw = dwsim.livePumpOverride ? dwsim.livePumpOverride.power_kW : (rho * g * (dwsim.qM3h / 3600) * headM) / ((ev.etaPct / 100) * 1000);
+      const powerHp = powerKw * 1.341022;
+      const motorLoadPct = (powerKw / ev.motorKw) * 100;
+      const deltaTC = dwsim.livePumpOverride ? dwsim.livePumpOverride.delta_T_C : (powerKw * (1 - ev.etaPct / 100)) / Math.max(0.1, massFlowKgS * 3.2);
+      const npshMargin = npshaM - ev.npshrM;
+      const cavRisk = npshMargin < 0.5;
+      const overload = motorLoadPct > 100;
+      const srcTag = dwsim.livePumpOverride ? 'DWSIM Live Solver' : `DWSIM ${fluid.property_package}`;
+
+      document.getElementById('val-q').textContent = `${dwsim.qM3h} m³/h`;
+      document.getElementById('val-t1').textContent = `${dwsim.t1C} °C`;
+      document.getElementById('val-p1').textContent = `${dwsim.p1Bar.toFixed(2)} bar`;
+      document.getElementById('val-vfd').textContent = `${dwsim.vfdRpm} RPM`;
+      document.getElementById('dwsim-fluid-eq').textContent = `${fluid.property_package} · ${fluid.notes}`;
+
+      renderPumpCurveSvg(dwsim.qM3h, headM, ev.npshrM, npshaM, dwsim.vfdRpm);
+
+      document.getElementById('dwsim-pump-kpis').innerHTML = `
+        <div class="dwsim-kpi">
+          <span class="dk-l">Head / PI-102</span>
+          <span class="dk-v">${headM.toFixed(1)} m · ${p2Barg.toFixed(2)} bg</span>
+          <span class="dk-sub">PI-101: ${p1Barg >= 0 ? '+' : ''}${p1Barg.toFixed(2)} bar g</span>
+        </div>
+        <div class="dwsim-kpi ${overload ? 'danger' : (motorLoadPct > 85 ? 'warn' : 'ok')}">
+          <span class="dk-l">Shaft Power</span>
+          <span class="dk-v">${powerKw.toFixed(2)} kW (${powerHp.toFixed(1)} HP)</span>
+          <span class="dk-sub">${motorLoadPct.toFixed(0)}% of 10 HP · ${overload ? 'OVERLOAD' : `η ${ev.etaPct.toFixed(0)}%`}</span>
+        </div>
+        <div class="dwsim-kpi ${cavRisk ? 'danger' : (npshMargin < 2.0 ? 'warn' : 'ok')}">
+          <span class="dk-l">NPSH Margin</span>
+          <span class="dk-v">${npshMargin >= 0 ? '+' : ''}${npshMargin.toFixed(1)} m</span>
+          <span class="dk-sub">${cavRisk ? 'CAVITATION RISK' : `NPSHa ${npshaM.toFixed(1)} / r ${ev.npshrM.toFixed(1)}m`}</span>
+        </div>
+        <div class="dwsim-kpi">
+          <span class="dk-l">Fluid ρ / Pv</span>
+          <span class="dk-v">${rho.toFixed(0)} kg/m³</span>
+          <span class="dk-sub">Pv ${pvKpa.toFixed(1)} kPa · ΔT +${deltaTC.toFixed(2)}°C</span>
+        </div>
+      `;
+
+      // Sync visual CFD flow intensity & visual impeller speed cleanly
+      state.fillPct = Math.min(100, Math.max(15, Math.round((dwsim.qM3h / 52) * 100)));
+      const fillSl = document.getElementById('sl-fill');
+      if (fillSl) { fillSl.value = String(state.fillPct); document.getElementById('val-fill').textContent = `${state.fillPct}%`; }
+      state.rpm = Math.round(24 + ((dwsim.vfdRpm - 1750) / 1750) * 56);
+      const rpmSl = document.getElementById('sl-rpm');
+      if (rpmSl) { rpmSl.value = String(state.rpm); document.getElementById('val-rpm').textContent = `${state.rpm} RPM`; }
+
+      // Update Datasheet Table D
+      const balRows = [
+        ['Thermo Package / Mode', srcTag],
+        ['Process Fluid / Mass Flow', `${fluid.compound} · ${massFlowKgS.toFixed(2)} kg/s (${dwsim.qM3h} m³/h)`],
+        ['Suction PI-101 (T₁ / P₁)', `${dwsim.t1C.toFixed(1)} °C · ${dwsim.p1Bar.toFixed(2)} bar abs (${p1Barg >= 0 ? '+' : ''}${p1Barg.toFixed(2)} bar g)`],
+        ['Discharge PI-102 (T₂ / P₂)', `${(dwsim.t1C + deltaTC).toFixed(2)} °C · ${p2BarAbs.toFixed(2)} bar abs (${p2Barg.toFixed(2)} bar g)`],
+        ['Density / Vapor Pressure', `${rho.toFixed(1)} kg/m³ · Pv = ${pvKpa.toFixed(2)} kPa`],
+        ['Hydraulic Head / Efficiency', `${headM.toFixed(2)} m · η = ${ev.etaPct.toFixed(1)}% @ ${dwsim.vfdRpm} RPM`],
+        ['NPSH Available / Required', `${npshaM.toFixed(2)} m vs ${ev.npshrM.toFixed(2)} m (${cavRisk ? 'CAVITATION RISK' : 'SAFE'})`],
+        ['Brake Power vs Motor Rating', `${powerKw.toFixed(2)} kW (${powerHp.toFixed(2)} HP) · ${motorLoadPct.toFixed(1)}% of 10 HP`],
+      ];
+      document.getElementById('dwsim-balance-table').innerHTML = balRows
+        .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+        .join('');
+
+      // Update Viewport Telemetry Bar
+      const hud = document.getElementById('hud-telemetry');
+      hud.style.display = 'flex';
+      hud.innerHTML = `
+        <span class="ht-badge ${dwsim.livePumpOverride ? 'live' : ''}">${dwsim.livePumpOverride ? 'DWSIM LIVE' : 'DWSIM'}</span>
+        <span>${fluid.compound} @ ${dwsim.t1C}°C</span>
+        <span class="ht-sep">·</span>
+        <span>PI-101 ${p1Barg >= 0 ? '+' : ''}${p1Barg.toFixed(2)} → PI-102 ${p2Barg.toFixed(2)} bar g</span>
+        <span class="ht-sep">·</span>
+        <span>${powerKw.toFixed(2)} kW (${motorLoadPct.toFixed(0)}%)</span>
+        <span class="ht-sep">·</span>
+        <span class="${cavRisk ? 'ht-alert' : 'ht-ok'}">${cavRisk ? '⚠ CAVITATION' : `NPSH +${npshMargin.toFixed(1)} m`}</span>
+      `;
+
+      // Enrich 3D hover pins with live DWSIM values
+      for (const p of pins) {
+        if (p.tag.startsWith('PI-101')) {
+          p.specText = `DWSIM Live: ${p1Barg >= 0 ? '+' : ''}${p1Barg.toFixed(2)} bar g (${dwsim.p1Bar.toFixed(2)} bar abs) · ${fluid.compound} @ ${dwsim.t1C} °C · Pv ${pvKpa.toFixed(1)} kPa`;
+        } else if (p.tag.startsWith('PI-102')) {
+          p.specText = `DWSIM Live: ${p2Barg.toFixed(2)} bar g (${p2BarAbs.toFixed(2)} bar abs) · Head ${headM.toFixed(1)} m · T₂ ${(dwsim.t1C + deltaTC).toFixed(2)} °C`;
+        } else if (p.tag.startsWith('MOTOR')) {
+          p.specText = `DWSIM Shaft Load: ${powerKw.toFixed(2)} kW (${powerHp.toFixed(1)} HP · ${motorLoadPct.toFixed(0)}% of 10 HP) @ ${dwsim.vfdRpm} RPM`;
+        } else if (p.tag.startsWith('IMPELLER')) {
+          p.specText = `Ø200 mm · Q = ${dwsim.qM3h} m³/h · NPSHa ${npshaM.toFixed(1)} m vs NPSHr ${ev.npshrM.toFixed(1)} m (${cavRisk ? 'CAVITATION RISK' : 'SAFE'})`;
+        }
+      }
+    }
+
+    function computeReactorSimulation() {
+      const rec = getActiveRecipe();
+      if (!rec || !activeSpec || activeSpec.equipment_type === 'centrifugal_pump') return;
+
+      const sol = rec.dwsim_solution;
+      const rho = dwsim.liveRxrOverride ? dwsim.liveRxrOverride.feed_density_kg_m3 : sol.feed_density_kg_m3;
+      const batchKg = (dwsim.batchL / 1000) * rho;
+      const mDot = batchKg / Math.max(0.25 * 3600, dwsim.cycleHr * 3600);
+      const qPerKg = sol.sensible_heat_kJ_per_kg + sol.reaction_heat_kJ_per_kg_100pct * (dwsim.convPct / 100);
+      const dutyKw = dwsim.liveRxrOverride ? dwsim.liveRxrOverride.heat_duty_kW : (mDot * qPerKg);
+      const isCooling = dutyKw < 0;
+      const absDutyKw = Math.abs(dutyKw);
+
+      const dT = isCooling ? (rec.reactor_T_C - dwsim.tjC) : (dwsim.tjC - rec.reactor_T_C);
+      const tempCross = dT < 5.0;
+      const effDT = Math.max(5.0, dT);
+      const reqAreaM2 = (absDutyKw * 1000) / (rec.U_W_m2K * effDT);
+      const reqNomL = dwsim.batchL / 0.80; // 80% max batch fill standard
+
+      // Auto-size across all 20 De Dietrich OPX reactors
+      const reactors = state.catalog
+        .filter((m) => m.equipment_type !== 'centrifugal_pump' && m.nominal_capacity_l)
+        .slice()
+        .sort((a, b) => a.nominal_capacity_l - b.nominal_capacity_l);
+
+      const optimal = reactors.find((m) => m.nominal_capacity_l >= reqNomL && m.heating_area_m2 >= reqAreaM2) || reactors[reactors.length - 1];
+      dwsim.optimalModelId = optimal ? optimal.model_id : null;
+
+      const curFillPct = (dwsim.batchL / activeSpec.nominal_capacity_l) * 100;
+      const areaOk = activeSpec.heating_area_m2 >= reqAreaM2 && !tempCross;
+      const volOk = curFillPct <= 85.0 && curFillPct >= 15.0;
+      const overallOk = areaOk && volOk;
+      const srcTag = dwsim.liveRxrOverride ? 'DWSIM Live Solver' : `DWSIM ${rec.property_package}`;
+
+      document.getElementById('val-batch-vol').textContent = `${dwsim.batchL.toLocaleString()} L`;
+      document.getElementById('val-conv').textContent = `${dwsim.convPct}%`;
+      document.getElementById('val-cycle').textContent = `${dwsim.cycleHr.toFixed(1)} hr`;
+      document.getElementById('val-tj').textContent = `${dwsim.tjC} °C`;
+      document.getElementById('dwsim-recipe-eq').textContent = `${rec.equation} · ${rec.property_package} (${rec.reactor_T_C} °C, ${rec.pressure_bar_abs} bar)`;
+
+      document.getElementById('dwsim-rxr-kpis').innerHTML = `
+        <div class="dwsim-kpi ${tempCross ? 'danger' : ''}">
+          <span class="dk-l">${isCooling ? 'Cooling Duty' : 'Heating Duty'}</span>
+          <span class="dk-v">${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(1)} kW</span>
+          <span class="dk-sub">${tempCross ? '⚠ Tj Pinch / Cross' : `ΔT = ${dT.toFixed(0)} K · U=${rec.U_W_m2K}`}</span>
+        </div>
+        <div class="dwsim-kpi ${areaOk ? 'ok' : 'warn'}">
+          <span class="dk-l">Jacket Area Req.</span>
+          <span class="dk-v">${reqAreaM2.toFixed(2)} m²</span>
+          <span class="dk-sub">Unit has ${activeSpec.heating_area_m2} m² (${areaOk ? 'PASS' : 'EXCEEDS'})</span>
+        </div>
+        <div class="dwsim-kpi ${volOk ? 'ok' : (curFillPct > 85 ? 'danger' : 'warn')}">
+          <span class="dk-l">Current Unit Fill</span>
+          <span class="dk-v">${curFillPct.toFixed(0)}%</span>
+          <span class="dk-sub">${dwsim.batchL.toLocaleString()} / ${activeSpec.nominal_capacity_l.toLocaleString()} L</span>
+        </div>
+        <div class="dwsim-kpi ${optimal && optimal.model_id === activeSpec.model_id ? 'ok' : ''}">
+          <span class="dk-l">Optimal OPX Size</span>
+          <span class="dk-v">${optimal ? optimal.display_name.replace(' OptiMix', '') : '—'}</span>
+          <span class="dk-sub">${optimal ? `${optimal.nominal_capacity_l.toLocaleString()} L · ${optimal.heating_area_m2} m²` : ''}</span>
+        </div>
+      `;
+
+      const autoBtn = document.getElementById('btn-autosize-rxr');
+      if (autoBtn && optimal) {
+        const isCurrent = optimal.model_id === activeSpec.model_id;
+        autoBtn.textContent = isCurrent
+          ? `✓ Optimal Unit Loaded (${optimal.display_name.replace(' OptiMix', '')})`
+          : `Auto-Size & Load ${optimal.display_name.replace(' OptiMix', '')} (${optimal.nominal_capacity_l.toLocaleString()} L)`;
+      }
+
+      // Sync visual 3D liquid fill level cleanly (clamped to visual 15..88%)
+      const visFill = Math.max(15, Math.min(88, Math.round(curFillPct)));
+      state.fillPct = visFill;
+      const fillSl = document.getElementById('sl-fill');
+      if (fillSl) { fillSl.value = String(visFill); document.getElementById('val-fill').textContent = `${visFill}%`; }
+
+      const prodFracs = (dwsim.liveRxrOverride && dwsim.liveRxrOverride.liquid_product_mass_frac) || sol.liquid_product_mass_frac || {};
+      const prodSummary = Object.entries(prodFracs)
+        .filter(([, v]) => v >= 0.005)
+        .map(([k, v]) => `${k} ${(v * 100).toFixed(1)}%`)
+        .join(' · ');
+
+      const balRows = [
+        ['Thermo Package / Mode', srcTag],
+        ['Reaction / Conversion', `${rec.name} (${dwsim.convPct}%)`],
+        ['Operating Conditions', `T = ${rec.reactor_T_C} °C · P = ${rec.pressure_bar_abs} bar abs`],
+        ['Batch Mass / Equiv. Rate', `${batchKg.toFixed(0)} kg (ρ=${rho.toFixed(0)} kg/m³) · ${mDot.toFixed(3)} kg/s`],
+        ['Jacket Duty / Utility Tj', `${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(2)} kW @ Tj = ${dwsim.tjC} °C`],
+        ['Required vs Vessel Area', `${reqAreaM2.toFixed(2)} m² vs ${activeSpec.heating_area_m2} m² (${areaOk ? 'PASS' : 'UNDERSIZED'})`],
+        ['Auto-Sized Optimal Vessel', optimal ? `${optimal.display_name} (${optimal.nominal_capacity_l.toLocaleString()} L)` : '—'],
+        ['Outlet Product (wt%)', prodSummary || '—'],
+      ];
+      document.getElementById('dwsim-balance-table').innerHTML = balRows
+        .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+        .join('');
+
+      const hud = document.getElementById('hud-telemetry');
+      hud.style.display = 'flex';
+      hud.innerHTML = `
+        <span class="ht-badge ${dwsim.liveRxrOverride ? 'live' : ''}">${dwsim.liveRxrOverride ? 'DWSIM LIVE' : 'DWSIM'}</span>
+        <span>${rec.name} (${dwsim.convPct}%)</span>
+        <span class="ht-sep">·</span>
+        <span>T ${rec.reactor_T_C}°C · Q ${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(1)} kW</span>
+        <span class="ht-sep">·</span>
+        <span>Area ${reqAreaM2.toFixed(2)} / ${activeSpec.heating_area_m2} m²</span>
+        <span class="ht-sep">·</span>
+        <span class="${overallOk ? 'ht-ok' : 'ht-alert'}">${overallOk ? '✓ SIZED OK' : `→ Best: ${optimal ? optimal.display_name.replace(' OptiMix', '') : ''}`}</span>
+      `;
+
+      // Enrich 3D pins with live DWSIM values
+      for (const p of pins) {
+        if (p.tag === 'JACKET' || p.tag === 'HALF-COIL') {
+          p.specText = `DWSIM Duty: ${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(1)} kW @ Tj=${dwsim.tjC} °C · Req ${reqAreaM2.toFixed(2)} m² vs ${activeSpec.heating_area_m2} m² (${areaOk ? 'PASS' : 'EXCEEDS'})`;
+        } else if (p.tag.startsWith('TP')) {
+          p.specText = `DWSIM Reactor Temp: ${rec.reactor_T_C} °C · P = ${rec.pressure_bar_abs} bar abs · Batch ${dwsim.batchL.toLocaleString()} L (${curFillPct.toFixed(0)}% fill)`;
+        }
+      }
+    }
+
+    function syncDwsimForModel(spec) {
+      if (!dwsim.data || !spec) return;
+      const isPump = spec.equipment_type === 'centrifugal_pump';
+      document.getElementById('dwsim-reactor-panel').style.display = isPump ? 'none' : 'block';
+      document.getElementById('dwsim-pump-panel').style.display = isPump ? 'block' : 'none';
+      dwsim.livePumpOverride = null;
+      dwsim.liveRxrOverride = null;
+      if (isPump) {
+        computePumpSimulation();
+      } else {
+        computeReactorSimulation();
+      }
+    }
+
+    async function runLiveDwsimPumpSolve() {
+      const fluid = getActiveFluid();
+      if (!fluid || !dwsim.liveAvailable) return;
+      const btn = document.getElementById('btn-live-pump');
+      btn.disabled = true;
+      btn.textContent = 'Solving DWSIM...';
+      try {
+        const props = interpFluidProps(fluid, dwsim.t1C);
+        const ev = evalEbaraCurveAt(dwsim.qM3h, dwsim.vfdRpm);
+        const dpBar = (props.density_kg_m3 * 9.80665 * ev.headM) / 1e5;
+        const massFlow = (dwsim.qM3h / 3600) * props.density_kg_m3;
+        const res = await fetch('/api/simulate/pump', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            compound: fluid.compound,
+            property_package: fluid.property_package,
+            temperature_c: dwsim.t1C,
+            suction_pressure_bar_abs: dwsim.p1Bar,
+            mass_flow_kg_s: massFlow,
+            delta_p_bar: dpBar,
+            efficiency_pct: ev.etaPct,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'DWSIM solve failed');
+        dwsim.livePumpOverride = data;
+        computePumpSimulation();
+      } catch (err) {
+        setBusy(false, `DWSIM Live Error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Live DWSIM Solve';
+      }
+    }
+
+    async function runLiveDwsimReactorSolve() {
+      const rec = getActiveRecipe();
+      if (!rec || !dwsim.liveAvailable) return;
+      const btn = document.getElementById('btn-live-rxr');
+      btn.disabled = true;
+      btn.textContent = 'Solving DWSIM...';
+      try {
+        const batchKg = (dwsim.batchL / 1000) * rec.dwsim_solution.feed_density_kg_m3;
+        const mDot = batchKg / Math.max(0.25 * 3600, dwsim.cycleHr * 3600);
+        const res = await fetch('/api/simulate/reactor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            recipe_id: rec.recipe_id,
+            conversion_pct: dwsim.convPct,
+            feed_T_C: rec.feed_T_C,
+            reactor_T_C: rec.reactor_T_C,
+            pressure_bar_abs: rec.pressure_bar_abs,
+            mass_flow_kg_s: mDot,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'DWSIM solve failed');
+        dwsim.liveRxrOverride = data;
+        computeReactorSimulation();
+      } catch (err) {
+        setBusy(false, `DWSIM Live Error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Live DWSIM Solve';
+      }
+    }
+
+    async function initDwsimEngine(urlParams) {
+      try {
+        const recUrl = isStaticHost ? './process_recipes.json' : '/api/recipes';
+        const res = await fetch(recUrl);
+        if (res.ok) dwsim.data = await res.json();
+      } catch (_) {}
+      if (!dwsim.data) return;
+
+      if (!isStaticHost) {
+        try {
+          const sRes = await fetch('/api/dwsim/status');
+          if (sRes.ok) {
+            const st = await sRes.json();
+            dwsim.liveAvailable = Boolean(st.live_available);
+            dwsim.engineLabel = dwsim.liveAvailable ? 'DWSIM Live MCP' : 'DWSIM Envelope';
+          }
+        } catch (_) {}
+      }
+
+      const pill = document.getElementById('dwsim-engine-pill');
+      const pillLabel = document.getElementById('dwsim-engine-label');
+      if (pill && pillLabel) {
+        pill.classList.toggle('live', dwsim.liveAvailable);
+        pillLabel.textContent = dwsim.engineLabel;
+      }
+      if (dwsim.liveAvailable) {
+        document.getElementById('btn-live-rxr').style.display = 'inline-block';
+        document.getElementById('btn-live-pump').style.display = 'inline-block';
+      }
+
+      // Populate recipe dropdown
+      const recSel = document.getElementById('dwsim-recipe-select');
+      recSel.innerHTML = (dwsim.data.reactor_recipes || [])
+        .map((r) => `<option value="${r.recipe_id}">${r.name}</option>`)
+        .join('');
+      const qRec = urlParams.get('recipe');
+      if (qRec && dwsim.data.reactor_recipes.some((r) => r.recipe_id === qRec)) {
+        dwsim.activeRecipeId = qRec;
+      }
+      recSel.value = dwsim.activeRecipeId;
+
+      const applyRecipeDefaults = () => {
+        const r = getActiveRecipe();
+        if (!r) return;
+        dwsim.batchL = r.default_batch_L;
+        dwsim.convPct = r.default_conversion_pct;
+        dwsim.cycleHr = r.default_cycle_hr;
+        dwsim.tjC = r.default_jacket_T_C;
+        dwsim.liveRxrOverride = null;
+        document.getElementById('sl-batch-vol').value = String(batchLToSlider(dwsim.batchL));
+        document.getElementById('sl-conv').value = String(dwsim.convPct);
+        document.getElementById('sl-cycle').value = String(Math.round(dwsim.cycleHr * 10));
+        document.getElementById('sl-tj').value = String(dwsim.tjC);
+      };
+      applyRecipeDefaults();
+
+      recSel.onchange = () => {
+        dwsim.activeRecipeId = recSel.value;
+        applyRecipeDefaults();
+        computeReactorSimulation();
+      };
+      document.getElementById('sl-batch-vol').oninput = (e) => {
+        dwsim.batchL = sliderToBatchL(e.target.value);
+        dwsim.liveRxrOverride = null;
+        computeReactorSimulation();
+      };
+      document.getElementById('sl-conv').oninput = (e) => {
+        dwsim.convPct = Number(e.target.value);
+        dwsim.liveRxrOverride = null;
+        computeReactorSimulation();
+      };
+      document.getElementById('sl-cycle').oninput = (e) => {
+        dwsim.cycleHr = Number(e.target.value) / 10;
+        dwsim.liveRxrOverride = null;
+        computeReactorSimulation();
+      };
+      document.getElementById('sl-tj').oninput = (e) => {
+        dwsim.tjC = Number(e.target.value);
+        dwsim.liveRxrOverride = null;
+        computeReactorSimulation();
+      };
+      document.getElementById('btn-autosize-rxr').onclick = async () => {
+        if (!dwsim.optimalModelId) return;
+        const rec = getActiveRecipe();
+        if (dwsim.optimalModelId !== state.activeId) {
+          await loadModel(dwsim.optimalModelId);
+        }
+        if (rec) {
+          state.rpm = rec.recommended_rpm || 95;
+          document.getElementById('sl-rpm').value = String(state.rpm);
+          document.getElementById('val-rpm').textContent = `${state.rpm} RPM`;
+        }
+        computeReactorSimulation();
+      };
+      document.getElementById('btn-live-rxr').onclick = runLiveDwsimReactorSolve;
+      document.getElementById('btn-dl-rxr-dwxmz').onclick = triggerDwxmzDownload;
+
+      // Populate pump fluid dropdown
+      const flSel = document.getElementById('dwsim-fluid-select');
+      flSel.innerHTML = (dwsim.data.pump_fluids || [])
+        .map((f) => `<option value="${f.fluid_id}">${f.name}</option>`)
+        .join('');
+      const qFl = urlParams.get('fluid');
+      if (qFl && dwsim.data.pump_fluids.some((f) => f.fluid_id === qFl)) {
+        dwsim.activeFluidId = qFl;
+      }
+      flSel.value = dwsim.activeFluidId;
+      flSel.onchange = () => {
+        dwsim.activeFluidId = flSel.value;
+        dwsim.livePumpOverride = null;
+        computePumpSimulation();
+      };
+      document.getElementById('sl-q').oninput = (e) => {
+        dwsim.qM3h = Number(e.target.value);
+        dwsim.livePumpOverride = null;
+        computePumpSimulation();
+      };
+      document.getElementById('sl-t1').oninput = (e) => {
+        dwsim.t1C = Number(e.target.value);
+        dwsim.livePumpOverride = null;
+        computePumpSimulation();
+      };
+      document.getElementById('sl-p1').oninput = (e) => {
+        dwsim.p1Bar = Number(e.target.value) / 100;
+        dwsim.livePumpOverride = null;
+        computePumpSimulation();
+      };
+      document.getElementById('sl-vfd').oninput = (e) => {
+        dwsim.vfdRpm = Number(e.target.value);
+        dwsim.livePumpOverride = null;
+        computePumpSimulation();
+      };
+      document.getElementById('btn-live-pump').onclick = runLiveDwsimPumpSolve;
+      document.getElementById('btn-dl-pump-dwxmz').onclick = triggerDwxmzDownload;
+    }
+
     (async function boot() {
       let data = null;
       try {
@@ -2782,6 +3664,7 @@
       state.series = data.series || [];
       state.catalog = data.models || [];
       const q = new URLSearchParams(window.location.search);
+      await initDwsimEngine(q);
       const reqId = q.get('model');
       const initialId = (reqId && state.catalog.some((m) => m.model_id === reqId)) ? reqId : 'OPX_AE_160';
       if (q.get('xray') === '1') {

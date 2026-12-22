@@ -44,7 +44,7 @@ def build_cf_site(root: Path = Path(".")) -> Path:
         for item in model_dir.iterdir():
             if not item.is_file():
                 continue
-            if item.suffix == ".glb" or item.name == "metadata.json":
+            if item.suffix in (".glb", ".dwxmz") or item.name == "metadata.json":
                 if item.stat().st_size > CF_MAX_BYTES:
                     print(
                         f"Skipping oversized Cloudflare asset ({item.stat().st_size} bytes): "
