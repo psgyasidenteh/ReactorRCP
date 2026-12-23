@@ -223,7 +223,10 @@ class DWSIMBridge:
 
             mix_in = next((ph for ph in suct.get("phases", []) if ph.get("name") == "Mixture"), {})
             liq_in = next((ph for ph in suct.get("phases", []) if ph.get("name") == "OverallLiquid"), mix_in)
+            mix_out = next((ph for ph in disch.get("phases", []) if ph.get("name") == "Mixture"), {})
+            liq_out = next((ph for ph in disch.get("phases", []) if ph.get("name") == "OverallLiquid"), mix_out)
             density = float(liq_in.get("density_kg_m3") or mix_in.get("density_kg_m3") or 997.0)
+            density_out = float(liq_out.get("density_kg_m3") or mix_out.get("density_kg_m3") or density)
             vol_flow_m3_h = (mass_flow_kg_s / density) * 3600.0 if density > 0 else 0.0
             power_kw = _num("Power Required")
             head_m = _num("Head")
@@ -233,6 +236,7 @@ class DWSIMBridge:
             # Derive effective vapor pressure from NPSHa = (P1 - Pv)/(rho*g)
             g = 9.80665
             pv_pa = max(0.0, suction_pressure_bar_abs * 1e5 - npsha_m * density * g)
+            vap_frac_in = float(next((ph.get("fraction", 0.0) for ph in suct.get("phases", []) if ph.get("name") == "Vapor"), 0.0))
 
             return {
                 "engine": "DWSIM Live Solver",
@@ -244,6 +248,7 @@ class DWSIMBridge:
                 "discharge_P_bar_abs": round(out_p_bar, 4),
                 "delta_T_C": round(delta_t_c, 4),
                 "density_kg_m3": round(density, 2),
+                "discharge_density_kg_m3": round(density_out, 2),
                 "vapor_pressure_kPa": round(pv_pa / 1000.0, 3),
                 "mass_flow_kg_s": round(mass_flow_kg_s, 4),
                 "vol_flow_m3_h": round(vol_flow_m3_h, 3),
@@ -252,8 +257,11 @@ class DWSIMBridge:
                 "power_kW": round(power_kw, 3),
                 "power_HP": round(power_kw * 1.341022, 3),
                 "efficiency_pct": round(efficiency_pct, 2),
-                "vapor_fraction_in": round(float(next((ph.get("fraction", 0.0) for ph in suct.get("phases", []) if ph.get("name") == "Vapor"), 0.0)), 4),
+                "vapor_fraction_in": round(vap_frac_in, 4),
+                "liquid_fraction_mol": round(max(0.0, 1.0 - vap_frac_in), 4),
                 "enthalpy_in_kJ_kg": round(float(mix_in.get("enthalpy_kJ_kg", 0.0)), 3),
+                "enthalpy_out_kJ_kg": round(float(mix_out.get("enthalpy_kJ_kg", 0.0)), 3),
+                "entropy_in_kJ_kgK": round(float(mix_in.get("entropy_kJ_kgK", 0.0)), 4),
             }
         finally:
             try:

@@ -99,6 +99,11 @@ def vendor_files(filename):
     return _serve_compressed_file(VIEWER_DIR / "vendor", filename, max_age=604800)
 
 
+@app.route("/engine/<path:filename>")
+def engine_files(filename):
+    return _serve_compressed_file(VIEWER_DIR / "engine", filename, max_age=0)
+
+
 @app.route("/fonts/<path:filename>")
 def font_files(filename):
     return _serve_compressed_file(VIEWER_DIR / "fonts", filename, max_age=604800)

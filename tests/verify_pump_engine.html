@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>ReactorRCP Pump Engine — Golden Verification Suite</title></head>
+<body>
+<pre id="out">RUNNING...</pre>
+<script type="module">
+  import {
+    runPumpDesign,
+    createDefaultPumpInput,
+    computeHI967Correction,
+    evaluateStreamFastPath,
+    solvePengRobinsonEOS,
+    flashPS,
+    flashPH,
+    FLUID_LIBRARY,
+    toSI,
+  } from '../viewer/engine/pump/index.js';
+
+  const results = [];
+  const check = (name, ok, detail = '') => {
+    results.push({ name, ok, detail });
+  };
+  const near = (a, b, relTol = 0.02) => Math.abs(a - b) / Math.max(1e-9, Math.abs(b)) <= relTol;
+
+  try {
+    const recipesData = await (await fetch('../process_recipes.json')).json();
+
+    // 1. Lobanoff & Ross Ch. 2 Affinity Scaling (halving RPM -> Q*0.5, H*0.25, P*0.125, Ns invariant)
+    const baseInp = createDefaultPumpInput({ speedRpm: 3500, flowRatedM3S: toSI.m3hToM3s(36) });
+    const halfInp = createDefaultPumpInput({ speedRpm: 1750, flowRatedM3S: toSI.m3hToM3s(18) });
+    const rBase = runPumpDesign(baseInp, { recipesData });
+    const rHalf = runPumpDesign(halfInp, { recipesData });
+    check('Affinity H ~ N^2 (0.25x)', near(rHalf.hyd.headTotalM, rBase.hyd.headTotalM * 0.25, 0.005), `${rHalf.hyd.headTotalM.toFixed(3)} vs ${(rBase.hyd.headTotalM * 0.25).toFixed(3)}`);
+    check('Affinity P ~ N^3 (0.125x)', near(rHalf.hyd.bhpW, rBase.hyd.bhpW * 0.125, 0.005), `${rHalf.hyd.bhpW.toFixed(1)} vs ${(rBase.hyd.bhpW * 0.125).toFixed(1)}`);
+    check('Specific Speed Ns invariant', near(rHalf.hyd.nsUS, rBase.hyd.nsUS, 0.002), `${rHalf.hyd.nsUS.toFixed(1)} vs ${rBase.hyd.nsUS.toFixed(1)}`);
+
+    // 2. ANSI/HI 9.6.7 Viscosity Parameter B Benchmarks
+    const hi1 = computeHI967Correction({ nuCst: 0.9, qBepM3h: 36, hBepStageM: 36, speedRpm: 3500, qRatio: 1.0 });
+    check('HI 9.6.7 B <= 1 unity', hi1.B <= 1.0 && hi1.cEta === 1.0 && hi1.cQ === 1.0, `B=${hi1.B.toFixed(2)}, cEta=${hi1.cEta}`);
+    // Find nu giving B=3 and B=7
+    const nuForB = (targetB) => Math.pow((targetB * Math.pow(36, 0.375) * Math.pow(3500, 0.25)) / (16.5 * Math.pow(36, 0.0625)), 2);
+    const hi3 = computeHI967Correction({ nuCst: nuForB(3.0), qBepM3h: 36, hBepStageM: 36, speedRpm: 3500, qRatio: 1.0 });
+    const hi7 = computeHI967Correction({ nuCst: nuForB(7.0), qBepM3h: 36, hBepStageM: 36, speedRpm: 3500, qRatio: 1.0 });
+    const hi45 = computeHI967Correction({ nuCst: nuForB(45.0), qBepM3h: 36, hBepStageM: 36, speedRpm: 3500, qRatio: 1.0 });
+    check('HI 9.6.7 B=3 cEta in [0.84, 0.91]', hi3.cEta >= 0.84 && hi3.cEta <= 0.91, `B=${hi3.B.toFixed(2)}, cEta=${hi3.cEta.toFixed(3)}`);
+    check('HI 9.6.7 B=7 cEta in [0.64, 0.72] (>30% drop)', hi7.cEta >= 0.64 && hi7.cEta <= 0.72, `cQ=${hi7.cQ.toFixed(3)}, cH=${hi7.cH.toFixed(3)}, cEta=${hi7.cEta.toFixed(3)}`);
+    check('HI 9.6.7 B=7 cQ,cH in [0.86, 0.94]', hi7.cQ >= 0.86 && hi7.cQ <= 0.94 && hi7.cH >= 0.86 && hi7.cH <= 0.94, `cQ=${hi7.cQ.toFixed(3)}, cH=${hi7.cH.toFixed(3)}`);
+    check('HI 9.6.7 B=45 recommends PD pump', hi45.pdPumpRecommended === true, `B=${hi45.B.toFixed(1)}`);
+
+    // 3. Lobanoff & Ross Ch. 10 Compressible Liquid (Dense CO2 PR-Peneloux EOS + PS/PH flash)
+    const co2Inp = createDefaultPumpInput({
+      regime: 'compressible-liquid',
+      standard: 'API_610_12E',
+      fluidId: 'dense_co2',
+      tempSuctionK: toSI.cToK(20),
+      suctionPressPa: toSI.barToPa(75),
+      dischargeTargetPressPa: toSI.barToPa(140),
+      stages: 4,
+      motorRatedW: 75000,
+    });
+    const rCo2 = runPumpDesign(co2Inp, { recipesData });
+    const c = rCo2.regime.compressible;
+    check('CO2 EOS liquid rho in [650, 950] kg/m3', rCo2.stream.densityKgM3 > 650 && rCo2.stream.densityKgM3 < 950, `rho=${rCo2.stream.densityKgM3.toFixed(1)}`);
+    check('CO2 Ch.10 real dTc > 2 C', c.deltaTc > 2.0 && Number.isFinite(c.ghpW), `dTc=${c.deltaTc.toFixed(2)} C, GHP=${(c.ghpW / 1000).toFixed(2)} kW, BHP=${(c.bhpIncompW / 1000).toFixed(2)} kW`);
+    check('CO2 governing = max(GHP, BHP)', near(rCo2.regime.governingPowerW, Math.max(c.ghpW, c.bhpIncompW), 1e-6), `gov=${(rCo2.regime.governingPowerW / 1000).toFixed(2)} kW`);
+
+    // 4. Warman / Durand Slurry
+    const slInp = createDefaultPumpInput({
+      regime: 'slurry',
+      standard: 'ISO_5199',
+      fluidId: 'slurry_silica',
+      cwMassFrac: 0.30,
+      solidDensityKgM3: 2650,
+      d50Microns: 220,
+    });
+    const rSl = runPumpDesign(slInp, { recipesData });
+    check('Slurry Sm ~ 1.23 (Cw=0.30, Ss=2.65)', near(rSl.regime.slurry.sm, 1.23, 0.02), `Sm=${rSl.regime.slurry.sm.toFixed(3)}`);
+    check('Slurry HR < 1, ER < 1, VL > 0', rSl.regime.slurry.hr < 1 && rSl.regime.slurry.er < 1 && rSl.regime.slurry.vL > 0, `HR=${rSl.regime.slurry.hr.toFixed(3)}, ER=${rSl.regime.slurry.er.toFixed(3)}, VL=${rSl.regime.slurry.vL.toFixed(2)} m/s`);
+    const slLow = runPumpDesign({ ...slInp, flowRatedM3S: toSI.m3hToM3s(8) }, { recipesData });
+    const slGate = slLow.mech.kpis.find((k) => k.id === 'slurryVelocityRatio');
+    check('Slurry low-flow triggers sanding fail', slGate && slGate.status === 'fail', `${slGate?.valueText}`);
+
+    // 5. Mechanical, Bearings, API 682 Seals & Rotordynamics
+    const thinShaft = runPumpDesign(createDefaultPumpInput({ shaftDiaSealM: 0.020, flowRatedM3S: toSI.m3hToM3s(8) }), { recipesData });
+    const deflGate = thinShaft.mech.kpis.find((k) => k.id === 'shaftDeflection');
+    check('Thin shaft triggers deflection fail', deflGate && deflGate.status === 'fail', `${deflGate?.valueText}`);
+    const toxPump = runPumpDesign(createDefaultPumpInput({ hazardClass: 'toxic', standard: 'API_610_12E' }), { recipesData });
+    check('Toxic fluid recommends API 682 Dual Plan 52/53', toxPump.mech.seal.api682Plan.includes('52') || toxPump.mech.seal.api682Plan.includes('53'), toxPump.mech.seal.api682Plan);
+    const slSeal = rSl.mech.seal.api682Plan;
+    check('Slurry recommends API 682 Plan 31/32', slSeal.includes('31') || slSeal.includes('32'), slSeal);
+    const l10Exp = (Math.pow(41000 / rBase.mech.bearings.pEqN, 3) * 1e6) / (60 * 3500);
+    check('ISO 281 L10h formula exact', near(rBase.mech.bearings.l10h, l10Exp, 1e-6), `L10h=${Math.round(rBase.mech.bearings.l10h)}`);
+    check('12 Master KPI gates returned', rBase.mech.kpis.length === 12, `count=${rBase.mech.kpis.length}`);
+
+    // 6. Tier 1 vs DWSIM Baked Sweep Parity (<= 2.5% density across all 5 pure fluids)
+    for (const pf of recipesData.pump_fluids) {
+      for (const pt of pf.sweep) {
+        const st = evaluateStreamFastPath({ fluidId: pf.fluid_id, tempSuctionK: toSI.cToK(pt.T_C), suctionPressPa: toSI.barToPa(1.5) });
+        const dRho = Math.abs((st.densityKgM3 - pt.density_kg_m3) / pt.density_kg_m3) * 100;
+        const dPv = pt.vapor_pressure_kPa > 2 ? Math.abs((st.vaporPressurePa / 1000 - pt.vapor_pressure_kPa) / pt.vapor_pressure_kPa) * 100 : 0;
+        check(`DWSIM parity ${pf.fluid_id} @ ${pt.T_C}C`, dRho <= 2.5 && dPv <= 8.0, `dRho=${dRho.toFixed(2)}%, dPv=${dPv.toFixed(2)}%`);
+      }
+    }
+
+    const failed = results.filter((r) => !r.ok);
+    const lines = results.map((r) => `${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`);
+    lines.push(`\nSUMMARY: ${results.length - failed.length}/${results.length} PASSED (${failed.length} FAILED)`);
+    document.getElementById('out').textContent = lines.join('\n');
+    document.title = failed.length === 0 ? 'GOLDEN_ALL_PASS' : `GOLDEN_FAIL_${failed.length}`;
+  } catch (err) {
+    document.getElementById('out').textContent = 'EXCEPTION: ' + err.stack;
+    document.title = 'GOLDEN_EXCEPTION';
+  }
+</script>
+</body>
+</html>
