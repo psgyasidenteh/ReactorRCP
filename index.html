@@ -1593,6 +1593,285 @@
       box-shadow: 0 9px 22px -7px rgba(89, 28, 109, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
     .wiz-btn-okay:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    /* Integrated Plant-Loop Pump Studio (Phase 2) */
+    .pump-subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 3px;
+      margin-bottom: 9px;
+      border-radius: 9999px;
+      background: rgba(89, 28, 109, 0.08);
+      border: 1px solid rgba(89, 28, 109, 0.16);
+    }
+    .pump-subtab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10.2px;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      padding: 5px 6px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+    }
+    .pump-subtab:hover { color: var(--accent); }
+    .pump-subtab.active {
+      background: linear-gradient(135deg, #6b2482 0%, #4d155f 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px -4px rgba(89, 28, 109, 0.5);
+    }
+    .pump-tab-pane { display: none; }
+    .pump-tab-pane.active { display: block; }
+
+    .pump-couple-bar {
+      background: linear-gradient(135deg, rgba(107, 36, 130, 0.07) 0%, rgba(151, 143, 255, 0.11) 100%);
+      border: 1px solid rgba(89, 28, 109, 0.18);
+      border-radius: 11px;
+      padding: 7px 8px;
+      margin-bottom: 8px;
+    }
+    .pump-couple-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 5px;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+    }
+    .pump-couple-match {
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(89, 28, 109, 0.22);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .pump-couple-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .pump-couple-row .dwsim-select {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 0;
+      font-size: 10px;
+      padding: 5px 7px;
+    }
+    .pump-link-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(151, 143, 255, 0.65);
+      background: linear-gradient(135deg, #6b2482 0%, #431257 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 9.6px;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s, filter 0.16s;
+    }
+    .pump-link-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .pump-link-btn:active { transform: scale(0.97); }
+    .pump-couple-note {
+      font-size: 8.8px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    .pump-pid-box {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(89, 28, 109, 0.16);
+      border-radius: 12px;
+      padding: 6px 8px 5px;
+      margin-bottom: 8px;
+    }
+    .pump-pid-box.alarm {
+      border-color: rgba(220, 38, 38, 0.55);
+      background: rgba(254, 242, 242, 0.86);
+      animation: pidBoxPulse 1.35s ease-in-out infinite;
+    }
+    @keyframes pidFlowDash {
+      from { stroke-dashoffset: 16; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes pidBoxPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.14); }
+      50% { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25); }
+    }
+    .pid-flow-line {
+      stroke-dasharray: 5 3;
+      animation: pidFlowDash 0.85s linear infinite;
+    }
+    .pid-flow-line.alarm {
+      stroke: #dc2626 !important;
+      animation-duration: 0.45s;
+    }
+    .pid-status-pill {
+      font-size: 8.2px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: rgba(21, 128, 61, 0.13);
+      color: var(--ok);
+    }
+    .pid-status-pill.warn { background: rgba(217, 119, 6, 0.14); color: var(--warn); }
+    .pid-status-pill.alarm { background: rgba(220, 38, 38, 0.15); color: #b91c1c; }
+
+    .lcc-stack-card {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(89, 28, 109, 0.14);
+      border-radius: 11px;
+      padding: 8px 9px;
+      margin: 8px 0 7px;
+    }
+    .lcc-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .lcc-total-row .lt-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+    .lcc-total-row .lt-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #211036;
+      font-variant-numeric: tabular-nums;
+    }
+    .lcc-stack-bar {
+      display: flex;
+      width: 100%;
+      height: 15px;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: rgba(148, 163, 184, 0.2);
+      border: 1px solid rgba(89, 28, 109, 0.12);
+    }
+    .lcc-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: width 0.25s ease;
+    }
+    .lcc-seg-capex { background: linear-gradient(90deg, #6b2482, #8b5cf6); }
+    .lcc-seg-energy { background: linear-gradient(90deg, #0891b2, #4f46e5); }
+    .lcc-seg-maint { background: #64748b; }
+    .lcc-legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+      font-size: 8.6px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .lcc-leg-item strong { display: block; color: var(--text); font-size: 9.4px; }
+    .lcc-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+    .lcc-vfd-card {
+      background: linear-gradient(135deg, rgba(236, 253, 245, 0.88) 0%, rgba(240, 249, 255, 0.88) 100%);
+      border: 1px solid rgba(15, 118, 110, 0.28);
+      border-radius: 11px;
+      padding: 8px 9px;
+      margin-bottom: 8px;
+    }
+    .lcc-vfd-title {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #0f766e;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .lcc-vfd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+    .lcc-vfd-stat {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 118, 110, 0.14);
+      border-radius: 8px;
+      padding: 4px 6px;
+    }
+    .lcc-vfd-stat span { display: block; font-size: 8.2px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .lcc-vfd-stat strong { display: block; font-size: 10.6px; color: #0f172a; font-variant-numeric: tabular-nums; margin-top: 1px; }
+
+    .pump-export-pack {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(89, 28, 109, 0.24);
+    }
+    .pump-export-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    button.pump-exp-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      margin-bottom: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(89, 28, 109, 0.18);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 10.8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.16s, background 0.16s, transform 0.16s;
+    }
+    button.pump-exp-btn:last-child { margin-bottom: 0; }
+    button.pump-exp-btn:hover { border-color: rgba(89, 28, 109, 0.42); background: var(--surface-hover); transform: translateY(-1px); }
+    button.pump-exp-btn:active { transform: scale(0.98); }
+    button.pump-exp-btn .fmt {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(107, 36, 130, 0.14), rgba(151, 143, 255, 0.22));
+      color: var(--accent);
+    }
   </style>
   <script type="importmap">
     {
@@ -1675,132 +1954,278 @@
 
       <!-- Pump Hydraulic Mode -->
       <div id="dwsim-pump-panel" style="display:none;">
-        <button type="button" class="wiz-launch-btn" id="btn-open-wizard">
-          <span>⚙ Launch Pump Specification Wizard</span>
-        </button>
-        <div class="pump-active-badge" id="pump-active-badge">
-          <span id="pab-config">1-Stg OH · DN80×DN50</span>
-          <span id="pab-motor">7.5 kW · Plan 11</span>
+        <!-- 3-Tab Studio Sub-Navigation -->
+        <div class="pump-subtabs" id="pump-subtabs" role="tablist" aria-label="Pump Studio Tabs">
+          <button type="button" class="pump-subtab active" data-pump-tab="duty" role="tab" aria-selected="true">Duty</button>
+          <button type="button" class="pump-subtab" data-pump-tab="piping" role="tab" aria-selected="false">Piping</button>
+          <button type="button" class="pump-subtab" data-pump-tab="lcc" role="tab" aria-selected="false">LCC</button>
         </div>
-        <div class="sub-label" style="margin-top:0;">Pump Regime (5-Solver Workbench)</div>
-        <div class="regime-grid" id="pump-regime-grid"></div>
 
-        <div class="pump-top-row">
-          <select class="dwsim-select" id="pump-std-select" aria-label="Governing Pump Standard"></select>
-          <div class="unit-toggle" role="group" aria-label="Unit System">
-            <button type="button" id="btn-unit-si" class="active">SI</button>
-            <button type="button" id="btn-unit-us">US</button>
+        <!-- TAB 1: DUTY -->
+        <div class="pump-tab-pane active" id="pump-tab-duty" role="tabpanel">
+          <button type="button" class="wiz-launch-btn" id="btn-open-wizard">
+            <span>⚙ Launch Pump Specification Wizard</span>
+          </button>
+          <div class="pump-active-badge" id="pump-active-badge">
+            <span id="pab-config">1-Stg OH · DN80×DN50</span>
+            <span id="pab-motor">7.5 kW · Plan 11</span>
           </div>
-        </div>
 
-        <div class="sub-label" style="margin-top:0;">Process Fluid (Hybrid Thermo Engine)</div>
-        <select class="dwsim-select" id="dwsim-fluid-select" aria-label="DWSIM Process Fluid"></select>
-        <div class="dwsim-eq" id="dwsim-fluid-eq">IAPWS-IF97 Region 1 · EBARA TH 50-200</div>
+          <!-- Reactor Process Coupling Bar -->
+          <div class="pump-couple-bar" id="pump-couple-bar">
+            <div class="pump-couple-head">
+              <span>Reactor Process Coupling</span>
+              <span class="pump-couple-match" id="pump-couple-match">OPX Auto</span>
+            </div>
+            <div class="pump-couple-row">
+              <select class="dwsim-select" id="pump-couple-recipe" aria-label="DWSIM Reactor Recipe to Couple"></select>
+              <button type="button" class="pump-link-btn" id="btn-link-reactor">Link &amp; Auto-Size</button>
+            </div>
+            <div class="pump-couple-note" id="pump-couple-note">Size transfer pump &amp; discharge loop directly to an OPX batch reactor.</div>
+          </div>
 
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Volumetric Flow (Q)</span><span class="val" id="val-q">36.0 m³/h</span></div>
-          <input type="range" id="sl-q" min="4" max="52" value="36" />
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Suction Temp (T₁)</span><span class="val" id="val-t1">25.0 °C</span></div>
-          <input type="range" id="sl-t1" min="5" max="95" value="25" />
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Suction Pressure (P₁ abs)</span><span class="val" id="val-p1">1.50 bar abs</span></div>
-          <input type="range" id="sl-p1" min="80" max="400" value="150" />
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>VFD Motor Speed (N)</span><span class="val" id="val-vfd">3500 RPM</span></div>
-          <input type="range" id="sl-vfd" min="1750" max="3600" step="50" value="3500" />
-        </div>
+          <div class="sub-label" style="margin-top:0;">Pump Regime (5-Solver Workbench)</div>
+          <div class="regime-grid" id="pump-regime-grid"></div>
 
-        <details class="pump-adv" id="pump-adv-drawer">
-          <summary>Advanced: Stages · Trim · Seal · Slurry · Shaft</summary>
-          <div class="pump-adv-grid">
-            <div class="pump-adv-field">
-              <label for="adv-stages">Stages (Zst)</label>
-              <input type="number" id="adv-stages" min="1" max="8" step="1" value="1" />
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-volute">Volute Type</label>
-              <select id="adv-volute">
-                <option value="single">Single Volute</option>
-                <option value="double">Double Volute</option>
-              </select>
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-d2">Impeller D₂ (mm)</label>
-              <input type="number" id="adv-d2" min="140" max="210" step="2" value="200" />
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-vanes">Vane Count (Zv)</label>
-              <input type="number" id="adv-vanes" min="5" max="9" step="1" value="6" />
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-shaft-mat">Shaft Material</label>
-              <select id="adv-shaft-mat">
-                <option value="316SS">316L Stainless</option>
-                <option value="17-4PH">17-4PH (H1150)</option>
-                <option value="Duplex">Duplex 2205</option>
-                <option value="K-500">Monel K-500</option>
-              </select>
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-shaft-dia">Shaft Ø Seal (mm)</label>
-              <input type="number" id="adv-shaft-dia" min="22" max="65" step="1" value="35" />
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-seal-face">API 682 Face Pair</label>
-              <select id="adv-seal-face">
-                <option value="Carbon/Ceramic">Carbon / Ceramic</option>
-                <option value="Carbon/SiC">Carbon / SiC</option>
-                <option value="SiC/SiC">SiC / SiC</option>
-              </select>
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-hazard">Hazard Class</label>
-              <select id="adv-hazard">
-                <option value="benign">Benign / Utility</option>
-                <option value="flammable">Flammable</option>
-                <option value="toxic">Toxic</option>
-                <option value="crystallizing">Crystallizing</option>
-              </select>
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-shell">Mag-Drive Shell</label>
-              <select id="adv-shell">
-                <option value="Alloy C-276">Alloy C-276 (9.5%)</option>
-                <option value="Titanium">Titanium (6.5%)</option>
-                <option value="Ceramic/CFRP">Ceramic/CFRP (0.5%)</option>
-              </select>
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-gvf">Entrained Gas (%)</label>
-              <input type="number" id="adv-gvf" min="0" max="15" step="0.5" value="0" />
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-cw">Slurry Cw (% wt)</label>
-              <input type="number" id="adv-cw" min="5" max="65" step="5" value="25" />
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-d50">Slurry d₅₀ (μm)</label>
-              <input type="number" id="adv-d50" min="30" max="2000" step="20" value="220" />
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-motor-kw">Driver Rating (kW)</label>
-              <input type="number" id="adv-motor-kw" min="3" max="150" step="0.5" value="7.5" />
-            </div>
-            <div class="pump-adv-field">
-              <label for="adv-p2">Target P₂ (bar, CO₂)</label>
-              <input type="number" id="adv-p2" min="2" max="220" step="5" value="135" />
+          <div class="pump-top-row">
+            <select class="dwsim-select" id="pump-std-select" aria-label="Governing Pump Standard"></select>
+            <div class="unit-toggle" role="group" aria-label="Unit System">
+              <button type="button" id="btn-unit-si" class="active">SI</button>
+              <button type="button" id="btn-unit-us">US</button>
             </div>
           </div>
-          <label class="pump-check-row">
-            <input type="checkbox" id="adv-double-suction" />
-            <span>Double-Suction 1st Stage (reduces NPSHr)</span>
-          </label>
-        </details>
 
+          <div class="sub-label" style="margin-top:0;">Process Fluid (Hybrid Thermo Engine)</div>
+          <select class="dwsim-select" id="dwsim-fluid-select" aria-label="DWSIM Process Fluid"></select>
+          <div class="dwsim-eq" id="dwsim-fluid-eq">IAPWS-IF97 Region 1 · EBARA TH 50-200</div>
+
+          <div class="ctrl">
+            <div class="ctrl-head"><span>Volumetric Flow (Q)</span><span class="val" id="val-q">36.0 m³/h</span></div>
+            <input type="range" id="sl-q" min="4" max="52" value="36" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head"><span>Suction Temp (T₁)</span><span class="val" id="val-t1">25.0 °C</span></div>
+            <input type="range" id="sl-t1" min="5" max="95" value="25" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head"><span>Suction Pressure (P₁ abs)</span><span class="val" id="val-p1">1.50 bar abs</span></div>
+            <input type="range" id="sl-p1" min="80" max="400" value="150" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head"><span>VFD Motor Speed (N)</span><span class="val" id="val-vfd">3500 RPM</span></div>
+            <input type="range" id="sl-vfd" min="1750" max="3600" step="50" value="3500" />
+          </div>
+
+          <details class="pump-adv" id="pump-adv-drawer">
+            <summary>Advanced: Stages · Trim · Seal · Slurry · Shaft</summary>
+            <div class="pump-adv-grid">
+              <div class="pump-adv-field">
+                <label for="adv-stages">Stages (Zst)</label>
+                <input type="number" id="adv-stages" min="1" max="8" step="1" value="1" />
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-volute">Volute Type</label>
+                <select id="adv-volute">
+                  <option value="single">Single Volute</option>
+                  <option value="double">Double Volute</option>
+                </select>
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-d2">Impeller D₂ (mm)</label>
+                <input type="number" id="adv-d2" min="140" max="210" step="2" value="200" />
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-vanes">Vane Count (Zv)</label>
+                <input type="number" id="adv-vanes" min="5" max="9" step="1" value="6" />
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-shaft-mat">Shaft Material</label>
+                <select id="adv-shaft-mat">
+                  <option value="316SS">316L Stainless</option>
+                  <option value="17-4PH">17-4PH (H1150)</option>
+                  <option value="Duplex">Duplex 2205</option>
+                  <option value="K-500">Monel K-500</option>
+                </select>
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-shaft-dia">Shaft Ø Seal (mm)</label>
+                <input type="number" id="adv-shaft-dia" min="22" max="65" step="1" value="35" />
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-seal-face">API 682 Face Pair</label>
+                <select id="adv-seal-face">
+                  <option value="Carbon/Ceramic">Carbon / Ceramic</option>
+                  <option value="Carbon/SiC">Carbon / SiC</option>
+                  <option value="SiC/SiC">SiC / SiC</option>
+                </select>
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-hazard">Hazard Class</label>
+                <select id="adv-hazard">
+                  <option value="benign">Benign / Utility</option>
+                  <option value="flammable">Flammable</option>
+                  <option value="toxic">Toxic</option>
+                  <option value="crystallizing">Crystallizing</option>
+                </select>
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-shell">Mag-Drive Shell</label>
+                <select id="adv-shell">
+                  <option value="Alloy C-276">Alloy C-276 (9.5%)</option>
+                  <option value="Titanium">Titanium (6.5%)</option>
+                  <option value="Ceramic/CFRP">Ceramic/CFRP (0.5%)</option>
+                </select>
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-gvf">Entrained Gas (%)</label>
+                <input type="number" id="adv-gvf" min="0" max="15" step="0.5" value="0" />
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-cw">Slurry Cw (% wt)</label>
+                <input type="number" id="adv-cw" min="5" max="65" step="5" value="25" />
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-d50">Slurry d₅₀ (μm)</label>
+                <input type="number" id="adv-d50" min="30" max="2000" step="20" value="220" />
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-motor-kw">Driver Rating (kW)</label>
+                <input type="number" id="adv-motor-kw" min="3" max="150" step="0.5" value="7.5" />
+              </div>
+              <div class="pump-adv-field">
+                <label for="adv-p2">Target P₂ (bar, CO₂)</label>
+                <input type="number" id="adv-p2" min="2" max="220" step="5" value="135" />
+              </div>
+            </div>
+            <label class="pump-check-row">
+              <input type="checkbox" id="adv-double-suction" />
+              <span>Double-Suction 1st Stage (reduces NPSHr)</span>
+            </label>
+          </details>
+        </div>
+
+        <!-- TAB 2: PIPING NETWORK -->
+        <div class="pump-tab-pane" id="pump-tab-piping" role="tabpanel">
+          <div class="pump-adv-grid" style="margin-top:0; margin-bottom:7px;">
+            <div class="pump-adv-field">
+              <label for="pip-staging">Pump Staging</label>
+              <select id="pip-staging"></select>
+            </div>
+            <div class="pump-adv-field">
+              <label for="pip-material">Pipe Material</label>
+              <select id="pip-material"></select>
+            </div>
+          </div>
+
+          <div class="sub-label" style="margin-top:4px;">Suction Line (Lift &lt; 0 m)</div>
+          <div class="pump-adv-grid" style="margin-top:2px; margin-bottom:4px;">
+            <div class="pump-adv-field">
+              <label for="pip-p-src">P_src (bar abs)</label>
+              <input type="number" id="pip-p-src" min="0.2" max="110" step="0.05" value="1.5" />
+            </div>
+            <div class="pump-adv-field">
+              <label for="pip-z-s">Static Head Z_s (m)</label>
+              <input type="number" id="pip-z-s" min="-6" max="20" step="0.5" value="2.5" />
+            </div>
+            <div class="pump-adv-field">
+              <label for="pip-l-s">Suction Len L_s (m)</label>
+              <input type="number" id="pip-l-s" min="0" max="250" step="1" value="12" />
+            </div>
+            <div class="pump-adv-field" style="display:flex; align-items:flex-end; padding-bottom:4px;">
+              <label class="pump-check-row" style="margin-top:0;">
+                <input type="checkbox" id="pip-strainer" checked />
+                <span>Strainer (K=1.8)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="sub-label" style="margin-top:6px;">Discharge Line</div>
+          <div class="pump-adv-grid" style="margin-top:2px; margin-bottom:4px;">
+            <div class="pump-adv-field">
+              <label for="pip-p-dest">P_dest (bar abs)</label>
+              <input type="number" id="pip-p-dest" min="0.5" max="220" step="0.1" value="1.5" />
+            </div>
+            <div class="pump-adv-field">
+              <label for="pip-z-d">Elevation Z_d (m)</label>
+              <input type="number" id="pip-z-d" min="-10" max="250" step="0.5" value="18.0" />
+            </div>
+            <div class="pump-adv-field">
+              <label for="pip-l-d">Disch. Len L_d (m)</label>
+              <input type="number" id="pip-l-d" min="0" max="2000" step="5" value="85" />
+            </div>
+            <div class="pump-adv-field" style="display:flex; align-items:flex-end; padding-bottom:4px;">
+              <label class="pump-check-row" style="margin-top:0;">
+                <input type="checkbox" id="pip-check" checked />
+                <span>Check Valve</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="pump-adv-grid" style="margin-top:4px; margin-bottom:6px;">
+            <div class="pump-adv-field">
+              <label for="pip-ctrl-mode">Flow Control Mode</label>
+              <select id="pip-ctrl-mode">
+                <option value="vfd">VFD Speed Control</option>
+                <option value="throttle_valve">Throttle Control Valve</option>
+              </select>
+            </div>
+            <div class="pump-adv-field" style="display:flex; align-items:flex-end; padding-bottom:4px;">
+              <label class="pump-check-row" style="margin-top:0;">
+                <input type="checkbox" id="pip-show-valves" checked />
+                <span>Show 3D Skid Valves</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ctrl" id="pip-cv-wrap" style="display:none;">
+            <div class="ctrl-head"><span>Control Valve % Open</span><span class="val" id="val-pip-cv">100%</span></div>
+            <input type="range" id="pip-cv-open" min="10" max="100" step="1" value="100" />
+          </div>
+
+          <div class="dwsim-kpi-grid" id="pip-kpi-grid" style="margin-top:6px;"></div>
+        </div>
+
+        <!-- TAB 3: 15-YEAR LCC & ENERGY -->
+        <div class="pump-tab-pane" id="pump-tab-lcc" role="tabpanel">
+          <div class="pump-adv-grid" style="margin-top:0; margin-bottom:6px;">
+            <div class="pump-adv-field">
+              <label for="lcc-hrs">Run Hours / Yr</label>
+              <input type="number" id="lcc-hrs" min="100" max="8760" step="100" value="8000" />
+            </div>
+            <div class="pump-adv-field">
+              <label for="lcc-rate">Elec. Rate ($/kWh)</label>
+              <input type="number" id="lcc-rate" min="0.02" max="1.0" step="0.01" value="0.12" />
+            </div>
+            <div class="pump-adv-field">
+              <label for="lcc-motor">Motor Eff. Class</label>
+              <select id="lcc-motor">
+                <option value="IE3">IE3 Premium</option>
+                <option value="IE4">IE4 Super Premium</option>
+              </select>
+            </div>
+            <div class="pump-adv-field">
+              <label for="lcc-pl-flow">Part-Load Flow (%)</label>
+              <input type="number" id="lcc-pl-flow" min="25" max="100" step="5" value="75" />
+            </div>
+            <div class="pump-adv-field" style="grid-column: span 2;">
+              <label for="lcc-pl-time">Part-Load Time Share (%)</label>
+              <input type="number" id="lcc-pl-time" min="0" max="100" step="5" value="65" />
+            </div>
+          </div>
+
+          <div id="lcc-dashboard"></div>
+        </div>
+
+        <!-- ALWAYS-VISIBLE LIVE MINI P&ID LOOP SCHEMATIC -->
+        <div class="pump-pid-box" id="pump-pid-box">
+          <div class="dwsim-curve-title">
+            <span>Plant Loop P&amp;ID</span>
+            <span class="pid-status-pill" id="pid-status-pill">NORMAL</span>
+          </div>
+          <svg id="pump-pid-svg" viewBox="0 0 264 78" width="100%" height="78" role="img" aria-label="Live Plant Loop P and ID Schematic"></svg>
+        </div>
+
+        <!-- ALWAYS-VISIBLE UPGRADED H-Q & SYSTEM CURVE -->
         <div class="dwsim-curve-box">
           <div class="dwsim-curve-title"><span>H-Q · System · POR/AOR · NPSHr</span><span id="dwsim-curve-rpm">3500 RPM</span></div>
           <svg id="dwsim-pump-svg" viewBox="0 0 264 118" width="100%" height="118" role="img" aria-label="Pump Performance Curve with POR and AOR bands"></svg>
@@ -1857,6 +2282,13 @@
       <button class="export-btn" data-fmt="stl"><span>3D Print / Mesh Solid</span><span class="fmt">.STL</span></button>
       <button class="export-btn" id="btn-sc-export" data-fmt="sc" style="display:none;"><span>SolidCraft Parametric CAD</span><span class="fmt">.SC</span></button>
       <button class="export-btn" id="btn-dwxmz-export" data-fmt="dwxmz"><span>DWSIM Process Flowsheet</span><span class="fmt">.DWXMZ</span></button>
+      <div class="pump-export-pack" id="pump-export-pack" style="display:none;">
+        <div class="pump-export-label">Pump Studio Configured Exports</div>
+        <button type="button" class="pump-exp-btn" id="btn-exp-cfg-glb"><span>Export Configured 3D</span><span class="fmt">.GLB</span></button>
+        <button type="button" class="pump-exp-btn" id="btn-exp-datasheet"><span>Print Official Datasheet</span><span class="fmt">.PDF</span></button>
+        <button type="button" class="pump-exp-btn" id="btn-exp-spec-json"><span>Export Spec Package</span><span class="fmt">.JSON</span></button>
+        <button type="button" class="pump-exp-btn" id="btn-exp-share-link"><span>Copy Shareable Link</span><span class="fmt">URL</span></button>
+      </div>
     </div>
 
     <div class="author-card" aria-label="Author Signature and Socials">
@@ -1934,6 +2366,11 @@
     <div class="card" id="card-ds-pump-mech" style="display:none;">
       <h2>C. Hydraulics, API 682 Seal &amp; Rotordynamics</h2>
       <table class="specs" id="pump-mech-table"></table>
+    </div>
+
+    <div class="card" id="card-ds-pump-plant" style="display:none;">
+      <h2>D. Plant-Loop Piping &amp; 15-Yr LCC</h2>
+      <table class="specs" id="pump-plant-table"></table>
     </div>
 
     <div class="card">
@@ -2136,10 +2573,23 @@
       fromSI,
       WIZARD_PRESETS,
       autoConfigurePumpFromSpecs,
+      PIPE_MATERIALS,
+      STAGING_MODES,
+      createDefaultPipingInput,
+      solvePipingNetwork,
+      buildReactorCoupledSpecs,
+      createDefaultLccInput,
+      computePumpLifecycleCost,
+      exportConfiguredGlb,
+      exportPumpSpecJson,
+      openPrintableDatasheet,
+      encodeConfigToQueryParams,
+      decodeConfigFromQueryParams,
     } from './viewer/engine/pump/index.js';
     import {
       capturePumpBaseline,
       applyPump3DConfiguration,
+      animatePumpAuxFX,
     } from './viewer/engine/pump/pump3dConfigurator.js';
 
     const host = document.getElementById('canvas-host');
@@ -3788,6 +4238,10 @@
 
       updateFluidTransform(elapsed);
 
+      if (activeSpec?.equipment_type === 'centrifugal_pump' && reactorRoot) {
+        animatePumpAuxFX(reactorRoot, elapsed, state.rpm);
+      }
+
       if (state.showLabels && pins.length) {
         const w = host.clientWidth, h = host.clientHeight;
         for (const p of pins) {
@@ -3822,8 +4276,14 @@
       liveRxrOverride: null,
       // Unified Pump Engine Input State (SI internally)
       pumpInput: createDefaultPumpInput(),
+      pipingInput: createDefaultPipingInput(),
+      lccInput: createDefaultLccInput(),
+      activePumpTab: 'duty',
+      showValves: true,
       livePumpOverride: null,
       lastPumpResult: null,
+      lastPipingResult: null,
+      lastLccResult: null,
       lastPumpMorphMeta: null,
     };
 
@@ -3966,19 +4426,210 @@
       a.remove();
     }
 
-    function renderPumpCurveSvg(res) {
+    function setPumpSubTab(tabName) {
+      const valid = tabName === 'piping' || tabName === 'lcc' ? tabName : 'duty';
+      dwsim.activePumpTab = valid;
+      document.querySelectorAll('#pump-subtabs .pump-subtab').forEach((btn) => {
+        const isActive = btn.dataset.pumpTab === valid;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      ['duty', 'piping', 'lcc'].forEach((t) => {
+        const pane = document.getElementById(`pump-tab-${t}`);
+        if (pane) pane.classList.toggle('active', t === valid);
+      });
+    }
+
+    function findOptimalReactorForRecipe(recipe) {
+      const reactors = (state.catalog || []).filter((m) => m.equipment_type === 'reactor' && Number(m.nominal_capacity_l) > 0);
+      if (!reactors.length) return null;
+      const batchL = Number(recipe?.default_batch_L) || 1000;
+      const targetCap = batchL / 0.8;
+      const preferHighPress = Number(recipe?.pressure_bar_abs || 1.5) >= 3.0;
+      const sorted = [...reactors].sort((a, b) => Number(a.nominal_capacity_l) - Number(b.nominal_capacity_l));
+      let candidates = sorted.filter((m) => Number(m.nominal_capacity_l) >= targetCap);
+      if (!candidates.length) candidates = [sorted[sorted.length - 1]];
+      if (preferHighPress) {
+        const be = candidates.find((m) => m.model_id.startsWith('OPX_BE_'));
+        if (be) return be;
+      }
+      return candidates[0];
+    }
+
+    function updateCoupleMatchBadge() {
+      const sel = document.getElementById('pump-couple-recipe');
+      const badge = document.getElementById('pump-couple-match');
+      if (!sel || !badge || !dwsim.data?.reactor_recipes) return;
+      const rec = dwsim.data.reactor_recipes.find((r) => r.recipe_id === sel.value) || dwsim.data.reactor_recipes[0];
+      const rxr = findOptimalReactorForRecipe(rec);
+      badge.textContent = rxr ? rxr.model_id.replace(/_/g, ' ') : 'OPX Auto';
+    }
+
+    function applyReactorCoupling(recipeId, { toast = true, switchTab = false } = {}) {
+      const recipes = dwsim.data?.reactor_recipes || [];
+      const rec = recipes.find((r) => r.recipe_id === recipeId) || recipes[0];
+      if (!rec) return null;
+      const rxr = findOptimalReactorForRecipe(rec);
+      if (!rxr) return null;
+
+      const coupled = buildReactorCoupledSpecs({
+        reactorSpec: { ...rxr, id: rxr.model_id, name: rxr.display_name || rxr.model_id },
+        recipe: rec,
+        chargeTimeMin: 20,
+        unitSystem: dwsim.pumpInput.unitSystem,
+      });
+      const configured = autoConfigurePumpFromSpecs(coupled.wizardSpecs, { recipesData: dwsim.data });
+
+      dwsim.pipingInput = {
+        ...dwsim.pipingInput,
+        ...coupled.pipingOverrides,
+      };
+      dwsim.pumpInput = { ...configured.input };
+      dwsim.livePumpOverride = null;
+
+      const sel = document.getElementById('pump-couple-recipe');
+      if (sel) sel.value = rec.recipe_id;
+      const note = document.getElementById('pump-couple-note');
+      if (note) note.textContent = coupled.summaryText;
+      updateCoupleMatchBadge();
+      syncPipingControlsFromInput();
+      syncPumpControlsFromInput();
+      computePumpSimulation();
+      if (activeSpec && activeSpec.equipment_type === 'centrifugal_pump') {
+        updateGridAndFraming(activeSpec);
+      }
+      if (switchTab) setPumpSubTab('piping');
+      if (toast) showConfigToast(`Coupled to ${coupled.summaryText}`);
+      return { rxr, rec, coupled, configured };
+    }
+
+    function renderPumpPidSvg(res, pipingRes) {
+      const svg = document.getElementById('pump-pid-svg');
+      const box = document.getElementById('pump-pid-box');
+      const pill = document.getElementById('pid-status-pill');
+      if (!svg) return;
+
+      const u = res.input.unitSystem;
+      const dn1 = Math.round((res.input.suctionPipeIdM || 0.08) * 1000);
+      const dn2 = Math.round((res.input.dischargePipeIdM || 0.05) * 1000);
+      const p = pipingRes || {};
+      const staging = p.stagingMode || 'single';
+      const isDual = staging === 'parallel_2' || staging === 'standby_2' || staging === 'series_2';
+      const npshM = Number.isFinite(p.npshMarginM) ? p.npshMarginM : res.hyd.npshMarginM;
+      const cavRisk = npshM < 0.6;
+      const sanding = res.mech.kpis.some((k) => k.id === 'slurryVelocityRatio' && k.status === 'fail');
+      const runout = res.hyd.operatingZone === 'RUNOUT' || (p.operatingPoint?.pctBep > 120);
+      const isAlarm = cavRisk || sanding || runout;
+      const isWarn = !isAlarm && (npshM < 1.0 || res.hyd.operatingZone === 'AOR');
+
+      if (box) box.classList.toggle('alarm', isAlarm);
+      if (pill) {
+        pill.className = `pid-status-pill ${isAlarm ? 'alarm' : (isWarn ? 'warn' : '')}`;
+        pill.textContent = cavRisk ? 'CAVITATION' : (sanding ? 'SANDING' : (runout ? 'RUNOUT' : (isWarn ? 'MARGIN LOW' : 'NORMAL')));
+      }
+
+      const pipeColor = isAlarm ? '#dc2626' : '#0891b2';
+      const strokeFlow = isAlarm ? 'pid-flow-line alarm' : 'pid-flow-line';
+      const p1Bar = Number.isFinite(p.suctionFlangePressPa) ? p.suctionFlangePressPa / 1e5 : res.stream.pressurePa / 1e5;
+      const p2Bar = Number.isFinite(p.dischargeFlangePressPa) ? p.dischargeFlangePressPa / 1e5 : res.regime.dischargePressPa / 1e5;
+      const npshaTxt = Number.isFinite(p.plantNpshaM) ? `${p.plantNpshaM.toFixed(1)}m` : `${res.hyd.npshaM.toFixed(1)}m`;
+      const ctrlLbl = dwsim.pipingInput.controlMode === 'throttle_valve'
+        ? `FCV ${Math.round(dwsim.pipingInput.controlValveOpenPct)}%`
+        : 'VFD';
+      const targetName = dwsim.pipingInput.coupledReactorId
+        ? String(dwsim.pipingInput.coupledReactorId).replace(/_/g, ' ')
+        : 'Target Vessel';
+      const shortTarget = targetName.length > 13 ? targetName.slice(0, 12) + '…' : targetName;
+      const pumpTag = staging === 'parallel_2' ? 'P-101 A/B' : (staging === 'standby_2' ? 'P-101 (D/S)' : (staging === 'series_2' ? 'P-101×2S' : 'P-101'));
+      const qTxt = Number.isFinite(p.operatingPoint?.qOpTotalM3h)
+        ? (u === 'US' ? `${Math.round(fromSI.m3sToGpm(toSI.m3hToM3s(p.operatingPoint.qOpTotalM3h)))} GPM` : `${p.operatingPoint.qOpTotalM3h.toFixed(1)} m³/h`)
+        : fmtUnit(res.input.flowRatedM3S, 'flow', u);
+
+      const pumpGlyph = isDual
+        ? `
+          <circle cx="132" cy="30" r="10.5" fill="#f5f3ff" stroke="${isAlarm ? '#dc2626' : '#6b2482'}" stroke-width="1.6"/>
+          <polygon points="129,25 139,30 129,35" fill="${isAlarm ? '#dc2626' : '#6b2482'}"/>
+          <circle cx="132" cy="54" r="10.5" fill="#f5f3ff" stroke="${isAlarm ? '#dc2626' : '#6b2482'}" stroke-width="1.6"/>
+          <polygon points="129,49 139,54 129,59" fill="${isAlarm ? '#dc2626' : '#6b2482'}"/>
+          <text x="132" y="72" text-anchor="middle" font-size="6.4" font-weight="800" fill="#4c1d95">${pumpTag}</text>
+        `
+        : `
+          <circle cx="132" cy="41" r="14" fill="#f5f3ff" stroke="${isAlarm ? '#dc2626' : '#6b2482'}" stroke-width="1.8"/>
+          <polygon points="127,34 142,41 127,48" fill="${isAlarm ? '#dc2626' : '#6b2482'}"/>
+          <text x="132" y="64" text-anchor="middle" font-size="6.8" font-weight="800" fill="#4c1d95">${pumpTag}</text>
+        `;
+
+      const suctionLines = isDual
+        ? `<path d="M46,41 L98,41 L110,30 L121,30 M98,41 L110,54 L121,54" fill="none" stroke="${pipeColor}" stroke-width="2.2" class="${strokeFlow}"/>`
+        : `<line x1="46" y1="41" x2="118" y2="41" stroke="${pipeColor}" stroke-width="2.4" class="${strokeFlow}"/>`;
+      const dischLines = isDual
+        ? `<path d="M143,30 L154,30 L166,41 L214,41 M143,54 L154,54 L166,41" fill="none" stroke="${pipeColor}" stroke-width="2.2" class="${strokeFlow}"/>`
+        : `<line x1="146" y1="41" x2="214" y2="41" stroke="${pipeColor}" stroke-width="2.4" class="${strokeFlow}"/>`;
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="264" height="78" rx="6" fill="#fcfbff"/>
+        <!-- Feed Tank T-101 -->
+        <rect x="8" y="21" width="38" height="36" rx="6" fill="#ede9fe" stroke="#5b21b6" stroke-width="1.4"/>
+        <rect x="10" y="39" width="34" height="16" rx="4" fill="rgba(8,145,178,0.28)"/>
+        <text x="27" y="16" text-anchor="middle" font-size="6.5" font-weight="800" fill="#4c1d95">T-101</text>
+        <text x="27" y="34" text-anchor="middle" font-size="6" font-weight="700" fill="#334155">Feed</text>
+        <text x="27" y="67" text-anchor="middle" font-size="5.8" fill="#64748b">${Number(dwsim.pipingInput.sourcePressBarAbs).toFixed(1)} bar</text>
+
+        ${suctionLines}
+        <!-- Suction Instrument Bubble PI-101 -->
+        <line x1="76" y1="41" x2="76" y2="23" stroke="#64748b" stroke-width="0.9"/>
+        <circle cx="76" cy="17" r="7.5" fill="#ffffff" stroke="${cavRisk ? '#dc2626' : '#475569'}" stroke-width="1.1"/>
+        <text x="76" y="16" text-anchor="middle" font-size="4.6" font-weight="800" fill="${cavRisk ? '#dc2626' : '#0f172a'}">PI</text>
+        <text x="76" y="21.5" text-anchor="middle" font-size="4.2" fill="#475569">101</text>
+        <text x="76" y="51" text-anchor="middle" font-size="5.7" font-weight="700" fill="#334155">DN${dn1} · ${p1Bar.toFixed(1)}b</text>
+        <text x="76" y="59" text-anchor="middle" font-size="5.6" font-weight="700" fill="${cavRisk ? '#dc2626' : '#15803d'}">NPSHa ${npshaTxt}</text>
+
+        <!-- Pump Symbol(s) -->
+        ${pumpGlyph}
+
+        ${dischLines}
+        <!-- Discharge Instrument Bubble PI-102 -->
+        <line x1="176" y1="41" x2="176" y2="23" stroke="#64748b" stroke-width="0.9"/>
+        <circle cx="176" cy="17" r="7.5" fill="#ffffff" stroke="#475569" stroke-width="1.1"/>
+        <text x="176" y="16" text-anchor="middle" font-size="4.6" font-weight="800" fill="#0f172a">PI</text>
+        <text x="176" y="21.5" text-anchor="middle" font-size="4.2" fill="#475569">102</text>
+        <!-- Control Valve / VFD glyph -->
+        <polygon points="189,36 196,41 189,46" fill="${dwsim.pipingInput.controlMode === 'throttle_valve' ? '#d97706' : '#0f766e'}"/>
+        <polygon points="203,36 196,41 203,46" fill="${dwsim.pipingInput.controlMode === 'throttle_valve' ? '#d97706' : '#0f766e'}"/>
+        <text x="184" y="51" text-anchor="middle" font-size="5.7" font-weight="700" fill="#334155">DN${dn2} · ${p2Bar.toFixed(1)}b</text>
+        <text x="184" y="59" text-anchor="middle" font-size="5.6" font-weight="700" fill="${dwsim.pipingInput.controlMode === 'throttle_valve' ? '#b45309' : '#0f766e'}">${ctrlLbl} · ${qTxt}</text>
+
+        <!-- Target Vessel / Coupled OPX Reactor -->
+        <rect x="214" y="19" width="42" height="40" rx="9" fill="${dwsim.pipingInput.coupledReactorId ? '#dbeafe' : '#ede9fe'}" stroke="${dwsim.pipingInput.coupledReactorId ? '#1d4ed8' : '#5b21b6'}" stroke-width="1.4"/>
+        <text x="235" y="14" text-anchor="middle" font-size="6.1" font-weight="800" fill="${dwsim.pipingInput.coupledReactorId ? '#1e40af' : '#4c1d95'}">${dwsim.pipingInput.coupledReactorId ? 'R-101' : 'V-102'}</text>
+        <text x="235" y="38" text-anchor="middle" font-size="5.2" font-weight="800" fill="#0f172a">${shortTarget}</text>
+        <text x="235" y="47" text-anchor="middle" font-size="5.2" fill="#475569">Z=${Number(dwsim.pipingInput.dischargeStaticElevM).toFixed(1)}m</text>
+        <text x="235" y="68" text-anchor="middle" font-size="5.8" fill="#64748b">${Number(dwsim.pipingInput.destPressBarAbs).toFixed(1)} bar</text>
+      `;
+    }
+
+    function renderPumpCurveSvg(res, pipingRes = null) {
       const svg = document.getElementById('dwsim-pump-svg');
       if (!svg) return;
-      const { hyd, stream, input } = res;
+      const { hyd, input } = res;
       const us = input.unitSystem === 'US';
       const W = 264, H = 118;
       const padL = 32, padR = 12, padT = 12, padB = 20;
       const pw = W - padL - padR, ph = H - padT - padB;
       const curves = hyd.curves;
-      const qMaxM3h = Math.max(54, hyd.qPlotMaxM3h);
+      const hasPiping = pipingRes && Array.isArray(pipingRes.systemCurvePts) && pipingRes.systemCurvePts.length > 1;
+      const isComposite = hasPiping && (pipingRes.stagingMode === 'parallel_2' || pipingRes.stagingMode === 'series_2');
+
+      const qMaxM3h = Math.max(
+        54,
+        hyd.qPlotMaxM3h,
+        hasPiping ? pipingRes.qPlotMaxM3h : 0
+      );
       const hPeak = Math.max(
         52,
         ...curves.map((c) => Math.max(c.hWaterM, c.hDeratedM)),
+        ...(hasPiping ? pipingRes.compositeCurvePts.map((c) => c.hPumpM) : []),
+        ...(hasPiping && pipingRes.operatingPoint ? [pipingRes.operatingPoint.hOpM * 1.2] : []),
         hyd.headTotalM * 1.15
       );
       const sx = (q) => padL + (Math.min(qMaxM3h, Math.max(0, q)) / qMaxM3h) * pw;
@@ -3988,38 +4639,175 @@
       const xAor0 = sx(hyd.aorMinM3h), xAor1 = sx(hyd.aorMaxM3h);
       const hWaterPts = curves.map((c) => `${sx(c.qM3h).toFixed(1)},${sy(c.hWaterM).toFixed(1)}`).join(' ');
       const hDerPts = curves.map((c) => `${sx(c.qM3h).toFixed(1)},${sy(c.hDeratedM).toFixed(1)}`).join(' ');
-      const hSysPts = curves.map((c) => `${sx(c.qM3h).toFixed(1)},${sy(Math.min(hPeak, c.hSysM)).toFixed(1)}`).join(' ');
+      const compPts = isComposite
+        ? pipingRes.compositeCurvePts.map((c) => `${sx(c.qM3h).toFixed(1)},${sy(c.hPumpM).toFixed(1)}`).join(' ')
+        : '';
+      const hSysPts = hasPiping
+        ? pipingRes.systemCurvePts.map((c) => `${sx(c.qM3h).toFixed(1)},${sy(Math.max(0, Math.min(hPeak, c.hSysM))).toFixed(1)}`).join(' ')
+        : curves.map((c) => `${sx(c.qM3h).toFixed(1)},${sy(Math.min(hPeak, c.hSysM)).toFixed(1)}`).join(' ');
+
       const nScale = Math.max(1.0, (hPeak / 50) * 2.3);
       const nPts = curves.map((c) => `${sx(c.qM3h).toFixed(1)},${sy(c.npshrM * nScale).toFixed(1)}`).join(' ');
-      const npshaY = sy(Math.min(hPeak, hyd.npshaM * nScale));
-      const cavRisk = hyd.npshMarginM < 0.6;
-      const dotCol = cavRisk || hyd.operatingZone === 'RUNOUT' || hyd.operatingZone === 'BELOW MCSF' ? '#dc2626' : '#6b2482';
+      const effNpshaM = hasPiping && Number.isFinite(pipingRes.plantNpshaM) ? pipingRes.plantNpshaM : hyd.npshaM;
+      const effMarginM = hasPiping && Number.isFinite(pipingRes.npshMarginM) ? pipingRes.npshMarginM : hyd.npshMarginM;
+      const npshaY = sy(Math.max(0, Math.min(hPeak, effNpshaM * nScale)));
+      const cavRisk = effMarginM < 0.6;
       const qUnit = us ? 'GPM' : 'm³/h';
       const hTopLbl = us ? `${Math.round(fromSI.mToFt(hPeak))}ft` : `${Math.round(hPeak)}m`;
-      const opH = res.regime.headEffectiveM;
+
+      // Operating point intersection marker (plant loop intersection if piping available)
+      const opQ = hasPiping && pipingRes.operatingPoint ? pipingRes.operatingPoint.qOpTotalM3h : hyd.qM3h;
+      const opH = hasPiping && pipingRes.operatingPoint ? pipingRes.operatingPoint.hOpM : res.regime.headEffectiveM;
+      const dotCol = cavRisk || hyd.operatingZone === 'RUNOUT' || hyd.operatingZone === 'BELOW MCSF' ? '#dc2626' : '#0f766e';
 
       svg.innerHTML = `
-        <rect x="${xAor0.toFixed(1)}" y="${padT}" width="${Math.max(0, xAor1 - xAor0).toFixed(1)}" height="${ph}" fill="rgba(151,143,255,0.10)"/>
-        <rect x="${xPor0.toFixed(1)}" y="${padT}" width="${Math.max(0, xPor1 - xPor0).toFixed(1)}" height="${ph}" fill="rgba(21,128,61,0.11)"/>
+        <rect x="0" y="0" width="${W}" height="${H}" rx="6" fill="#fcfbff"/>
+        <rect x="${xAor0.toFixed(1)}" y="${padT}" width="${Math.max(0, xAor1 - xAor0).toFixed(1)}" height="${ph}" fill="rgba(151,143,255,0.12)"/>
+        <rect x="${xPor0.toFixed(1)}" y="${padT}" width="${Math.max(0, xPor1 - xPor0).toFixed(1)}" height="${ph}" fill="rgba(21,128,61,0.12)"/>
         <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="rgba(89,28,109,0.24)" stroke-width="1"/>
         <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(89,28,109,0.24)" stroke-width="1"/>
-        <line x1="${padL}" y1="${npshaY.toFixed(1)}" x2="${W - padR}" y2="${npshaY.toFixed(1)}" stroke="${cavRisk ? '#dc2626' : '#15803d'}" stroke-width="0.95" stroke-dasharray="3,2" opacity="0.8"/>
-        <polyline fill="none" stroke="rgba(107,36,130,0.34)" stroke-width="1.2" stroke-dasharray="3,2" points="${hWaterPts}"/>
-        <polyline fill="none" stroke="#6b2482" stroke-width="2.1" stroke-linecap="round" points="${hDerPts}"/>
-        <polyline fill="none" stroke="#0891b2" stroke-width="1.3" opacity="0.85" points="${hSysPts}"/>
-        <polyline fill="none" stroke="#d97706" stroke-width="1.3" stroke-dasharray="4,2" points="${nPts}"/>
-        <line x1="${sx(hyd.qM3h).toFixed(1)}" y1="${sy(opH).toFixed(1)}" x2="${sx(hyd.qM3h).toFixed(1)}" y2="${H - padB}" stroke="rgba(107,36,130,0.3)" stroke-dasharray="2,2"/>
-        <circle cx="${sx(hyd.qM3h).toFixed(1)}" cy="${sy(opH).toFixed(1)}" r="4.3" fill="${dotCol}" stroke="#ffffff" stroke-width="1.6"/>
+        <line x1="${padL}" y1="${npshaY.toFixed(1)}" x2="${W - padR}" y2="${npshaY.toFixed(1)}" stroke="${cavRisk ? '#dc2626' : '#15803d'}" stroke-width="1" stroke-dasharray="3,2" opacity="0.85"/>
+        <polyline fill="none" stroke="rgba(107,36,130,0.3)" stroke-width="1.1" stroke-dasharray="3,2" points="${hWaterPts}"/>
+        <polyline fill="none" stroke="#6b2482" stroke-width="${isComposite ? '1.5' : '2.0'}" stroke-linecap="round" points="${hDerPts}"/>
+        ${isComposite ? `<polyline fill="none" stroke="#c026d3" stroke-width="2.0" stroke-dasharray="5,2.5" stroke-linecap="round" points="${compPts}"/>` : ''}
+        <polyline fill="none" stroke="#0891b2" stroke-width="1.6" opacity="0.92" points="${hSysPts}"/>
+        <polyline fill="none" stroke="#d97706" stroke-width="1.25" stroke-dasharray="4,2" points="${nPts}"/>
+        <line x1="${sx(opQ).toFixed(1)}" y1="${sy(opH).toFixed(1)}" x2="${sx(opQ).toFixed(1)}" y2="${H - padB}" stroke="${dotCol}" stroke-width="0.9" stroke-dasharray="2,2" opacity="0.65"/>
+        <circle cx="${sx(opQ).toFixed(1)}" cy="${sy(opH).toFixed(1)}" r="4.6" fill="${dotCol}" stroke="#ffffff" stroke-width="1.7"/>
+        <text x="${Math.min(W - padR - 2, sx(opQ) + 6).toFixed(1)}" y="${Math.max(padT + 15, sy(opH) - 4).toFixed(1)}" font-size="6.1" font-weight="800" fill="${dotCol}">OP</text>
         <text x="${padL - 3}" y="${padT + 5}" text-anchor="end" font-size="7.2" fill="#6b647d">${hTopLbl}</text>
         <text x="${padL - 3}" y="${H - padB}" text-anchor="end" font-size="7.2" fill="#6b647d">0</text>
         <text x="${W - padR}" y="${H - 5}" text-anchor="end" font-size="7.2" fill="#6b647d">Q (${qUnit}) →</text>
-        <text x="${padL + 3}" y="${padT + 8}" font-size="7" font-weight="700" fill="#6b2482">H-Q</text>
-        <text x="${padL + 22}" y="${padT + 8}" font-size="7" font-weight="700" fill="#0891b2">Sys</text>
-        <text x="${padL + 38}" y="${padT + 8}" font-size="7" font-weight="700" fill="#d97706">NPSHr</text>
+        <text x="${padL + 3}" y="${padT + 8}" font-size="6.6" font-weight="700" fill="#6b2482">H-Q</text>
+        ${isComposite ? `<text x="${padL + 20}" y="${padT + 8}" font-size="6.6" font-weight="700" fill="#c026d3">${pipingRes.stagingMode === 'parallel_2' ? '2P' : '2S'}</text>` : ''}
+        <text x="${padL + (isComposite ? 34 : 21)}" y="${padT + 8}" font-size="6.6" font-weight="700" fill="#0891b2">Sys</text>
+        <text x="${padL + (isComposite ? 50 : 37)}" y="${padT + 8}" font-size="6.6" font-weight="700" fill="#d97706">NPSHr</text>
         <text x="${((xPor0 + xPor1) / 2).toFixed(1)}" y="${H - padB - 4}" text-anchor="middle" font-size="6.8" font-weight="700" fill="#15803d">POR</text>
-        <text x="${W - padR - 2}" y="${Math.max(padT + 8, npshaY - 3).toFixed(1)}" text-anchor="end" font-size="6.8" font-weight="700" fill="${cavRisk ? '#dc2626' : '#15803d'}">NPSHa ${fmtUnit(hyd.npshaM, 'head', input.unitSystem)}</text>
+        <text x="${W - padR - 2}" y="${Math.max(padT + 8, npshaY - 3).toFixed(1)}" text-anchor="end" font-size="6.4" font-weight="700" fill="${cavRisk ? '#dc2626' : '#15803d'}">NPSHa ${fmtUnit(effNpshaM, 'head', input.unitSystem)}</text>
       `;
-      document.getElementById('dwsim-curve-rpm').textContent = `${hyd.speedRpm} RPM · ${hyd.stages} stg`;
+      document.getElementById('dwsim-curve-rpm').textContent = `${hyd.speedRpm} RPM · ${hyd.stages} stg${isComposite ? ` · ${pipingRes.stagingMode === 'parallel_2' ? '2×50%' : '2-Ser'}` : ''}`;
+    }
+
+    function renderPipingKpis(res, pipingRes) {
+      const grid = document.getElementById('pip-kpi-grid');
+      if (!grid || !pipingRes) return;
+      const u = res.input.unitSystem;
+      const op = pipingRes.operatingPoint;
+      const cavFail = pipingRes.npshMarginM < 0.6;
+      const cavWarn = !cavFail && pipingRes.npshMarginM < 1.0;
+      const opCls = !op.converged ? 'warn' : (op.pctBep < 70 || op.pctBep > 120 ? 'warn' : 'ok');
+      const lossTotalM = pipingRes.suctionLoss.hfTotalM + pipingRes.dischargeLoss.hfTotalM;
+
+      const tile4 = pipingRes.singleTripPoint
+        ? `
+          <div class="dwsim-kpi ${pipingRes.singleTripPoint.pctBep > 120 ? 'warn' : ''}">
+            <span class="dk-l">1-Pump Trip Point</span>
+            <span class="dk-v">${pipingRes.singleTripPoint.pctBep.toFixed(0)}% BEP</span>
+            <span class="dk-sub">${fmtUnit(toSI.m3hToM3s(pipingRes.singleTripPoint.qM3h), 'flow', u)} @ ${fmtUnit(pipingRes.singleTripPoint.hM, 'head', u)}</span>
+          </div>`
+        : `
+          <div class="dwsim-kpi">
+            <span class="dk-l">Flange P₁ / P₂</span>
+            <span class="dk-v">${(pipingRes.suctionFlangePressPa / 1e5).toFixed(2)} / ${(pipingRes.dischargeFlangePressPa / 1e5).toFixed(2)} bar</span>
+            <span class="dk-sub">Static H: ${fmtUnit(pipingRes.hStaticTotalM, 'head', u)}</span>
+          </div>`;
+
+      grid.innerHTML = `
+        <div class="dwsim-kpi ${opCls}">
+          <span class="dk-l">Operating Point</span>
+          <span class="dk-v">${fmtUnit(toSI.m3hToM3s(op.qOpTotalM3h), 'flow', u)} @ ${fmtUnit(op.hOpM, 'head', u)}</span>
+          <span class="dk-sub">${op.pctBep.toFixed(0)}% BEP${op.converged ? '' : ' (Edge)'}</span>
+        </div>
+        <div class="dwsim-kpi ${cavFail ? 'danger' : (cavWarn ? 'warn' : 'ok')}">
+          <span class="dk-l">Plant NPSHa / Margin</span>
+          <span class="dk-v">${fmtUnit(pipingRes.plantNpshaM, 'head', u)}</span>
+          <span class="dk-sub">Margin ${pipingRes.npshMarginM >= 0 ? '+' : ''}${fmtUnit(pipingRes.npshMarginM, 'head', u)}${cavFail ? ' ⚠' : ''}</span>
+        </div>
+        <div class="dwsim-kpi">
+          <span class="dk-l">Pipe + Valve Loss</span>
+          <span class="dk-v">${fmtUnit(lossTotalM, 'head', u)} + ${fmtUnit(pipingRes.hValveLossM, 'head', u)}</span>
+          <span class="dk-sub">Vs ${pipingRes.suctionLoss.velMS.toFixed(1)} / Vd ${pipingRes.dischargeLoss.velMS.toFixed(1)} m/s</span>
+        </div>
+        ${tile4}
+      `;
+    }
+
+    function renderLccDashboard(lccRes) {
+      const wrap = document.getElementById('lcc-dashboard');
+      if (!wrap || !lccRes) return;
+      const usd = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
+      const cPct = Math.max(0, lccRes.capexPct);
+      const ePct = Math.max(0, lccRes.energyPct);
+      const mPct = Math.max(0, lccRes.maintPct);
+      const paybackTxt = lccRes.vfdPaybackMonths !== null && Number.isFinite(lccRes.vfdPaybackMonths)
+        ? `${lccRes.vfdPaybackMonths.toFixed(1)} mo`
+        : '—';
+
+      wrap.innerHTML = `
+        <div class="lcc-stack-card">
+          <div class="lcc-total-row">
+            <span class="lt-lbl">${lccRes.projectLifeYr}-Year NPV Total LCC</span>
+            <span class="lt-val">${usd(lccRes.totalLccUsd)}</span>
+          </div>
+          <div class="lcc-stack-bar" role="img" aria-label="CAPEX ${cPct.toFixed(0)}%, Energy ${ePct.toFixed(0)}%, Maintenance ${mPct.toFixed(0)}%">
+            <div class="lcc-seg lcc-seg-capex" style="width:${cPct.toFixed(1)}%">${cPct >= 14 ? `${cPct.toFixed(0)}%` : ''}</div>
+            <div class="lcc-seg lcc-seg-energy" style="width:${ePct.toFixed(1)}%">${ePct >= 14 ? `${ePct.toFixed(0)}%` : ''}</div>
+            <div class="lcc-seg lcc-seg-maint" style="width:${mPct.toFixed(1)}%">${mPct >= 14 ? `${mPct.toFixed(0)}%` : ''}</div>
+          </div>
+          <div class="lcc-legend">
+            <div class="lcc-leg-item"><span class="lcc-dot" style="background:#6b2482;"></span>CAPEX<strong>${cPct.toFixed(0)}% · ${usd(lccRes.capexPvUsd)}</strong></div>
+            <div class="lcc-leg-item"><span class="lcc-dot" style="background:#0891b2;"></span>Energy<strong>${ePct.toFixed(0)}% · ${usd(lccRes.energyPvUsd)}</strong></div>
+            <div class="lcc-leg-item"><span class="lcc-dot" style="background:#64748b;"></span>Maint.<strong>${mPct.toFixed(0)}% · ${usd(lccRes.maintPvUsd)}</strong></div>
+          </div>
+        </div>
+        <div class="lcc-vfd-card">
+          <div class="lcc-vfd-title">
+            <span>VFD vs Throttle Valve Savings</span>
+            <span>η ${(lccRes.etaMotor * 100).toFixed(1)}%</span>
+          </div>
+          <div class="lcc-vfd-grid">
+            <div class="lcc-vfd-stat"><span>Annual Saved</span><strong>${usd(lccRes.annualEnergySavingsUsd)}/yr</strong></div>
+            <div class="lcc-vfd-stat"><span>Energy Saved</span><strong>${Math.round(lccRes.annualEnergySavingsKwh).toLocaleString('en-US')} kWh</strong></div>
+            <div class="lcc-vfd-stat"><span>CO₂ Avoided</span><strong>${lccRes.co2AvoidedTonnesYr.toFixed(1)} t/yr</strong></div>
+            <div class="lcc-vfd-stat"><span>VFD Payback</span><strong>${paybackTxt}</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function syncPipingControlsFromInput() {
+      const p = dwsim.pipingInput;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+      setVal('pip-staging', p.stagingMode);
+      setVal('pip-material', p.pipeMaterial);
+      setVal('pip-p-src', p.sourcePressBarAbs);
+      setVal('pip-z-s', p.suctionStaticHeadM);
+      setVal('pip-l-s', p.suctionLengthM);
+      setVal('pip-p-dest', p.destPressBarAbs);
+      setVal('pip-z-d', p.dischargeStaticElevM);
+      setVal('pip-l-d', p.dischargeLengthM);
+      setVal('pip-ctrl-mode', p.controlMode);
+      setVal('pip-cv-open', p.controlValveOpenPct);
+      const st = document.getElementById('pip-strainer');
+      if (st) st.checked = Boolean(p.hasSuctionStrainer);
+      const ck = document.getElementById('pip-check');
+      if (ck) ck.checked = Boolean(p.hasCheckValve);
+      const sv = document.getElementById('pip-show-valves');
+      if (sv) sv.checked = Boolean(dwsim.showValves);
+      const cvWrap = document.getElementById('pip-cv-wrap');
+      if (cvWrap) cvWrap.style.display = p.controlMode === 'throttle_valve' ? 'block' : 'none';
+      const cvLbl = document.getElementById('val-pip-cv');
+      if (cvLbl) cvLbl.textContent = `${Math.round(p.controlValveOpenPct)}%`;
+    }
+
+    function syncLccControlsFromInput() {
+      const l = dwsim.lccInput;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+      setVal('lcc-hrs', l.operatingHoursYr);
+      setVal('lcc-rate', l.electricityRateUsdKwh);
+      setVal('lcc-motor', l.motorEffClass);
+      setVal('lcc-pl-flow', l.partLoadFlowPct);
+      setVal('lcc-pl-time', Math.round((l.partLoadTimeFrac ?? 0.65) * 100));
     }
 
     function syncPumpControlsFromInput() {
@@ -4089,6 +4877,15 @@
       const u = inp.unitSystem;
       const fluid = FLUID_LIBRARY[inp.fluidId] || FLUID_LIBRARY.water;
 
+      // Plant-Loop Piping Network & 15-Year LCC Analysis
+      const pipingRes = solvePipingNetwork(dwsim.pipingInput, inp, stream, res);
+      pipingRes.controlMode = dwsim.pipingInput.controlMode;
+      pipingRes.controlValveOpenPct = dwsim.pipingInput.controlValveOpenPct;
+      dwsim.lastPipingResult = pipingRes;
+
+      const lccRes = computePumpLifecycleCost(res, pipingRes, dwsim.lccInput);
+      dwsim.lastLccResult = lccRes;
+
       // Update slider display labels in SI or US Customary
       document.getElementById('val-q').textContent = fmtUnit(inp.flowRatedM3S, 'flow', u);
       document.getElementById('val-t1').textContent = fmtUnit(stream.temperatureK, 'temp', u);
@@ -4097,18 +4894,21 @@
       document.getElementById('dwsim-fluid-eq').textContent =
         `${stream.liquidFractionMol < 1 ? '⚠ FLASHING · ' : ''}${stream.propertyPackage} · ${PUMP_REGIMES[inp.regime].summary}`;
 
-      renderPumpCurveSvg(res);
+      renderPumpPidSvg(res, pipingRes);
+      renderPumpCurveSvg(res, pipingRes);
+      renderPipingKpis(res, pipingRes);
+      renderLccDashboard(lccRes);
 
       // Compact 4-tile summary KPIs
       const driverRatio = inp.motorRatedW / Math.max(1, regime.governingPowerW);
-      const cavFail = hyd.npshMarginM < 0.6;
-      const cavWarn = !cavFail && hyd.npshMarginM < 1.0;
+      const cavFail = pipingRes.npshMarginM < 0.6;
+      const cavWarn = !cavFail && pipingRes.npshMarginM < 1.0;
       const pwrCls = driverRatio < 1.0 ? 'danger' : (driverRatio < 1.1 ? 'warn' : 'ok');
       document.getElementById('dwsim-pump-kpis').innerHTML = `
         <div class="dwsim-kpi">
           <span class="dk-l">Head / PI-102</span>
-          <span class="dk-v">${fmtUnit(regime.headEffectiveM, 'head', u)} · ${fmtUnit(regime.dischargePressPa, 'pressure_g', u)}</span>
-          <span class="dk-sub">PI-101: ${fmtUnit(stream.pressurePa, 'pressure_g', u)}</span>
+          <span class="dk-v">${fmtUnit(regime.headEffectiveM, 'head', u)} · ${fmtUnit(pipingRes.dischargeFlangePressPa, 'pressure_g', u)}</span>
+          <span class="dk-sub">PI-101: ${fmtUnit(pipingRes.suctionFlangePressPa, 'pressure_g', u)}</span>
         </div>
         <div class="dwsim-kpi ${pwrCls}">
           <span class="dk-l">${regime.ghpW ? 'Governing (GHP)' : 'Shaft Power'}</span>
@@ -4116,9 +4916,9 @@
           <span class="dk-sub">${((regime.governingPowerW / inp.motorRatedW) * 100).toFixed(0)}% of ${fmtUnit(inp.motorRatedW, 'power', u)} · η ${regime.effEffectivePct.toFixed(0)}%</span>
         </div>
         <div class="dwsim-kpi ${cavFail ? 'danger' : (cavWarn ? 'warn' : 'ok')}">
-          <span class="dk-l">NPSH Margin / Nss</span>
-          <span class="dk-v">${hyd.npshMarginM >= 0 ? '+' : ''}${fmtUnit(hyd.npshMarginM, 'head', u)}</span>
-          <span class="dk-sub">Nss ${hyd.nssUS.toFixed(0)} US · ${hyd.operatingZone}</span>
+          <span class="dk-l">Plant NPSH Margin</span>
+          <span class="dk-v">${pipingRes.npshMarginM >= 0 ? '+' : ''}${fmtUnit(pipingRes.npshMarginM, 'head', u)}</span>
+          <span class="dk-sub">NPSHa ${fmtUnit(pipingRes.plantNpshaM, 'head', u)} · ${hyd.operatingZone}</span>
         </div>
         <div class="dwsim-kpi ${regime.highlightStatus || ''}">
           <span class="dk-l">${regime.highlightLabel}</span>
@@ -4138,6 +4938,8 @@
       // Show Pump Datasheet Cards & render Master 12-KPI Scorecard
       document.getElementById('card-ds-pump-kpis').style.display = 'block';
       document.getElementById('card-ds-pump-mech').style.display = 'block';
+      const plantCard = document.getElementById('card-ds-pump-plant');
+      if (plantCard) plantCard.style.display = 'block';
       document.getElementById('lbl-ds-dwsim-title').textContent = 'B. Stream & Regime Balance';
 
       const sum = mech.summary;
@@ -4193,6 +4995,24 @@
         .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
         .join('');
 
+      // Datasheet Table D: Plant-Loop Piping & 15-Year LCC Summary
+      const plantTable = document.getElementById('pump-plant-table');
+      if (plantTable) {
+        const usd = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
+        const op = pipingRes.operatingPoint;
+        const pRows = [
+          ['Staging / Pipe Material', `${STAGING_MODES[pipingRes.stagingMode] || pipingRes.stagingMode} · ${pipingRes.pipeMaterialName}`],
+          ['Loop Operating Point', `${fmtUnit(toSI.m3hToM3s(op.qOpTotalM3h), 'flow', u)} @ ${fmtUnit(op.hOpM, 'head', u)} (${op.pctBep.toFixed(0)}% BEP)`],
+          ['Plant NPSHa / Margin', `${fmtUnit(pipingRes.plantNpshaM, 'head', u)} / ${pipingRes.npshMarginM >= 0 ? '+' : ''}${fmtUnit(pipingRes.npshMarginM, 'head', u)}`],
+          ['Suction / Disch. Friction', `${fmtUnit(pipingRes.suctionLoss.hfTotalM, 'head', u)} / ${fmtUnit(pipingRes.dischargeLoss.hfTotalM, 'head', u)}`],
+          ['Control Mode / Valve ΔH', `${dwsim.pipingInput.controlMode === 'throttle_valve' ? `Throttle (${dwsim.pipingInput.controlValveOpenPct}%)` : 'VFD Speed'} · ${fmtUnit(pipingRes.hValveLossM, 'head', u)}`],
+          ['15-Yr LCC (NPV)', `${usd(lccRes.totalLccUsd)} (CAPEX ${lccRes.capexPct.toFixed(0)}% · Energy ${lccRes.energyPct.toFixed(0)}% · Maint ${lccRes.maintPct.toFixed(0)}%)`],
+          ['VFD Savings vs Throttle', `${usd(lccRes.annualEnergySavingsUsd)}/yr · ${Math.round(lccRes.annualEnergySavingsKwh).toLocaleString()} kWh/yr · ${lccRes.co2AvoidedTonnesYr.toFixed(1)} t CO₂/yr`],
+          ['VFD Payback Period', lccRes.vfdPaybackMonths !== null ? `${lccRes.vfdPaybackMonths.toFixed(1)} months` : '—'],
+        ];
+        plantTable.innerHTML = pRows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('');
+      }
+
       // Viewport Bottom Telemetry Pill
       const hud = document.getElementById('hud-telemetry');
       hud.style.display = 'flex';
@@ -4202,7 +5022,7 @@
         <span class="ht-sep">·</span>
         <span>${fmtUnit(regime.governingPowerW, 'power', u)} (${((regime.governingPowerW / inp.motorRatedW) * 100).toFixed(0)}%)</span>
         <span class="ht-sep">·</span>
-        <span class="${cavFail ? 'ht-alert' : 'ht-ok'}">${cavFail ? '⚠ CAVITATION' : `NPSH +${fmtUnit(hyd.npshMarginM, 'head', u)}`}</span>
+        <span class="${cavFail ? 'ht-alert' : 'ht-ok'}">${cavFail ? '⚠ CAVITATION' : `NPSH +${fmtUnit(pipingRes.npshMarginM, 'head', u)}`}</span>
         <span class="ht-sep">·</span>
         <span class="${sum.failCount > 0 ? 'ht-alert' : 'ht-ok'}">${sum.failCount > 0 ? `${sum.failCount} FAIL` : `${sum.passCount}/${sum.totalActive} PASS`}</span>
       `;
@@ -4210,9 +5030,9 @@
       // Enrich the 9 Critical 3D Inspection Pins with live calculated engineering readouts
       for (const p of pins) {
         if (p.tag.startsWith('PI-101')) {
-          p.specText = `${fmtUnit(stream.pressurePa, 'pressure_g', u)} · ${fluid.dwsimCompound} @ ${fmtUnit(stream.temperatureK, 'temp', u)} · Pv ${(stream.vaporPressurePa / 1000).toFixed(1)} kPa`;
+          p.specText = `${fmtUnit(pipingRes.suctionFlangePressPa, 'pressure_g', u)} · ${fluid.dwsimCompound} @ ${fmtUnit(stream.temperatureK, 'temp', u)} · Plant NPSHa ${fmtUnit(pipingRes.plantNpshaM, 'head', u)}`;
         } else if (p.tag.startsWith('PI-102')) {
-          p.specText = `${fmtUnit(regime.dischargePressPa, 'pressure_g', u)} · T₂ ${fmtUnit(regime.dischargeTempK, 'temp', u)} · Head ${fmtUnit(regime.headEffectiveM, 'head', u)}`;
+          p.specText = `${fmtUnit(pipingRes.dischargeFlangePressPa, 'pressure_g', u)} · T₂ ${fmtUnit(regime.dischargeTempK, 'temp', u)} · Head ${fmtUnit(pipingRes.operatingPoint.hOpM, 'head', u)}`;
         } else if (p.tag.startsWith('VOLUTE')) {
           p.specText = `Radial Thrust Fr = ${fmtUnit(hyd.radialThrustN, 'force', u)} · Throat A₈ = ${hyd.a8Mm2.toFixed(0)} mm² · BPF = ${mech.rotordynamics.bpfHz.toFixed(1)} Hz`;
         } else if (p.tag.startsWith('IMPELLER')) {
@@ -4237,6 +5057,8 @@
           basePos,
           rotatingPumpMeshes,
           result: res,
+          pipingResult: pipingRes,
+          options: { showValves: dwsim.showValves },
           clipPlane,
           xray: state.xray,
         });
@@ -4270,6 +5092,8 @@
 
       document.getElementById('card-ds-pump-kpis').style.display = 'none';
       document.getElementById('card-ds-pump-mech').style.display = 'none';
+      const plantCard = document.getElementById('card-ds-pump-plant');
+      if (plantCard) plantCard.style.display = 'none';
       document.getElementById('lbl-ds-dwsim-title').textContent = 'A. DWSIM Process & Stream Balance';
 
       const sol = rec.dwsim_solution;
@@ -4390,12 +5214,19 @@
       const isPump = spec.equipment_type === 'centrifugal_pump';
       document.getElementById('dwsim-reactor-panel').style.display = isPump ? 'none' : 'block';
       document.getElementById('dwsim-pump-panel').style.display = isPump ? 'block' : 'none';
+      const pumpExpPack = document.getElementById('pump-export-pack');
+      if (pumpExpPack) pumpExpPack.style.display = isPump ? 'block' : 'none';
       dwsim.livePumpOverride = null;
       dwsim.liveRxrOverride = null;
       if (isPump) {
+        syncPipingControlsFromInput();
+        syncLccControlsFromInput();
         syncPumpControlsFromInput();
+        updateCoupleMatchBadge();
         computePumpSimulation();
       } else {
+        const plantCard = document.getElementById('card-ds-pump-plant');
+        if (plantCard) plantCard.style.display = 'none';
         computeReactorSimulation();
       }
     }
@@ -4682,7 +5513,142 @@
       document.getElementById('btn-live-pump').onclick = runLiveDwsimPumpSolve;
       document.getElementById('btn-dl-pump-dwxmz').onclick = triggerDwxmzDownload;
 
+      // 3-Tab Sub-Navigation (Duty / Piping / LCC)
+      document.querySelectorAll('#pump-subtabs .pump-subtab').forEach((btn) => {
+        btn.onclick = () => setPumpSubTab(btn.dataset.pumpTab);
+      });
+
+      // Reactor Process Coupling Bar
+      const coupleSel = document.getElementById('pump-couple-recipe');
+      if (coupleSel && dwsim.data?.reactor_recipes) {
+        coupleSel.innerHTML = dwsim.data.reactor_recipes
+          .map((r) => `<option value="${r.recipe_id}">${r.name}</option>`)
+          .join('');
+        coupleSel.onchange = updateCoupleMatchBadge;
+        updateCoupleMatchBadge();
+      }
+      const btnLinkRxr = document.getElementById('btn-link-reactor');
+      if (btnLinkRxr && coupleSel) {
+        btnLinkRxr.onclick = () => applyReactorCoupling(coupleSel.value, { toast: true, switchTab: true });
+      }
+
+      // Piping Tab Select Options & Listeners
+      const stgSel = document.getElementById('pip-staging');
+      if (stgSel) {
+        stgSel.innerHTML = Object.entries(STAGING_MODES)
+          .map(([id, label]) => `<option value="${id}">${label}</option>`)
+          .join('');
+      }
+      const matSel = document.getElementById('pip-material');
+      if (matSel) {
+        matSel.innerHTML = Object.entries(PIPE_MATERIALS)
+          .map(([id, m]) => `<option value="${id}">${m.name}</option>`)
+          .join('');
+      }
+      const bindPip = (id, fn, evt = 'change') => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(evt, () => { fn(el); computePumpSimulation(); });
+      };
+      bindPip('pip-staging', (el) => { dwsim.pipingInput.stagingMode = el.value; });
+      bindPip('pip-material', (el) => { dwsim.pipingInput.pipeMaterial = el.value; });
+      bindPip('pip-p-src', (el) => { dwsim.pipingInput.sourcePressBarAbs = Math.max(0.2, Number(el.value) || 0.2); }, 'input');
+      bindPip('pip-z-s', (el) => { dwsim.pipingInput.suctionStaticHeadM = Math.max(-6, Math.min(20, Number(el.value) || 0)); }, 'input');
+      bindPip('pip-l-s', (el) => { dwsim.pipingInput.suctionLengthM = Math.max(0, Number(el.value) || 0); }, 'input');
+      bindPip('pip-strainer', (el) => { dwsim.pipingInput.hasSuctionStrainer = el.checked; });
+      bindPip('pip-p-dest', (el) => { dwsim.pipingInput.destPressBarAbs = Math.max(0.5, Number(el.value) || 0.5); }, 'input');
+      bindPip('pip-z-d', (el) => { dwsim.pipingInput.dischargeStaticElevM = Number(el.value) || 0; }, 'input');
+      bindPip('pip-l-d', (el) => { dwsim.pipingInput.dischargeLengthM = Math.max(0, Number(el.value) || 0); }, 'input');
+      bindPip('pip-check', (el) => { dwsim.pipingInput.hasCheckValve = el.checked; });
+      bindPip('pip-ctrl-mode', (el) => {
+        dwsim.pipingInput.controlMode = el.value;
+        const cvWrap = document.getElementById('pip-cv-wrap');
+        if (cvWrap) cvWrap.style.display = el.value === 'throttle_valve' ? 'block' : 'none';
+      });
+      bindPip('pip-cv-open', (el) => {
+        dwsim.pipingInput.controlValveOpenPct = Number(el.value) || 100;
+        const cvLbl = document.getElementById('val-pip-cv');
+        if (cvLbl) cvLbl.textContent = `${Math.round(dwsim.pipingInput.controlValveOpenPct)}%`;
+      }, 'input');
+      bindPip('pip-show-valves', (el) => { dwsim.showValves = el.checked; });
+
+      // LCC Tab Listeners
+      const bindLcc = (id, fn, evt = 'input') => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(evt, () => { fn(el); computePumpSimulation(); });
+      };
+      bindLcc('lcc-hrs', (el) => { dwsim.lccInput.operatingHoursYr = Math.max(100, Math.min(8760, Number(el.value) || 8000)); });
+      bindLcc('lcc-rate', (el) => { dwsim.lccInput.electricityRateUsdKwh = Math.max(0.01, Number(el.value) || 0.12); });
+      bindLcc('lcc-motor', (el) => { dwsim.lccInput.motorEffClass = el.value; }, 'change');
+      bindLcc('lcc-pl-flow', (el) => { dwsim.lccInput.partLoadFlowPct = Math.max(25, Math.min(100, Number(el.value) || 75)); });
+      bindLcc('lcc-pl-time', (el) => { dwsim.lccInput.partLoadTimeFrac = Math.max(0, Math.min(1, (Number(el.value) || 0) / 100)); });
+
+      // Card 5 Practical Pump Exports
+      const btnExpGlb = document.getElementById('btn-exp-cfg-glb');
+      if (btnExpGlb) {
+        btnExpGlb.onclick = () => {
+          if (!reactorRoot || activeSpec?.equipment_type !== 'centrifugal_pump') return;
+          try {
+            const fname = `${activeSpec.model_id}_${dwsim.pumpInput.regime}_${dwsim.pumpInput.stages}stg.glb`;
+            const out = exportConfiguredGlb(THREE, reactorRoot, fname);
+            showConfigToast(`Exported ${out.filename} (${(out.byteLength / 1024).toFixed(0)} KB)`);
+          } catch (err) {
+            showConfigToast(`GLB Export failed: ${err.message}`);
+          }
+        };
+      }
+      const btnExpPdf = document.getElementById('btn-exp-datasheet');
+      if (btnExpPdf) {
+        btnExpPdf.onclick = () => {
+          if (!dwsim.lastPumpResult) return;
+          const svgCurveMarkup = document.getElementById('dwsim-pump-svg')?.outerHTML || '';
+          const pidSvgMarkup = document.getElementById('pump-pid-svg')?.outerHTML || '';
+          const out = openPrintableDatasheet({
+            pumpResult: dwsim.lastPumpResult,
+            pipingResult: dwsim.lastPipingResult,
+            lccResult: dwsim.lastLccResult,
+            svgCurveMarkup,
+            pidSvgMarkup,
+          });
+          showConfigToast(out.opened ? 'Opened print-ready engineering datasheet' : 'Downloaded datasheet HTML (popup blocked)');
+        };
+      }
+      const btnExpJson = document.getElementById('btn-exp-spec-json');
+      if (btnExpJson) {
+        btnExpJson.onclick = () => {
+          if (!dwsim.lastPumpResult) return;
+          const fname = `${activeSpec?.model_id || 'Pump'}_Spec_Package.json`;
+          const out = exportPumpSpecJson(dwsim.lastPumpResult, dwsim.lastPipingResult, dwsim.lastLccResult, fname);
+          showConfigToast(`Exported ${out.filename} (${(out.byteLength / 1024).toFixed(1)} KB)`);
+        };
+      }
+      const btnShareLink = document.getElementById('btn-exp-share-link');
+      if (btnShareLink) {
+        btnShareLink.onclick = async () => {
+          const sp = encodeConfigToQueryParams(dwsim.pumpInput, dwsim.pipingInput);
+          sp.set('model', state.activeId);
+          if (dwsim.activePumpTab !== 'duty') sp.set('tab', dwsim.activePumpTab);
+          if (state.xray) sp.set('xray', '1');
+          const shareUrl = `${window.location.origin}${window.location.pathname}?${sp.toString()}`;
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            showConfigToast('Copied shareable pump studio link to clipboard!');
+          } catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = shareUrl;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showConfigToast('Copied shareable pump studio link!');
+          }
+        };
+      }
+
       initPumpWizard();
+      syncPipingControlsFromInput();
+      syncLccControlsFromInput();
       syncPumpControlsFromInput();
     }
 
@@ -4951,8 +5917,21 @@
         document.getElementById('val-explode').textContent = `${state.explodePct}%`;
       }
       await loadModel(initialId);
+      const isPumpActive = Boolean(activeSpec && activeSpec.equipment_type === 'centrifugal_pump');
+
+      // URL Deep-Link: Full shared pump config (?p_cfg=1...)
+      const decodedCfg = decodeConfigFromQueryParams(q);
+      if (decodedCfg && isPumpActive) {
+        dwsim.pumpInput = { ...dwsim.pumpInput, ...decodedCfg.pumpOverrides };
+        dwsim.pipingInput = { ...dwsim.pipingInput, ...decodedCfg.pipingOverrides };
+        syncPipingControlsFromInput();
+        syncPumpControlsFromInput();
+        computePumpSimulation();
+      }
+
+      // URL Deep-Link: Preset (?preset=...)
       const qPreset = q.get('preset');
-      if (qPreset && WIZARD_PRESETS[qPreset] && activeSpec && activeSpec.equipment_type === 'centrifugal_pump') {
+      if (qPreset && WIZARD_PRESETS[qPreset] && isPumpActive) {
         const pr = WIZARD_PRESETS[qPreset];
         populateWizardFormFromSpecs(pr);
         document.querySelectorAll('#wiz-presets-bar .wiz-preset-btn').forEach((b) => {
@@ -4961,7 +5940,40 @@
         const configured = autoConfigurePumpFromSpecs(pr, { recipesData: dwsim.data });
         applyConfiguredPump(configured);
       }
-      if (q.get('wizard') === '1' && activeSpec && activeSpec.equipment_type === 'centrifugal_pump') {
+
+      // URL Deep-Link: Reactor Coupling (?couple=<recipe_id>)
+      const qCouple = q.get('couple');
+      if (qCouple && isPumpActive && dwsim.data?.reactor_recipes?.some((r) => r.recipe_id === qCouple)) {
+        applyReactorCoupling(qCouple, { toast: true, switchTab: false });
+      }
+
+      // URL Deep-Link: Staging mode (?staging=single|parallel_2|standby_2|series_2)
+      const qStaging = q.get('staging');
+      if (qStaging && STAGING_MODES[qStaging] && isPumpActive) {
+        dwsim.pipingInput.stagingMode = qStaging;
+        syncPipingControlsFromInput();
+        computePumpSimulation();
+      }
+
+      // URL Deep-Link: Guaranteed cavitation demo (?cavitate=1)
+      if (q.get('cavitate') === '1' && isPumpActive) {
+        dwsim.pumpInput.fluidId = 'water';
+        dwsim.pumpInput.tempSuctionK = 353.15; // 80°C water (Pv ~ 47.4 kPa)
+        dwsim.pumpInput.suctionPressPa = 0.85e5;
+        dwsim.pipingInput.sourcePressBarAbs = 0.85;
+        dwsim.pipingInput.suctionStaticHeadM = -4.5;
+        syncPipingControlsFromInput();
+        syncPumpControlsFromInput();
+        computePumpSimulation();
+      }
+
+      // URL Deep-Link: Sub-tab (?tab=duty|piping|lcc)
+      const qTab = q.get('tab');
+      if (qTab && isPumpActive) {
+        setPumpSubTab(qTab);
+      }
+
+      if (q.get('wizard') === '1' && isPumpActive) {
         openPumpWizard();
       }
       animate();

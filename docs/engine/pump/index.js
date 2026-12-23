@@ -16,6 +16,27 @@ export { getBakedDwsimRef, computeThermoParity, syncPumpWithDwsim } from '../the
 export { computeHI967Correction } from './hi967Viscosity.js';
 export { solveHydraulics } from './hydraulics.js';
 export { WIZARD_PRESETS, STANDARD_MOTOR_KW, STANDARD_PIPE_DN_MM, autoConfigurePumpFromSpecs } from './autoConfigurator.js';
+export {
+  PIPE_MATERIALS,
+  STAGING_MODES,
+  createDefaultPipingInput,
+  darcyFrictionFactor,
+  evalPipingLossAtFlow,
+  solvePipingNetwork,
+  buildReactorCoupledSpecs,
+} from './pipingNetwork.js';
+export {
+  createDefaultLccInput,
+  computePumpLifecycleCost,
+} from './lifecycleCost.js';
+export {
+  buildGlbArrayBuffer,
+  exportConfiguredGlb,
+  exportPumpSpecJson,
+  openPrintableDatasheet,
+  encodeConfigToQueryParams,
+  decodeConfigFromQueryParams,
+} from './exportPack.js';
 
 import { evaluateStreamFastPath } from '../thermo/tsFastPath.js';
 import { getBakedDwsimRef, computeThermoParity } from '../thermo/dwsimSync.js';

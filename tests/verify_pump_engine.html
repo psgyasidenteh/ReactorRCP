@@ -16,7 +16,20 @@
     toSI,
     WIZARD_PRESETS,
     autoConfigurePumpFromSpecs,
+    PIPE_MATERIALS,
+    STAGING_MODES,
+    createDefaultPipingInput,
+    darcyFrictionFactor,
+    evalPipingLossAtFlow,
+    solvePipingNetwork,
+    buildReactorCoupledSpecs,
+    createDefaultLccInput,
+    computePumpLifecycleCost,
+    buildGlbArrayBuffer,
+    encodeConfigToQueryParams,
+    decodeConfigFromQueryParams,
   } from '../viewer/engine/pump/index.js';
+  import * as THREE from '../viewer/vendor/three.module.min.js';
 
   const results = [];
   const check = (name, ok, detail = '') => {
@@ -122,6 +135,74 @@
     check('Wizard dense CO2 selects BB5 compressible >= 4 stg & >= 75 kW', co2Custom.input.regime === 'compressible-liquid' && co2Custom.input.stages >= 4 && co2Custom.input.motorRatedW >= 75000, `stages=${co2Custom.input.stages}, motor=${co2Custom.input.motorRatedW/1000} kW`);
     const slCustom = autoConfigurePumpFromSpecs(WIZARD_PRESETS.slurry_mining, { recipesData });
     check('Wizard slurry selects slurry regime & Plan 31/32', slCustom.input.regime === 'slurry' && slCustom.result.mech.seal.api682Plan.includes('31'), `regime=${slCustom.input.regime}, plan=${slCustom.result.mech.seal.api682Plan}`);
+
+    // 8. Plant Piping Network, Staging, Cavitation & Reactor Coupling (Phase 1A/2)
+    check('Darcy laminar exact 64/Re', near(darcyFrictionFactor(1000, 0.001), 0.064, 1e-6), `f=${darcyFrictionFactor(1000, 0.001)}`);
+    const fTurb = darcyFrictionFactor(100000, 0.0003);
+    check('Darcy turbulent Swamee-Jain in [0.018, 0.022]', fTurb >= 0.018 && fTurb <= 0.022, `f=${fTurb.toFixed(5)}`);
+
+    const pBase = solvePipingNetwork(createDefaultPipingInput({ stagingMode: 'single' }), baseInp, rBase.stream, rBase);
+    const pLift = solvePipingNetwork(createDefaultPipingInput({ stagingMode: 'single', suctionStaticHeadM: -4.0 }), baseInp, rBase.stream, rBase);
+    check('Suction lift lowers plantNpshaM', pLift.plantNpshaM < pBase.plantNpshaM - 5.0, `base=${pBase.plantNpshaM.toFixed(2)}m, lift=${pLift.plantNpshaM.toFixed(2)}m`);
+
+    const pThrottle = solvePipingNetwork(createDefaultPipingInput({ controlMode: 'throttle_valve', controlValveOpenPct: 45 }), baseInp, rBase.stream, rBase);
+    check('Throttle valve adds hValveLossM > 0', pThrottle.hValveLossM > 0.5, `hValve=${pThrottle.hValveLossM.toFixed(2)}m`);
+
+    const pPar = solvePipingNetwork(createDefaultPipingInput({ stagingMode: 'parallel_2' }), baseInp, rBase.stream, rBase);
+    const pSer = solvePipingNetwork(createDefaultPipingInput({ stagingMode: 'series_2' }), baseInp, rBase.stream, rBase);
+    const interpCurve = (arr, qTarget, key) => {
+      for (let i = 1; i < arr.length; i++) {
+        if (arr[i].qM3h >= qTarget) {
+          const t = (qTarget - arr[i - 1].qM3h) / Math.max(1e-9, arr[i].qM3h - arr[i - 1].qM3h);
+          return arr[i - 1][key] + t * (arr[i][key] - arr[i - 1][key]);
+        }
+      }
+      return arr[arr.length - 1][key];
+    };
+    const qSample = pBase.compositeCurvePts[10].qM3h;
+    const hSingleSample = pBase.compositeCurvePts[10].hPumpM;
+    const hParAt2Q = interpCurve(pPar.compositeCurvePts, 2 * qSample, 'hPumpM');
+    check('parallel_2 doubles flow capacity (H_par(2Q)=H_1(Q)) vs single', near(hParAt2Q, hSingleSample, 0.01) && pPar.operatingPoint.qOpTotalM3h > pBase.operatingPoint.qOpTotalM3h, `H_par(${(2 * qSample).toFixed(1)})=${hParAt2Q.toFixed(2)} vs H_1(${qSample.toFixed(1)})=${hSingleSample.toFixed(2)}, qOp ${pPar.operatingPoint.qOpTotalM3h.toFixed(1)}>${pBase.operatingPoint.qOpTotalM3h.toFixed(1)}`);
+    check('series_2 doubles shutoff head vs single', near(pSer.compositeCurvePts[0].hPumpM, pBase.compositeCurvePts[0].hPumpM * 2, 1e-4), `hSer=${pSer.compositeCurvePts[0].hPumpM.toFixed(2)}, hBase=${pBase.compositeCurvePts[0].hPumpM.toFixed(2)}`);
+
+    if (pBase.operatingPoint.converged) {
+      const qOp = pBase.operatingPoint.qOpTotalM3h;
+      const hSysAtOp = interpCurve(pBase.systemCurvePts, qOp, 'hSysM');
+      const resid = Math.abs(pBase.operatingPoint.hOpM - hSysAtOp);
+      check('Operating point residual < 0.5 m', resid < 0.5, `resid=${resid.toFixed(3)} m`);
+    }
+
+    // Cavitation deep-link scenario (80°C water, P_src=0.85 bar, Z_s=-4.5 m)
+    const cavInp = createDefaultPumpInput({ fluidId: 'water', tempSuctionK: 353.15, suctionPressPa: 0.85e5 });
+    const rCav = runPumpDesign(cavInp, { recipesData });
+    const pCav = solvePipingNetwork(createDefaultPipingInput({ sourcePressBarAbs: 0.85, suctionStaticHeadM: -4.5 }), cavInp, rCav.stream, rCav);
+    check('Cavitate preset forces negative NPSHa & margin', pCav.plantNpshaM < 0 && pCav.npshMarginM < 0, `NPSHa=${pCav.plantNpshaM.toFixed(2)}m, margin=${pCav.npshMarginM.toFixed(2)}m`);
+
+    // Reactor Coupling: OPX_BE_2500 + acetic_anhydride_hydrolysis
+    const catalogData = await (await fetch('../catalog.json')).json();
+    const rxr2500 = catalogData.models.find((m) => m.model_id === 'OPX_BE_2500');
+    const aceticRec = recipesData.reactor_recipes.find((r) => r.recipe_id === 'acetic_anhydride_hydrolysis');
+    const coupled = buildReactorCoupledSpecs({ reactorSpec: rxr2500, recipe: aceticRec, chargeTimeMin: 20 });
+    check('buildReactorCoupledSpecs yields positive Q, P, Z', coupled.wizardSpecs.flowM3h > 0 && coupled.pipingOverrides.destPressBarAbs > 0 && coupled.pipingOverrides.dischargeStaticElevM > 0, `Q=${coupled.wizardSpecs.flowM3h} m3/h, P=${coupled.pipingOverrides.destPressBarAbs} bar, Z=${coupled.pipingOverrides.dischargeStaticElevM} m`);
+
+    // 9. 15-Year Lifecycle Cost & VFD Savings
+    const lcc = computePumpLifecycleCost(rBase, pBase, createDefaultLccInput());
+    check('LCC positive, energyPct > 40%, VFD saves energy w/ payback > 0', lcc.totalLccUsd > 0 && lcc.energyPct > 40 && lcc.annualEnergySavingsKwh > 0 && lcc.vfdPaybackMonths > 0, `LCC=$${Math.round(lcc.totalLccUsd)}, energy=${lcc.energyPct.toFixed(1)}%, save=${Math.round(lcc.annualEnergySavingsKwh)} kWh, pb=${lcc.vfdPaybackMonths.toFixed(1)} mo`);
+
+    // 10. Export Pack: GLB Binary Header & Shareable URL Round-Trip
+    const testGroup = new THREE.Group();
+    const testBox = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x6b2482, metalness: 0.4, roughness: 0.35 }));
+    testGroup.add(testBox);
+    const glbBuf = buildGlbArrayBuffer(THREE, testGroup);
+    const dv = new DataView(glbBuf);
+    const glbMagic = dv.getUint32(0, true);
+    const glbVersion = dv.getUint32(4, true);
+    const glbLength = dv.getUint32(8, true);
+    check('buildGlbArrayBuffer valid glTF 2.0 binary header', glbMagic === 0x46546C67 && glbVersion === 2 && glbLength === glbBuf.byteLength, `magic=0x${glbMagic.toString(16)}, ver=${glbVersion}, len=${glbLength}`);
+
+    const encSp = encodeConfigToQueryParams(baseInp, createDefaultPipingInput({ stagingMode: 'parallel_2', controlMode: 'throttle_valve', controlValveOpenPct: 60 }));
+    const decCfg = decodeConfigFromQueryParams(encSp);
+    check('Shareable URL query round-trip preserves staging & cv%', decCfg && decCfg.pipingOverrides.stagingMode === 'parallel_2' && decCfg.pipingOverrides.controlValveOpenPct === 60, `staging=${decCfg?.pipingOverrides?.stagingMode}, cv=${decCfg?.pipingOverrides?.controlValveOpenPct}`);
 
     const failed = results.filter((r) => !r.ok);
     const lines = results.map((r) => `${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`);
