@@ -14,6 +14,8 @@
     flashPH,
     FLUID_LIBRARY,
     toSI,
+    WIZARD_PRESETS,
+    autoConfigurePumpFromSpecs,
   } from '../viewer/engine/pump/index.js';
 
   const results = [];
@@ -101,6 +103,25 @@
         check(`DWSIM parity ${pf.fluid_id} @ ${pt.T_C}C`, dRho <= 2.5 && dPv <= 8.0, `dRho=${dRho.toFixed(2)}%, dPv=${dPv.toFixed(2)}%`);
       }
     }
+
+    // 7. Guided Wizard Auto-Configurator (all 5 presets + custom edge cases)
+    for (const [pid, preset] of Object.entries(WIZARD_PRESETS)) {
+      const cfg = autoConfigurePumpFromSpecs(preset, { recipesData });
+      const { input, result, decisions, cadChanges } = cfg;
+      const driverMargin = input.motorRatedW / Math.max(1, result.regime.governingPowerW);
+      const deflOk = result.mech.shaft.ySealMm <= result.mech.standard.maxShaftDeflectionMm + 1e-6;
+      check(`Wizard preset ${pid} driver >= 1.15x`, driverMargin >= 1.15, `margin=${driverMargin.toFixed(2)}x, motor=${input.motorRatedW/1000} kW`);
+      check(`Wizard preset ${pid} deflection <= limit`, deflOk, `y=${result.mech.shaft.ySealMm.toFixed(3)} vs ${result.mech.standard.maxShaftDeflectionMm} mm`);
+      check(`Wizard preset ${pid} has rationale & CAD changes`, decisions.length >= 3 && cadChanges.length >= 3, `dec=${decisions.length}, cad=${cadChanges.length}`);
+    }
+    const hhCustom = autoConfigurePumpFromSpecs({ fluidId: 'toluene', flowM3h: 40, dutyMode: 'head', requiredHeadM: 220, suctionBarAbs: 3.0, tempC: 50, standard: 'API_610_12E', preferredRegime: 'auto' }, { recipesData });
+    check('Wizard high-head 220m selects multistage BB (>=5 stg)', hhCustom.input.regime === 'multistage-bb' && hhCustom.input.stages >= 5, `regime=${hhCustom.input.regime}, stages=${hhCustom.input.stages}`);
+    const toxCustom = autoConfigurePumpFromSpecs({ fluidId: 'methanol', flowM3h: 25, requiredHeadM: 35, zeroLeakage: true, hazardClass: 'toxic', preferredRegime: 'auto' }, { recipesData });
+    check('Wizard zero-leakage toxic selects API 685 sealless', toxCustom.input.regime === 'vertical-sealless' && toxCustom.input.standard === 'API_685', `regime=${toxCustom.input.regime}, std=${toxCustom.input.standard}`);
+    const co2Custom = autoConfigurePumpFromSpecs(WIZARD_PRESETS.dense_co2, { recipesData });
+    check('Wizard dense CO2 selects BB5 compressible >= 4 stg & >= 75 kW', co2Custom.input.regime === 'compressible-liquid' && co2Custom.input.stages >= 4 && co2Custom.input.motorRatedW >= 75000, `stages=${co2Custom.input.stages}, motor=${co2Custom.input.motorRatedW/1000} kW`);
+    const slCustom = autoConfigurePumpFromSpecs(WIZARD_PRESETS.slurry_mining, { recipesData });
+    check('Wizard slurry selects slurry regime & Plan 31/32', slCustom.input.regime === 'slurry' && slCustom.result.mech.seal.api682Plan.includes('31'), `regime=${slCustom.input.regime}, plan=${slCustom.result.mech.seal.api682Plan}`);
 
     const failed = results.filter((r) => !r.ok);
     const lines = results.map((r) => `${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`);

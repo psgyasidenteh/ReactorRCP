@@ -1296,6 +1296,303 @@
     }
     .kpi-sum-pill.warn { background: rgba(217, 119, 6, 0.13); color: var(--warn); border-color: rgba(217, 119, 6, 0.4); }
     .kpi-sum-pill.fail { background: rgba(220, 38, 38, 0.13); color: #b91c1c; border-color: rgba(220, 38, 38, 0.42); }
+
+    /* Pump Specification Wizard Modal & Quick-Launch UI */
+    .wiz-launch-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 12px;
+      margin-bottom: 7px;
+      border-radius: 9999px;
+      border: 1px solid rgba(151, 143, 255, 0.72);
+      background: linear-gradient(135deg, #6b2482 0%, #431257 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11.2px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -7px rgba(89, 28, 109, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+      transition: transform 0.18s cubic-bezier(.2,.8,.2,1), filter 0.18s;
+    }
+    .wiz-launch-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .wiz-launch-btn:active { transform: scale(0.97); }
+    .pump-active-badge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(107, 36, 130, 0.08);
+      border: 1px solid rgba(107, 36, 130, 0.22);
+      border-radius: 9px;
+      padding: 4px 8px;
+      margin-bottom: 8px;
+    }
+    .hud-wiz-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(151, 143, 255, 0.68);
+      background: linear-gradient(135deg, rgba(107, 36, 130, 0.94) 0%, rgba(67, 18, 87, 0.96) 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -6px rgba(67, 18, 87, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      backdrop-filter: blur(12px);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.18s, filter 0.18s;
+    }
+    .hud-wiz-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    #config-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 62px;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 40;
+      max-width: min(620px, 90%);
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: rgba(28, 17, 46, 0.92);
+      color: #ffffff;
+      border: 1px solid rgba(151, 143, 255, 0.45);
+      box-shadow: 0 14px 32px -10px rgba(28, 17, 46, 0.55);
+      backdrop-filter: blur(14px);
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s, transform 0.28s cubic-bezier(.2,.8,.2,1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #config-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .wiz-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(24, 15, 38, 0.42);
+      backdrop-filter: blur(12px);
+    }
+    .wiz-backdrop.open { display: flex; }
+    .wiz-dialog {
+      width: min(980px, 100%);
+      max-height: min(92vh, 840px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 28px 70px -18px rgba(24, 15, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 1);
+      overflow: hidden;
+    }
+    .wiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 22px;
+      background: linear-gradient(135deg, rgba(107, 36, 130, 0.08) 0%, rgba(151, 143, 255, 0.12) 100%);
+      border-bottom: 1px solid rgba(89, 28, 109, 0.12);
+    }
+    .wiz-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #211036;
+      letter-spacing: -0.2px;
+    }
+    .wiz-header p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+    .wiz-head-actions { display: flex; align-items: center; gap: 10px; }
+    .wiz-close {
+      width: 32px; height: 32px;
+      border-radius: 9999px;
+      border: 1px solid rgba(89, 28, 109, 0.18);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wiz-close:hover { background: rgba(107, 36, 130, 0.10); }
+    .wiz-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 22px;
+      border-bottom: 1px solid rgba(89, 28, 109, 0.10);
+      background: rgba(248, 246, 255, 0.72);
+    }
+    .wiz-preset-btn {
+      padding: 6px 11px;
+      border-radius: 9999px;
+      border: 1px solid rgba(89, 28, 109, 0.20);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .wiz-preset-btn:hover { border-color: var(--accent); background: rgba(107, 36, 130, 0.06); }
+    .wiz-preset-btn.active {
+      background: linear-gradient(135deg, #6b2482 0%, #4d155f 100%);
+      color: #ffffff;
+      border-color: rgba(151, 143, 255, 0.65);
+    }
+    .wiz-body {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 18px;
+      padding: 16px 22px;
+      overflow-y: auto;
+    }
+    @media (max-width: 820px) {
+      .wiz-body { grid-template-columns: 1fr; }
+    }
+    .wiz-section-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      margin: 0 0 8px;
+    }
+    .wiz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px 11px;
+      margin-bottom: 12px;
+    }
+    .wiz-field label {
+      display: block;
+      font-size: 9.8px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .wiz-field select, .wiz-field input[type="number"] {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(89, 28, 109, 0.22);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    .wiz-field select:focus, .wiz-field input:focus { border-color: #6b2482; box-shadow: 0 0 0 3px rgba(107, 36, 130, 0.12); }
+    .wiz-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 4px 0 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .wiz-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .wiz-preview-card {
+      border-radius: 16px;
+      padding: 14px 15px;
+      background: linear-gradient(160deg, rgba(247, 244, 255, 0.92) 0%, rgba(255, 255, 255, 0.96) 100%);
+      border: 1px solid rgba(89, 28, 109, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .wiz-topo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2b1342 0%, #591c6d 100%);
+      color: #ffffff;
+    }
+    .wiz-topo-banner .wt-title { font-size: 12.2px; font-weight: 800; }
+    .wiz-topo-banner .wt-sub { font-size: 9.5px; opacity: 0.85; }
+    .wiz-topo-banner .kpi-sum-pill { background: rgba(240, 253, 244, 0.96); color: #166534; border-color: transparent; flex-shrink: 0; }
+    .wiz-topo-banner .kpi-sum-pill.warn { background: rgba(254, 243, 199, 0.96); color: #92400e; }
+    .wiz-topo-banner .kpi-sum-pill.fail { background: rgba(254, 226, 226, 0.96); color: #991b1b; }
+    .wiz-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .wiz-kpi {
+      background: #ffffff;
+      border: 1px solid rgba(89, 28, 109, 0.14);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+    .wiz-kpi .wk-l { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .wiz-kpi .wk-v { font-size: 12.2px; font-weight: 800; color: #211036; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .wiz-kpi .wk-s { font-size: 9px; color: var(--muted); margin-top: 1px; }
+    .wiz-list-box {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(89, 28, 109, 0.12);
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+    .wiz-list-box ul { margin: 4px 0 0; padding-left: 16px; font-size: 10.2px; line-height: 1.45; color: var(--text); }
+    .wiz-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 22px;
+      border-top: 1px solid rgba(89, 28, 109, 0.12);
+      background: rgba(248, 246, 255, 0.82);
+    }
+    .wiz-footer-right { display: flex; gap: 8px; }
+    .wiz-btn-sec {
+      padding: 9px 14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(89, 28, 109, 0.22);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wiz-btn-sec:hover { background: rgba(107, 36, 130, 0.06); }
+    .wiz-btn-okay {
+      padding: 9px 20px;
+      border-radius: 9999px;
+      border: 1px solid rgba(151, 143, 255, 0.7);
+      background: linear-gradient(135deg, #6b2482 0%, #431257 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 9px 22px -7px rgba(89, 28, 109, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .wiz-btn-okay:hover { filter: brightness(1.08); transform: translateY(-1px); }
   </style>
   <script type="importmap">
     {
@@ -1378,6 +1675,13 @@
 
       <!-- Pump Hydraulic Mode -->
       <div id="dwsim-pump-panel" style="display:none;">
+        <button type="button" class="wiz-launch-btn" id="btn-open-wizard">
+          <span>⚙ Launch Pump Specification Wizard</span>
+        </button>
+        <div class="pump-active-badge" id="pump-active-badge">
+          <span id="pab-config">1-Stg OH · DN80×DN50</span>
+          <span id="pab-motor">7.5 kW · Plan 11</span>
+        </div>
         <div class="sub-label" style="margin-top:0;">Pump Regime (5-Solver Workbench)</div>
         <div class="regime-grid" id="pump-regime-grid"></div>
 
@@ -1596,8 +1900,10 @@
         <span class="dot" id="status-dot"></span>
         <span id="status-text">Initializing 3D Studio...</span>
       </div>
+      <button type="button" class="hud-wiz-btn" id="btn-hud-wizard" style="display:none;">⚙ Configure Pump</button>
       <div class="hud-help">Hover Parts: Inspect · Drag: Orbit · Right-Drag: Pan · Scroll: Zoom</div>
     </div>
+    <div id="config-toast" role="status" aria-live="polite"></div>
     <div class="hud-telemetry" id="hud-telemetry" style="display:none;"></div>
   </main>
 
@@ -1646,6 +1952,173 @@
     </div>
   </aside>
 
+  <!-- Guided Pump Specification & 3D Auto-Configuration Wizard -->
+  <div id="pump-wizard-modal" class="wiz-backdrop" role="dialog" aria-modal="true" aria-labelledby="wiz-title">
+    <div class="wiz-dialog">
+      <div class="wiz-header">
+        <div>
+          <h2 id="wiz-title">Pump Specification &amp; 3D Auto-Configuration Wizard</h2>
+          <p>Enter your process duty specifications — ReactorRCP sizes the hydraulics, motor, shaft, seals &amp; morphs the 3D CAD assembly.</p>
+        </div>
+        <div class="wiz-head-actions">
+          <div class="unit-toggle" role="group" aria-label="Wizard Unit System">
+            <button type="button" id="wiz-unit-si" class="active">SI</button>
+            <button type="button" id="wiz-unit-us">US</button>
+          </div>
+          <button type="button" class="wiz-close" id="btn-wiz-close" aria-label="Close Wizard">×</button>
+        </div>
+      </div>
+
+      <div class="wiz-presets" id="wiz-presets-bar"></div>
+
+      <div class="wiz-body">
+        <div>
+          <h3 class="wiz-section-title">1. Process Fluid &amp; Hydraulic Duty</h3>
+          <div class="wiz-grid">
+            <div class="wiz-field">
+              <label for="wiz-fluid">Process Fluid</label>
+              <select id="wiz-fluid"></select>
+            </div>
+            <div class="wiz-field">
+              <label for="wiz-duty-mode">Duty Input Mode</label>
+              <select id="wiz-duty-mode">
+                <option value="head">Total Dynamic Head (H)</option>
+                <option value="pressure">Target Discharge Press. (P₂)</option>
+              </select>
+            </div>
+            <div class="wiz-field">
+              <label for="wiz-flow" id="lbl-wiz-flow">Rated Flow Q (m³/h)</label>
+              <input type="number" id="wiz-flow" min="4" max="200" step="1" value="36" />
+            </div>
+            <div class="wiz-field" id="wiz-head-wrap">
+              <label for="wiz-head" id="lbl-wiz-head">Required Head H (m)</label>
+              <input type="number" id="wiz-head" min="8" max="600" step="1" value="36" />
+            </div>
+            <div class="wiz-field" id="wiz-p2-wrap" style="display:none;">
+              <label for="wiz-p2" id="lbl-wiz-p2">Target P₂ (bar abs)</label>
+              <input type="number" id="wiz-p2" min="2" max="220" step="1" value="135" />
+            </div>
+            <div class="wiz-field">
+              <label for="wiz-p1" id="lbl-wiz-p1">Suction Press. P₁ (bar abs)</label>
+              <input type="number" id="wiz-p1" min="0.8" max="110" step="0.1" value="1.5" />
+            </div>
+            <div class="wiz-field">
+              <label for="wiz-t1" id="lbl-wiz-t1">Suction Temp. T₁ (°C)</label>
+              <input type="number" id="wiz-t1" min="-10" max="180" step="1" value="25" />
+            </div>
+          </div>
+
+          <h3 class="wiz-section-title">2. Service, Standard &amp; Constraints</h3>
+          <div class="wiz-grid">
+            <div class="wiz-field">
+              <label for="wiz-standard">Governing Standard</label>
+              <select id="wiz-standard"></select>
+            </div>
+            <div class="wiz-field">
+              <label for="wiz-regime">Pump Topology</label>
+              <select id="wiz-regime">
+                <option value="auto">Auto-Select Optimal</option>
+                <option value="chemical-oh">Single-Stage Chemical (OH)</option>
+                <option value="multistage-bb">Multistage Barrel / BB</option>
+                <option value="vertical-sealless">Sealless Mag-Drive (VS/API 685)</option>
+                <option value="slurry">Abrasive Slurry (HI 12.1–12.6)</option>
+                <option value="compressible-liquid">Compressible Liquid (BB5 CO₂)</option>
+              </select>
+            </div>
+            <div class="wiz-field">
+              <label for="wiz-hazard">Fluid Hazard Class</label>
+              <select id="wiz-hazard">
+                <option value="benign">Benign / Utility</option>
+                <option value="flammable">Flammable / Hydrocarbon</option>
+                <option value="toxic">Toxic / Lethal</option>
+                <option value="crystallizing">Crystallizing / Solidifying</option>
+              </select>
+            </div>
+            <div class="wiz-field">
+              <label for="wiz-speed">Drive Speed (RPM)</label>
+              <select id="wiz-speed">
+                <option value="auto">Auto-Select Optimal</option>
+                <option value="1750">1750 RPM (4-pole / Low Wear)</option>
+                <option value="2950">2950 RPM (50 Hz 2-pole)</option>
+                <option value="3500">3500 RPM (60 Hz 2-pole)</option>
+              </select>
+            </div>
+            <div class="wiz-field">
+              <label for="wiz-gvf">Entrained Gas (% vol)</label>
+              <input type="number" id="wiz-gvf" min="0" max="15" step="0.5" value="0" />
+            </div>
+            <div class="wiz-field" id="wiz-shell-wrap" style="display:none;">
+              <label for="wiz-shell">Containment Shroud</label>
+              <select id="wiz-shell">
+                <option value="Alloy C-276">Hastelloy C-276 (9.5% eddy)</option>
+                <option value="Titanium">Titanium Gr. 5 (6.5% eddy)</option>
+                <option value="Ceramic/CFRP">Ceramic / CFRP (0.5% eddy)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="wiz-checks">
+            <label><input type="checkbox" id="wiz-zero-leak" /> Zero-Leakage Sealless (Mag-Drive)</label>
+            <label><input type="checkbox" id="wiz-solids" /> Suspended Solids / Slurry Duty</label>
+          </div>
+
+          <div class="wiz-grid" id="wiz-slurry-wrap" style="display:none;">
+            <div class="wiz-field">
+              <label for="wiz-cw">Solids Conc. Cw (% wt)</label>
+              <input type="number" id="wiz-cw" min="5" max="65" step="5" value="25" />
+            </div>
+            <div class="wiz-field">
+              <label for="wiz-d50">Particle Size d₅₀ (μm)</label>
+              <input type="number" id="wiz-d50" min="30" max="2000" step="20" value="220" />
+            </div>
+            <div class="wiz-field">
+              <label for="wiz-abrasion">Abrasion Class</label>
+              <select id="wiz-abrasion">
+                <option value="1">1 — Mild (Rubber Liner)</option>
+                <option value="2" selected>2 — Moderate (Ni-Hard 4)</option>
+                <option value="3">3 — Severe (High-Chrome 27%)</option>
+              </select>
+            </div>
+            <div class="wiz-field">
+              <label for="wiz-ph">Fluid pH</label>
+              <input type="number" id="wiz-ph" min="1" max="14" step="0.5" value="7" />
+            </div>
+          </div>
+        </div>
+
+        <div class="wiz-preview-card">
+          <div class="wiz-topo-banner">
+            <div>
+              <div class="wt-title" id="wiz-prev-topo">Chemical OH · Single-Stage</div>
+              <div class="wt-sub" id="wiz-prev-std">ASME B73.1 · 3500 RPM</div>
+            </div>
+            <span class="kpi-sum-pill" id="wiz-prev-score">11/11 PASS</span>
+          </div>
+
+          <div class="wiz-kpi-grid" id="wiz-prev-kpis"></div>
+
+          <div class="wiz-list-box">
+            <div class="wiz-section-title" style="margin-bottom:2px;">3D CAD Modifications On Apply</div>
+            <ul id="wiz-prev-cad"></ul>
+          </div>
+
+          <div class="wiz-list-box">
+            <div class="wiz-section-title" style="margin-bottom:2px;">Engineering Sizing Rationale</div>
+            <ul id="wiz-prev-decisions"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="wiz-footer">
+        <button type="button" class="wiz-btn-sec" id="btn-wiz-reset">Reset to Baseline (EBARA TH 50-200)</button>
+        <div class="wiz-footer-right">
+          <button type="button" class="wiz-btn-sec" id="btn-wiz-cancel">Cancel</button>
+          <button type="button" class="wiz-btn-okay" id="btn-wiz-okay">Okay — Configure &amp; Build 3D Pump</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from './viewer/vendor/OrbitControls.js';
@@ -1661,7 +2134,13 @@
       syncPumpWithDwsim,
       toSI,
       fromSI,
+      WIZARD_PRESETS,
+      autoConfigurePumpFromSpecs,
     } from './viewer/engine/pump/index.js';
+    import {
+      capturePumpBaseline,
+      applyPump3DConfiguration,
+    } from './viewer/engine/pump/pump3dConfigurator.js';
 
     const host = document.getElementById('canvas-host');
     const labelsEl = document.getElementById('overlay-labels');
@@ -2077,7 +2556,7 @@
       pumpCfdVectors = null;
     }
 
-    function buildFluidMesh(spec) {
+    function buildFluidMesh(spec, morphMeta = null) {
       if (fluidMesh) {
         scene.remove(fluidMesh);
         fluidMesh.geometry.dispose();
@@ -2090,11 +2569,15 @@
       if (spec.equipment_type === 'centrifugal_pump') {
         pumpCfdGroup = new THREE.Group();
         pumpCfdCurves = [];
+        const extM = morphMeta ? (morphMeta.axialExt || 0) * 0.001 : 0;
+        const sCas = morphMeta ? (morphMeta.sCasing || 1) : 1;
+        const sDn1 = morphMeta ? (morphMeta.sDN1 || 1) : 1;
+        const sDn2 = morphMeta ? (morphMeta.sDN2 || 1) : 1;
 
-        // 6 CFD streamlines matching the 6 impeller channels: DN1 suction -> backward-curved impeller swirl -> DN2 discharge jet
+        // 6 CFD streamlines matching impeller channels (scales with configured stages & flanges)
         for (let k = 0; k < PUMP_CFD_STREAMS; k++) {
           const basePhase = (k / PUMP_CFD_STREAMS) * Math.PI * 2;
-          const rEye = 0.015 + (k % 2) * 0.008;
+          const rEye = (0.015 + (k % 2) * 0.008) * sDn1;
           const pts = [];
           // 1. Laminar suction plume entering DN1 pipe (-0.255 m -> +0.075 m)
           for (let i = 0; i <= 5; i++) {
@@ -2104,21 +2587,23 @@
             const r = rEye * (1.0 - 0.18 * s);
             pts.push(new THREE.Vector3(x, 0.16 + Math.sin(th) * r, Math.cos(th) * r));
           }
-          // 2. Impeller eye radial flare & volute spiral acceleration (X ~ 0.095, R: 0.024 -> 0.104 m)
+          // 2. Impeller eye radial flare & volute/multistage spiral acceleration
           for (let i = 1; i <= 6; i++) {
             const s = i / 6;
-            const x = 0.075 + Math.sin(s * Math.PI * 0.5) * 0.028;
-            const r = 0.022 + Math.pow(s, 0.88) * 0.082;
+            const x = 0.075 + s * extM * 0.55 + Math.sin(s * Math.PI * 0.5) * 0.028;
+            const r = (0.022 + Math.pow(s, 0.88) * 0.082) * sCas;
             const th = basePhase + 0.45 - s * Math.PI * 1.15;
             pts.push(new THREE.Vector3(x, 0.16 + Math.sin(th) * r, Math.cos(th) * r));
           }
-          // 3. Tangential throat capture & vertical DN2 discharge jet (X = 0.100, Y = 0.255 -> 0.565 m)
-          const rDisch = 0.008 + (k % 3) * 0.0045;
+          // 3. Tangential throat capture & vertical DN2 discharge jet
+          const rDisch = (0.008 + (k % 3) * 0.0045) * sDn2;
           const angDisch = (k / PUMP_CFD_STREAMS) * Math.PI * 2;
-          pts.push(new THREE.Vector3(0.100 + Math.cos(angDisch) * 0.018, 0.268, Math.sin(angDisch) * 0.018));
+          const dischTopY = 0.565 + (sCas - 1) * 0.20;
+          const throatY = 0.268 + (sCas - 1) * 0.10;
+          pts.push(new THREE.Vector3(0.100 + Math.cos(angDisch) * 0.018 * sDn2, throatY, Math.sin(angDisch) * 0.018 * sDn2));
           for (let i = 1; i <= 4; i++) {
             const s = i / 4;
-            const y = 0.30 + s * 0.265;
+            const y = (throatY + 0.032) + s * (dischTopY - (throatY + 0.032));
             const twist = angDisch + s * 0.9;
             pts.push(new THREE.Vector3(0.100 + Math.cos(twist) * rDisch, y, Math.sin(twist) * rDisch));
           }
@@ -2534,13 +3019,14 @@
           }
         });
         labelsEl.appendChild(el);
-        pins.push({ el, pos: new THREE.Vector3(x, y, z), tag, title, specText });
+        pins.push({ el, pos: new THREE.Vector3(x, y, z), basePos: new THREE.Vector3(x, y, z), tag, title, specText });
       };
 
       if (Array.isArray(spec.pins_cad_mm) && spec.pins_cad_mm.length) {
         for (const p of spec.pins_cad_mm) {
           const [cx, cy, cz] = p.cad_mm;
           addPin(p.tag, p.title, p.spec, cx * 0.001, cz * 0.001, -cy * 0.001);
+          pins[pins.length - 1].cad_mm = [cx, cy, cz];
         }
         return;
       }
@@ -2685,7 +3171,7 @@
           if (child.isMesh && child.material) {
             child.material.clippingPlanes = [clipPlane];
             const isShell = isPump
-              ? PUMP_SHELL_NAMES.has(name)
+              ? (PUMP_SHELL_NAMES.has(name) || Boolean(child.userData?.isShell))
               : (
                 name === '08_Heating_Cooling_Jacket' ||
                 name === '08_Half_Coil_Jacket' ||
@@ -2781,6 +3267,8 @@
       if (scBtn) {
         scBtn.style.display = (spec.available_exports && spec.available_exports.sc) ? 'flex' : 'none';
       }
+      const hudWizBtn = document.getElementById('btn-hud-wizard');
+      if (hudWizBtn) hudWizBtn.style.display = isPump ? 'inline-flex' : 'none';
     }
 
     async function loadModel(modelId) {
@@ -2912,6 +3400,7 @@
         }
       });
       scene.add(reactorRoot);
+      if (isPump) capturePumpBaseline(reactorRoot, namedNodes);
       computeExplodeTargets(reactorRoot, spec);
       updateGridAndFraming(spec);
       updateClipFromSlider();
@@ -3235,6 +3724,11 @@
             return;
           }
         }
+        const partInfo = hits[0].object.userData?.partInfo || hits[0].object.parent?.userData?.partInfo;
+        if (partInfo) {
+          showCallout(partInfo.tag, partInfo.title, partInfo.spec, e.clientX, e.clientY);
+          return;
+        }
         const partName = hits[0].object.name || hits[0].object.parent?.name || '';
         const info = describePartName(partName, activeSpec);
         if (info) {
@@ -3330,7 +3824,104 @@
       pumpInput: createDefaultPumpInput(),
       livePumpOverride: null,
       lastPumpResult: null,
+      lastPumpMorphMeta: null,
     };
+
+    let configToastTimer = null;
+    function showConfigToast(msg) {
+      const el = document.getElementById('config-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(configToastTimer);
+      configToastTimer = setTimeout(() => el.classList.remove('show'), 4600);
+    }
+
+    function updatePumpPinsForMorph(meta) {
+      if (!meta || !pins.length) return;
+      const { axialExt, sCasing, sDN1, sDN2, motorScaleX, motorScaleRad } = meta;
+      for (const p of pins) {
+        if (!p.cad_mm) continue;
+        const [cx, cy, cz] = p.cad_mm;
+        let nx = cx, ny = cy, nz = cz;
+        if (p.tag.startsWith('PI-101')) {
+          nz = 160 + (cz - 160) * sDN1;
+        } else if (p.tag.startsWith('PI-102')) {
+          ny = cy * sDN2;
+          nz = 363.2 + (cz - 363.2) + (sCasing - 1) * 200;
+        } else if (p.tag.startsWith('VOLUTE') || p.tag.startsWith('IMPELLER')) {
+          ny = cy * sCasing;
+          nz = 160 + (cz - 160) * sCasing;
+        } else if (p.tag.startsWith('SEAL')) {
+          nx = cx + axialExt;
+        } else if (p.tag.startsWith('SHAFT')) {
+          nx = cx + axialExt * 0.6;
+        } else if (p.tag.startsWith('GREASE') || p.tag.startsWith('MOTOR')) {
+          nx = 306 + (cx - 306) * motorScaleX + axialExt;
+          ny = cy * motorScaleRad;
+          nz = 160 + (cz - 160) * motorScaleRad;
+        }
+        p.pos.set(nx * 0.001, nz * 0.001, -ny * 0.001);
+      }
+    }
+
+    function refreshPumpDatasheetFromConfig(spec, res, meta) {
+      const inp = res.input;
+      const u = inp.unitSystem;
+      const dn1 = Math.round(inp.suctionPipeIdM * 1000);
+      const dn2 = Math.round(inp.dischargePipeIdM * 1000);
+      const d2Mm = Math.round(inp.impellerDiaM * 1000);
+      const motorKw = (inp.motorRatedW / 1000).toFixed(1).replace(/\.0$/, '');
+      const motorHp = (inp.motorRatedW / 745.7).toFixed(1);
+      const isBaseline =
+        inp.regime === 'chemical-oh' &&
+        inp.stages === 1 &&
+        Math.abs(d2Mm - 200) <= 2 &&
+        dn1 === 80 &&
+        dn2 === 50 &&
+        Math.abs(inp.motorRatedW - 7500) <= 100;
+
+      const regLabel = PUMP_REGIMES[inp.regime].shortName;
+      const tagEl = document.getElementById('ds-eq-tag');
+      const titleEl = document.getElementById('ds-model-title');
+      const subEl = document.getElementById('ds-model-sub');
+      if (tagEl) tagEl.textContent = isBaseline ? `TAG: ${spec.model_id}` : `TAG: P-101 · ${regLabel.toUpperCase()}`;
+      if (titleEl) titleEl.textContent = isBaseline ? spec.display_name : `Configured ${regLabel} Pump (${inp.stages}-Stg)`;
+      if (subEl) subEl.textContent = `${res.mech.standard.label} · DN${dn1}×DN${dn2} · D₂=${d2Mm} mm · ${motorKw} kW (${motorHp} HP)`;
+
+      const pabCfg = document.getElementById('pab-config');
+      const pabMot = document.getElementById('pab-motor');
+      if (pabCfg) pabCfg.textContent = `${inp.stages}-Stg ${regLabel} · DN${dn1}×DN${dn2}`;
+      if (pabMot) pabMot.textContent = `${motorKw} kW · ${inp.regime === 'vertical-sealless' ? 'Mag-Drive' : res.mech.seal.api682Plan.split(' (')[0]}`;
+
+      const kpis = [
+        ['Nozzles (DN1 × DN2)', `DN${dn1} × DN${dn2} mm`],
+        ['Impeller / Stages', `Ø${d2Mm} mm × ${inp.stages} Stg (${inp.vaneCount}v)`],
+        ['Driver Motor Frame', `${motorKw} kW (${motorHp} HP) · ${inp.speedRpm} RPM`],
+        ['Overall Skid Length', `${Math.round((meta ? meta.skidEndX : 665) - 15)} mm`],
+      ];
+      document.getElementById('ds-kpi-grid').innerHTML = kpis
+        .map(([lbl, val]) => `<div class="kpi-box"><div class="kpi-label">${lbl}</div><div class="kpi-val">${val}</div></div>`)
+        .join('');
+
+      document.getElementById('specs-ratings-table').innerHTML = [
+        ['Governing Standard', res.mech.standard.label],
+        ['Topology / Arrangement', inp.doubleSuctionFirstStage ? `${regLabel} (Double-Suction 1st Stg)` : `${regLabel} (${inp.voluteType} volute)`],
+        ['Wet-End Metallurgy', inp.regime === 'slurry' ? (res.regime.slurry?.metallurgy || 'High-Chrome 27% Cr') : (inp.regime === 'compressible-liquid' ? 'Forged API 610 Alloy Steel' : 'ASTM A48 CL250 / 316L')],
+        ['Shaft Alloy & Diameter', `${inp.shaftMat} · Ø${Math.round(inp.shaftDiaSealM * 1000)} mm`],
+        ['Sealing / API 682 Plan', res.mech.seal.api682Plan],
+        ['Rated Duty Point', `${fmtUnit(inp.flowRatedM3S, 'flow', u)} @ ${fmtUnit(res.regime.headEffectiveM, 'head', u)}`],
+      ].map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('');
+
+      document.getElementById('specs-table').innerHTML = [
+        ['Suction / Discharge', `DN ${dn1} mm / DN ${dn2} mm`],
+        ['Impeller Outer Dia (D₂)', `${d2Mm} mm (${inp.vaneCount} vanes)`],
+        ['Stage Count / Extension', `${inp.stages} stage${inp.stages > 1 ? 's' : ''} (+${meta ? meta.axialExt : 0} mm axial)`],
+        ['Skid Length (L_skid)', `${Math.round((meta ? meta.skidEndX : 665) - 15)} mm`],
+        ['Shaft Dia @ Seal', `${Math.round(inp.shaftDiaSealM * 1000)} mm`],
+        ['Driver Frame Scale', `${meta ? meta.motorScaleX.toFixed(2) : '1.00'}× axial · ${motorKw} kW`],
+      ].map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('');
+    }
 
     function sliderToBatchL(val) {
       const t = Math.max(0, Math.min(100, Number(val))) / 100;
@@ -3634,6 +4225,41 @@
           p.specText = `ISO 281 L₁₀h = ${Math.round(mech.bearings.l10h).toLocaleString()} h · Oil ${mech.bearings.oilCst.toFixed(1)} cSt (VG${mech.bearings.oilIsoVg})`;
         } else if (p.tag.startsWith('MOTOR')) {
           p.specText = `Driver: ${fmtUnit(regime.governingPowerW, 'power', u)} / ${fmtUnit(inp.motorRatedW, 'power', u)} (${((regime.governingPowerW / inp.motorRatedW) * 100).toFixed(0)}%) @ ${inp.speedRpm} RPM`;
+        }
+      }
+
+      // Live Parametric 3D CAD Morphing & Procedural Engineering Hardware Sync
+      if (activeSpec && activeSpec.equipment_type === 'centrifugal_pump' && reactorRoot) {
+        const meta = applyPump3DConfiguration({
+          THREE,
+          reactorRoot,
+          namedNodes,
+          basePos,
+          rotatingPumpMeshes,
+          result: res,
+          clipPlane,
+          xray: state.xray,
+        });
+        dwsim.lastPumpMorphMeta = meta;
+        if (meta) {
+          for (const [ak, av] of Object.entries(meta.auxExplodeDeltas || {})) {
+            explodeTargets[ak] = av;
+          }
+          buildFluidMesh(activeSpec, meta);
+          updatePumpPinsForMorph(meta);
+          refreshPumpDatasheetFromConfig(activeSpec, res, meta);
+          applyVisualStates();
+
+          reactorRoot.updateMatrixWorld(true);
+          const mBox = new THREE.Box3().setFromObject(reactorRoot);
+          const mCenter = new THREE.Vector3();
+          const mSize = new THREE.Vector3();
+          mBox.getCenter(mCenter);
+          mBox.getSize(mSize);
+          grid.position.set(mCenter.x, mBox.min.y, mCenter.z);
+          currentClipCenterX = mCenter.x;
+          currentClipHalfW = mSize.x * 0.56;
+          renderer.shadowMap.needsUpdate = true;
         }
       }
     }
@@ -4056,7 +4682,243 @@
       document.getElementById('btn-live-pump').onclick = runLiveDwsimPumpSolve;
       document.getElementById('btn-dl-pump-dwxmz').onclick = triggerDwxmzDownload;
 
+      initPumpWizard();
       syncPumpControlsFromInput();
+    }
+
+    // =========================================================================
+    // Guided Pump Specification Wizard Controller
+    // =========================================================================
+    const wizState = {
+      unitSystem: 'SI',
+      activePresetId: 'chemical_transfer',
+      lastPreview: null,
+    };
+
+    function populateWizardFormFromSpecs(spec) {
+      const us = wizState.unitSystem === 'US';
+      document.getElementById('wiz-fluid').value = spec.fluidId || 'water';
+      document.getElementById('wiz-duty-mode').value = spec.dutyMode || 'head';
+      document.getElementById('wiz-flow').value = us ? (fromSI.m3sToGpm(toSI.m3hToM3s(spec.flowM3h || 36))).toFixed(0) : String(spec.flowM3h || 36);
+      document.getElementById('wiz-head').value = us ? (fromSI.mToFt(spec.requiredHeadM || 36)).toFixed(0) : String(spec.requiredHeadM || 36);
+      document.getElementById('wiz-p2').value = us ? (fromSI.paToPsi(toSI.barToPa(spec.dischargeTargetBarAbs || 135))).toFixed(0) : String(spec.dischargeTargetBarAbs || 135);
+      document.getElementById('wiz-p1').value = us ? (fromSI.paToPsi(toSI.barToPa(spec.suctionBarAbs || 1.5))).toFixed(1) : String(spec.suctionBarAbs || 1.5);
+      document.getElementById('wiz-t1').value = us ? (fromSI.kToF(toSI.cToK(spec.tempC ?? 25))).toFixed(0) : String(spec.tempC ?? 25);
+      document.getElementById('wiz-standard').value = spec.standard || 'ASME_B73_1';
+      document.getElementById('wiz-regime').value = spec.preferredRegime || 'auto';
+      document.getElementById('wiz-hazard').value = spec.hazardClass || 'benign';
+      document.getElementById('wiz-speed').value = spec.speedRpm ? String(spec.speedRpm) : 'auto';
+      document.getElementById('wiz-gvf').value = String(spec.gasVolumeFractionPct || 0);
+      document.getElementById('wiz-shell').value = spec.containmentShell || 'Alloy C-276';
+      document.getElementById('wiz-zero-leak').checked = Boolean(spec.zeroLeakage);
+      document.getElementById('wiz-solids').checked = Boolean(spec.hasSolids);
+      document.getElementById('wiz-cw').value = String(spec.cwPct || 25);
+      document.getElementById('wiz-d50').value = String(spec.d50Microns || 220);
+      document.getElementById('wiz-abrasion').value = String(spec.abrasionClass || 2);
+      document.getElementById('wiz-ph').value = String(spec.pH ?? 7);
+      syncWizardFieldVisibility();
+    }
+
+    function readSpecsFromWizardForm() {
+      const us = wizState.unitSystem === 'US';
+      const rawFlow = Number(document.getElementById('wiz-flow').value) || 36;
+      const rawHead = Number(document.getElementById('wiz-head').value) || 36;
+      const rawP2 = Number(document.getElementById('wiz-p2').value) || 135;
+      const rawP1 = Number(document.getElementById('wiz-p1').value) || 1.5;
+      const rawT1 = Number(document.getElementById('wiz-t1').value) || 25;
+      const spdVal = document.getElementById('wiz-speed').value;
+
+      return {
+        fluidId: document.getElementById('wiz-fluid').value,
+        dutyMode: document.getElementById('wiz-duty-mode').value,
+        flowM3h: us ? fromSI.m3sToM3h(toSI.gpmToM3s(rawFlow)) : rawFlow,
+        requiredHeadM: us ? toSI.ftToM(rawHead) : rawHead,
+        dischargeTargetBarAbs: us ? fromSI.paToBar(toSI.psiToPa(rawP2)) : rawP2,
+        suctionBarAbs: us ? fromSI.paToBar(toSI.psiToPa(rawP1)) : rawP1,
+        tempC: us ? fromSI.kToC(toSI.fToK(rawT1)) : rawT1,
+        standard: document.getElementById('wiz-standard').value,
+        preferredRegime: document.getElementById('wiz-regime').value,
+        hazardClass: document.getElementById('wiz-hazard').value,
+        speedRpm: spdVal === 'auto' ? 'auto' : Number(spdVal),
+        gasVolumeFractionPct: Number(document.getElementById('wiz-gvf').value) || 0,
+        containmentShell: document.getElementById('wiz-shell').value,
+        zeroLeakage: document.getElementById('wiz-zero-leak').checked,
+        hasSolids: document.getElementById('wiz-solids').checked,
+        cwPct: Number(document.getElementById('wiz-cw').value) || 25,
+        d50Microns: Number(document.getElementById('wiz-d50').value) || 220,
+        abrasionClass: Number(document.getElementById('wiz-abrasion').value) || 2,
+        pH: Number(document.getElementById('wiz-ph').value) || 7,
+        unitSystem: wizState.unitSystem,
+      };
+    }
+
+    function syncWizardFieldVisibility() {
+      const us = wizState.unitSystem === 'US';
+      const isPress = document.getElementById('wiz-duty-mode').value === 'pressure';
+      document.getElementById('wiz-head-wrap').style.display = isPress ? 'none' : 'block';
+      document.getElementById('wiz-p2-wrap').style.display = isPress ? 'block' : 'none';
+      const reg = document.getElementById('wiz-regime').value;
+      const isSealless = document.getElementById('wiz-zero-leak').checked || reg === 'vertical-sealless';
+      document.getElementById('wiz-shell-wrap').style.display = isSealless ? 'block' : 'none';
+      const fid = document.getElementById('wiz-fluid').value;
+      const hasSolids = document.getElementById('wiz-solids').checked || reg === 'slurry' || Boolean(FLUID_LIBRARY[fid]?.isSlurry);
+      document.getElementById('wiz-slurry-wrap').style.display = hasSolids ? 'grid' : 'none';
+
+      document.getElementById('lbl-wiz-flow').textContent = us ? 'Rated Flow Q (GPM)' : 'Rated Flow Q (m³/h)';
+      document.getElementById('lbl-wiz-head').textContent = us ? 'Required Head H (ft)' : 'Required Head H (m)';
+      document.getElementById('lbl-wiz-p2').textContent = us ? 'Target P₂ (psia)' : 'Target P₂ (bar abs)';
+      document.getElementById('lbl-wiz-p1').textContent = us ? 'Suction Press. P₁ (psia)' : 'Suction Press. P₁ (bar abs)';
+      document.getElementById('lbl-wiz-t1').textContent = us ? 'Suction Temp. T₁ (°F)' : 'Suction Temp. T₁ (°C)';
+      document.getElementById('wiz-unit-si').classList.toggle('active', !us);
+      document.getElementById('wiz-unit-us').classList.toggle('active', us);
+    }
+
+    function updateWizardPreview() {
+      syncWizardFieldVisibility();
+      const specs = readSpecsFromWizardForm();
+      const preview = autoConfigurePumpFromSpecs(specs, { recipesData: dwsim.data });
+      wizState.lastPreview = preview;
+      const { input, result, decisions, cadChanges } = preview;
+      const u = input.unitSystem;
+      const sum = result.mech.summary;
+
+      document.getElementById('wiz-prev-topo').textContent = `${PUMP_REGIMES[input.regime].shortName} · ${input.stages}-Stage`;
+      document.getElementById('wiz-prev-std').textContent = `${result.mech.standard.label} · ${input.speedRpm} RPM`;
+      const scEl = document.getElementById('wiz-prev-score');
+      scEl.className = `kpi-sum-pill ${sum.failCount > 0 ? 'fail' : (sum.warnCount > 0 ? 'warn' : '')}`;
+      scEl.textContent = sum.failCount > 0 ? `${sum.failCount} FAIL · ${sum.passCount}/${sum.totalActive}` : `${sum.passCount}/${sum.totalActive} PASS`;
+
+      const dn1 = Math.round(input.suctionPipeIdM * 1000);
+      const dn2 = Math.round(input.dischargePipeIdM * 1000);
+      const motorKw = (input.motorRatedW / 1000).toFixed(1).replace(/\.0$/, '');
+      document.getElementById('wiz-prev-kpis').innerHTML = `
+        <div class="wiz-kpi"><div class="wk-l">Stages &amp; Impeller</div><div class="wk-v">${input.stages} × Ø${Math.round(input.impellerDiaM * 1000)} mm</div><div class="wk-s">${input.vaneCount}-vane · ${input.voluteType} volute</div></div>
+        <div class="wiz-kpi"><div class="wk-l">Nozzles (DN1×DN2)</div><div class="wk-v">DN${dn1} × DN${dn2}</div><div class="wk-s">vs ${fmtUnit(result.hyd.vSuctionMS, 'velocity', u)} · vd ${fmtUnit(result.hyd.vDischargeMS, 'velocity', u)}</div></div>
+        <div class="wiz-kpi"><div class="wk-l">Driver Motor</div><div class="wk-v">${motorKw} kW (${(input.motorRatedW / 745.7).toFixed(1)} HP)</div><div class="wk-s">Load ${fmtUnit(result.regime.governingPowerW, 'power', u)} (${((result.regime.governingPowerW / input.motorRatedW) * 100).toFixed(0)}%)</div></div>
+        <div class="wiz-kpi"><div class="wk-l">Shaft &amp; Deflection</div><div class="wk-v">Ø${Math.round(input.shaftDiaSealM * 1000)} mm ${input.shaftMat}</div><div class="wk-s">y ${result.mech.shaft.ySealMm.toFixed(3)} mm · FoS ${result.mech.shaft.soderbergFoS.toFixed(1)}</div></div>
+        <div class="wiz-kpi"><div class="wk-l">Seal / Containment</div><div class="wk-v">${input.regime === 'vertical-sealless' ? input.containmentShell : result.mech.seal.api682Plan.split(' (')[0]}</div><div class="wk-s">${input.regime === 'vertical-sealless' ? `ΔT +${result.regime.deltaTMagC.toFixed(1)}°C` : input.sealFacePair}</div></div>
+        <div class="wiz-kpi"><div class="wk-l">NPSH Margin</div><div class="wk-v">${result.hyd.npshMarginM >= 0 ? '+' : ''}${fmtUnit(result.hyd.npshMarginM, 'head', u)}</div><div class="wk-s">Nss ${result.hyd.nssUS.toFixed(0)} US · ${result.hyd.operatingZone}</div></div>
+      `;
+      document.getElementById('wiz-prev-cad').innerHTML = cadChanges.map((c) => `<li>${c}</li>`).join('');
+      document.getElementById('wiz-prev-decisions').innerHTML = decisions.map((d) => `<li>${d}</li>`).join('');
+    }
+
+    function openPumpWizard() {
+      const modal = document.getElementById('pump-wizard-modal');
+      if (!modal) return;
+      modal.classList.add('open');
+      updateWizardPreview();
+    }
+
+    function closePumpWizard() {
+      const modal = document.getElementById('pump-wizard-modal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function applyConfiguredPump(preview, toastLabel = null) {
+      if (!preview) return;
+      dwsim.pumpInput = { ...preview.input };
+      dwsim.livePumpOverride = null;
+      syncPumpControlsFromInput();
+      computePumpSimulation();
+      if (activeSpec && activeSpec.equipment_type === 'centrifugal_pump') {
+        updateGridAndFraming(activeSpec);
+      }
+      const p = preview.input;
+      showConfigToast(
+        toastLabel ||
+        `Configured ${p.stages}-Stg ${PUMP_REGIMES[p.regime].shortName} · DN${Math.round(p.suctionPipeIdM * 1000)}×DN${Math.round(p.dischargePipeIdM * 1000)} · ${(p.motorRatedW / 1000).toFixed(1).replace(/\.0$/, '')} kW — 3D model updated`
+      );
+    }
+
+    function initPumpWizard() {
+      const flSel = document.getElementById('wiz-fluid');
+      flSel.innerHTML = Object.values(FLUID_LIBRARY).map((f) => `<option value="${f.id}">${f.name}</option>`).join('');
+      const stdSel = document.getElementById('wiz-standard');
+      stdSel.innerHTML = Object.values(GOVERNING_STANDARDS).map((s) => `<option value="${s.id}">${s.label}</option>`).join('');
+
+      const presetBar = document.getElementById('wiz-presets-bar');
+      presetBar.innerHTML = Object.values(WIZARD_PRESETS)
+        .map((p) => `<button type="button" class="wiz-preset-btn" data-preset="${p.id}" title="${p.shortDesc}">${p.label}</button>`)
+        .join('');
+      presetBar.querySelectorAll('.wiz-preset-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const pr = WIZARD_PRESETS[btn.dataset.preset];
+          if (!pr) return;
+          wizState.activePresetId = pr.id;
+          presetBar.querySelectorAll('.wiz-preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          populateWizardFormFromSpecs(pr);
+          updateWizardPreview();
+        };
+      });
+
+      populateWizardFormFromSpecs(WIZARD_PRESETS.chemical_transfer);
+      presetBar.querySelector('[data-preset="chemical_transfer"]')?.classList.add('active');
+
+      // Unit toggles inside wizard (convert displayed values cleanly)
+      const switchWizUnit = (target) => {
+        if (wizState.unitSystem === target) return;
+        const specs = readSpecsFromWizardForm();
+        wizState.unitSystem = target;
+        populateWizardFormFromSpecs(specs);
+        updateWizardPreview();
+      };
+      document.getElementById('wiz-unit-si').onclick = () => switchWizUnit('SI');
+      document.getElementById('wiz-unit-us').onclick = () => switchWizUnit('US');
+
+      // Fluid change auto-updates T1/P1 defaults & pressure mode for CO2
+      flSel.addEventListener('change', () => {
+        const fl = FLUID_LIBRARY[flSel.value];
+        if (fl) {
+          const us = wizState.unitSystem === 'US';
+          document.getElementById('wiz-t1').value = us ? fromSI.kToF(toSI.cToK(fl.defaultTempC)).toFixed(0) : String(fl.defaultTempC);
+          document.getElementById('wiz-p1').value = us ? fromSI.paToPsi(toSI.barToPa(fl.defaultSuctionBar)).toFixed(1) : String(fl.defaultSuctionBar);
+          if (fl.isCompressibleEOS) {
+            document.getElementById('wiz-duty-mode').value = 'pressure';
+            document.getElementById('wiz-p2').value = us ? fromSI.paToPsi(135e5).toFixed(0) : '135';
+          }
+          if (fl.isSlurry) {
+            document.getElementById('wiz-solids').checked = true;
+          }
+        }
+        updateWizardPreview();
+      });
+
+      // Live preview on any input/change inside wizard
+      const modal = document.getElementById('pump-wizard-modal');
+      modal.querySelectorAll('input, select').forEach((el) => {
+        if (el.id === 'wiz-fluid') return;
+        el.addEventListener('input', updateWizardPreview);
+        el.addEventListener('change', updateWizardPreview);
+      });
+
+      document.getElementById('btn-open-wizard').onclick = openPumpWizard;
+      document.getElementById('btn-hud-wizard').onclick = openPumpWizard;
+      document.getElementById('btn-wiz-close').onclick = closePumpWizard;
+      document.getElementById('btn-wiz-cancel').onclick = closePumpWizard;
+      modal.addEventListener('click', (e) => { if (e.target === modal) closePumpWizard(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closePumpWizard();
+      });
+
+      document.getElementById('btn-wiz-reset').onclick = () => {
+        wizState.unitSystem = 'SI';
+        populateWizardFormFromSpecs(WIZARD_PRESETS.chemical_transfer);
+        dwsim.pumpInput = createDefaultPumpInput();
+        dwsim.livePumpOverride = null;
+        syncPumpControlsFromInput();
+        computePumpSimulation();
+        if (activeSpec && activeSpec.equipment_type === 'centrifugal_pump') updateGridAndFraming(activeSpec);
+        updateWizardPreview();
+        closePumpWizard();
+        showConfigToast('Reset to baseline EBARA TH 50-200 (1-Stg OH · DN80×DN50 · 7.5 kW)');
+      };
+
+      document.getElementById('btn-wiz-okay').onclick = () => {
+        const preview = wizState.lastPreview || autoConfigurePumpFromSpecs(readSpecsFromWizardForm(), { recipesData: dwsim.data });
+        closePumpWizard();
+        applyConfiguredPump(preview);
+      };
     }
 
     (async function boot() {
@@ -4089,6 +4951,19 @@
         document.getElementById('val-explode').textContent = `${state.explodePct}%`;
       }
       await loadModel(initialId);
+      const qPreset = q.get('preset');
+      if (qPreset && WIZARD_PRESETS[qPreset] && activeSpec && activeSpec.equipment_type === 'centrifugal_pump') {
+        const pr = WIZARD_PRESETS[qPreset];
+        populateWizardFormFromSpecs(pr);
+        document.querySelectorAll('#wiz-presets-bar .wiz-preset-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.preset === qPreset);
+        });
+        const configured = autoConfigurePumpFromSpecs(pr, { recipesData: dwsim.data });
+        applyConfiguredPump(configured);
+      }
+      if (q.get('wizard') === '1' && activeSpec && activeSpec.equipment_type === 'centrifugal_pump') {
+        openPumpWizard();
+      }
       animate();
     })();
   </script>

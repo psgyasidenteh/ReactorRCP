@@ -15,6 +15,7 @@ export { FLUID_LIBRARY, evaluateStreamFastPath, solvePengRobinsonEOS, flashPS, f
 export { getBakedDwsimRef, computeThermoParity, syncPumpWithDwsim } from '../thermo/dwsimSync.js';
 export { computeHI967Correction } from './hi967Viscosity.js';
 export { solveHydraulics } from './hydraulics.js';
+export { WIZARD_PRESETS, STANDARD_MOTOR_KW, STANDARD_PIPE_DN_MM, autoConfigurePumpFromSpecs } from './autoConfigurator.js';
 
 import { evaluateStreamFastPath } from '../thermo/tsFastPath.js';
 import { getBakedDwsimRef, computeThermoParity } from '../thermo/dwsimSync.js';
