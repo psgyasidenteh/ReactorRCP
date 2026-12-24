@@ -14,53 +14,55 @@ function injectStyles() {
   st.id = 'cpick-styles';
   st.textContent = `
     .cpick { position: relative; width: 100%; font-family: inherit; }
-    .cpick-row { display: flex; gap: 5px; align-items: center; }
+    .cpick-row { display: flex; gap: 6px; align-items: center; }
     .cpick-input {
       flex: 1 1 0% !important; min-width: 0 !important; width: auto !important;
       padding: 6px 9px !important;
-      border-radius: 9px !important;
-      border: 1px solid rgba(89, 28, 109, 0.22);
-      background: rgba(255, 255, 255, 0.92);
-      color: #211036;
-      font-family: inherit; font-size: 10.6px; font-weight: 600;
+      border-radius: 8px !important;
+      border: 1px solid #e5e7eb;
+      background: #fafafa;
+      color: #18181b;
+      font-family: inherit; font-size: 11px; font-weight: 500;
       outline: none;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .cpick-input:focus { border-color: #6b2482; box-shadow: 0 0 0 2px rgba(107, 36, 130, 0.12); }
+    .cpick-input:focus { border-color: #18181b; background: #ffffff; }
     .cpick-cat {
       width: 112px !important; flex: 0 0 112px !important;
       padding: 6px 6px !important;
-      border-radius: 9px !important;
-      border: 1px solid rgba(89, 28, 109, 0.20);
-      background: rgba(248, 246, 255, 0.92);
-      color: #4d155f;
-      font-family: inherit; font-size: 9.8px; font-weight: 700;
+      border-radius: 8px !important;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: #18181b;
+      font-family: inherit; font-size: 10px; font-weight: 600;
     }
     .cpick-active {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       margin-top: 4px;
       padding: 4px 8px;
-      border-radius: 8px;
-      background: rgba(107, 36, 130, 0.06);
-      border: 1px solid rgba(107, 36, 130, 0.14);
-      font-size: 9.5px; color: #2d1b45; font-weight: 700;
+      border-radius: 6px;
+      background: #f4f4f5;
+      border: 1px solid #e5e7eb;
+      font-size: 10px; color: #18181b; font-weight: 600;
     }
     .cpick-active .cp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cpick-src {
       flex-shrink: 0;
       padding: 1px 6px; border-radius: 9999px;
-      font-size: 8px; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase;
-      background: rgba(8, 145, 178, 0.14); color: #0e7490;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 8.5px; font-weight: 600; letter-spacing: 0.2px; text-transform: uppercase;
+      background: rgba(198, 244, 50, 0.45); color: #141414;
     }
-    .cpick-src.core { background: rgba(107, 36, 130, 0.14); color: #591c6d; }
+    .cpick-src.core { background: #18181b; color: #c6f432; }
     .cpick-drop {
       display: none;
-      position: absolute; left: 0; right: 0; top: calc(100% + 2px);
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px);
       z-index: 1200;
       max-height: 230px; overflow-y: auto;
-      background: rgba(255, 255, 255, 0.98);
-      border: 1px solid rgba(89, 28, 109, 0.28);
-      border-radius: 12px;
-      box-shadow: 0 18px 36px -10px rgba(24, 15, 38, 0.32);
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.14);
       padding: 4px;
     }
     .cpick-drop.open { display: block; }
@@ -68,21 +70,22 @@ function injectStyles() {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       width: 100%; border: none; background: transparent;
       text-align: left; cursor: pointer; font-family: inherit;
-      padding: 6px 8px; border-radius: 8px;
-      color: #211036;
+      padding: 6px 8px; border-radius: 7px;
+      color: #18181b;
     }
-    .cpick-item:hover, .cpick-item.sel { background: rgba(107, 36, 130, 0.10); }
+    .cpick-item:hover, .cpick-item.sel { background: #f4f4f5; }
     .cpick-item .ci-main { min-width: 0; }
-    .cpick-item .ci-title { font-size: 10.6px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cpick-item .ci-sub { font-size: 8.8px; color: #6b647d; margin-top: 1px; }
+    .cpick-item .ci-title { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cpick-item .ci-sub { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9px; color: #71717a; margin-top: 1px; }
     .cpick-haz {
-      flex-shrink: 0; font-size: 7.5px; font-weight: 800; text-transform: uppercase;
+      flex-shrink: 0; font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 8px; font-weight: 600; text-transform: uppercase;
       padding: 1px 5px; border-radius: 9999px;
     }
-    .cpick-haz.toxic { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
-    .cpick-haz.flammable { background: rgba(217, 119, 6, 0.15); color: #b45309; }
-    .cpick-haz.crystallizing { background: rgba(14, 116, 144, 0.15); color: #0e7490; }
-    .cpick-empty { padding: 10px; font-size: 10px; color: #6b647d; text-align: center; }
+    .cpick-haz.toxic { background: #fee2e2; color: #b91c1c; }
+    .cpick-haz.flammable { background: #fef3c7; color: #b45309; }
+    .cpick-haz.crystallizing { background: #e0f2fe; color: #0369a1; }
+    .cpick-empty { padding: 10px; font-size: 10.5px; color: #71717a; text-align: center; }
   `;
   document.head.appendChild(st);
 }
