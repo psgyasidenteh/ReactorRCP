@@ -1,6 +1,6 @@
 /**
  * Interactive Process Engineering Diagrams & Stressed KPIs Workbench.
- * Zero-dependency ES module styled in Slightly Techie minimalism (#fafafa / #fff / #18181b / #c6f432 / #141414).
+ * Zero-dependency ES module styled in pure monochrome minimalism (#fafafa / #fff / #18181b / #141414).
  *
  * Exports:
  *   - createProcessDiagramsWorkbench(opts)
@@ -47,14 +47,14 @@ function injectStyles() {
       transition: border-color 0.14s, background 0.14s;
     }
     .pdw-btn:hover { border-color: #18181b; }
-    .pdw-btn.primary { background: #18181b; border-color: #18181b; color: #c6f432; }
+    .pdw-btn.primary { background: #18181b; border-color: #18181b; color: #ffffff; }
     .pdw-btn.active { background: #18181b; border-color: #18181b; color: #fff; }
     .pdw-sync-pill {
       display: inline-flex; align-items: center; gap: 5px;
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 9.5px; font-weight: 600;
       padding: 4px 8px; border-radius: 9999px;
-      background: rgba(198, 244, 50, 0.35); color: #141414;
+      background: #f4f4f5; color: #18181b; border: 1px solid #e5e7eb;
     }
     .pdw-sync-pill .sdot { width: 6px; height: 6px; border-radius: 50%; background: #15803d; }
 
@@ -65,28 +65,26 @@ function injectStyles() {
       border-radius: 12px; border: 1px solid #27272a;
     }
     .pdw-ktile {
-      background: #1c1c1f; border: 1px solid #2e2e32;
-      border-top: 3px solid #c6f432;
-      border-radius: 9px; padding: 9px 10px;
+      background: #1c1c1f; border: 1px solid #2a2a2e;
+      border-radius: 9px; padding: 10px 11px;
       display: flex; flex-direction: column; gap: 3px;
       min-width: 0;
     }
-    .pdw-ktile.ok { border-top-color: #c6f432; }
-    .pdw-ktile.warn { border-top-color: #f59e0b; background: #221d14; }
-    .pdw-ktile.fail { border-top-color: #ef4444; background: #261616; }
-    .pdw-ktile.info { border-top-color: #38bdf8; }
+    .pdw-ktile.warn { border-color: #4a3a1c; background: #211d16; }
+    .pdw-ktile.fail { border-color: #522525; background: #241717; }
     .pdw-kl {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 8.8px; font-weight: 600; text-transform: uppercase;
       letter-spacing: 0.05em; color: #a1a1aa;
-      display: flex; justify-content: space-between; gap: 4px;
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
     }
     .pdw-kb {
-      font-size: 8px; padding: 1px 5px; border-radius: 9999px; font-weight: 700;
-      background: rgba(198, 244, 50, 0.22); color: #c6f432;
+      font-size: 8px; padding: 1.5px 5px; border-radius: 5px; font-weight: 700;
+      white-space: nowrap; flex-shrink: 0;
+      background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46;
     }
-    .pdw-ktile.warn .pdw-kb { background: rgba(245, 158, 11, 0.25); color: #fbbf24; }
-    .pdw-ktile.fail .pdw-kb { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
+    .pdw-ktile.warn .pdw-kb { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .pdw-ktile.fail .pdw-kb { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
     .pdw-kv {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 16px; font-weight: 700; color: #ffffff;
@@ -97,10 +95,10 @@ function injectStyles() {
       font-size: 9px; color: #a1a1aa; line-height: 1.3;
     }
     .pdw-kbar {
-      height: 3px; border-radius: 9999px; background: #2e2e32; margin-top: 3px; overflow: hidden;
+      height: 2.5px; border-radius: 9999px; background: #2e2e32; margin-top: 3px; overflow: hidden;
     }
     .pdw-kbar > i {
-      display: block; height: 100%; background: #c6f432; border-radius: 9999px;
+      display: block; height: 100%; background: #e4e4e7; border-radius: 9999px;
     }
     .pdw-ktile.warn .pdw-kbar > i { background: #f59e0b; }
     .pdw-ktile.fail .pdw-kbar > i { background: #ef4444; }
@@ -117,8 +115,7 @@ function injectStyles() {
     .pdw-eyebrow {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 10px; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.08em; color: #18181b;
-      background: linear-gradient(transparent 56%, #c6f432 56%); padding: 0 3px;
+      letter-spacing: 0.08em; color: #52525b;
     }
     .pdw-chip-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .pdw-chip {
@@ -128,7 +125,7 @@ function injectStyles() {
       padding: 3px 8px; border-radius: 6px; cursor: pointer;
     }
     .pdw-chip:hover { border-color: #18181b; color: #18181b; }
-    .pdw-chip.active { background: #18181b; border-color: #18181b; color: #c6f432; }
+    .pdw-chip.active { background: #18181b; border-color: #18181b; color: #ffffff; }
 
     .pdw-svg-wrap {
       position: relative; width: 100%; background: #fafafa;
@@ -137,7 +134,7 @@ function injectStyles() {
     .pdw-svg-wrap svg { display: block; width: 100%; height: auto; max-height: 290px; margin: 0 auto; }
     .pdw-node { cursor: pointer; }
     .pdw-node:hover .pdw-node-ring { stroke: #18181b !important; stroke-width: 2.6px !important; }
-    .pdw-node.selected .pdw-node-ring { stroke: #18181b !important; stroke-width: 3px !important; filter: drop-shadow(0 0 4px rgba(198,244,50,0.9)); }
+    .pdw-node.selected .pdw-node-ring { stroke: #18181b !important; stroke-width: 3px !important; }
     .pdw-node.gate-hl .pdw-node-ring { stroke: #dc2626 !important; stroke-width: 3.2px !important; }
 
     /* Inline Node Editor Bar */
@@ -150,7 +147,7 @@ function injectStyles() {
     .pdw-editor.open { display: flex; }
     .pdw-ed-title {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 10.5px; font-weight: 700; color: #c6f432;
+      font-size: 10.5px; font-weight: 700; color: #ffffff;
     }
     .pdw-ed-fields { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pdw-ed-field {
@@ -164,7 +161,7 @@ function injectStyles() {
       width: 78px; outline: none;
     }
     .pdw-ed-field select { width: auto; }
-    .pdw-ed-field input:focus, .pdw-ed-field select:focus { border-color: #c6f432; }
+    .pdw-ed-field input:focus, .pdw-ed-field select:focus { border-color: #ffffff; }
 
     /* Live Crosshair Readout */
     .pdw-readout {
@@ -174,7 +171,7 @@ function injectStyles() {
       font-size: 10.5px; display: flex; align-items: center; justify-content: space-between;
       gap: 10px; flex-wrap: wrap;
     }
-    .pdw-readout strong { color: #c6f432; }
+    .pdw-readout strong { color: #ffffff; }
 
     .pdw-quick-bar {
       display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -230,7 +227,7 @@ function injectStyles() {
       background: #141414; color: #fff; border: 1px solid #27272a; border-radius: 8px;
       font-size: 10.5px; box-shadow: 0 12px 26px rgba(0,0,0,0.25);
     }
-    .pdw-tip b { display: block; color: #c6f432; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; margin-bottom: 2px; }
+    .pdw-tip b { display: block; color: #ffffff; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; margin-bottom: 2px; }
 
     /* Stoessel Ladder */
     .pdw-ladder {
@@ -575,7 +572,7 @@ export function createProcessDiagramsWorkbench({
 
         <!-- STR-101 Strainer -->
         <g class="pdw-node ${ui.selectedNode === 'SUCT-LINE' ? 'selected' : ''}" data-node="SUCT-LINE" data-tip-t="Suction Line & Strainer" data-tip-b="DN${dn1} · L_s=${pipingInput.suctionLengthM}m · Strainer ${pipingInput.hasSuctionStrainer ? 'ON' : 'OFF'} · Click to edit">
-          <polygon class="pdw-node-ring" points="168,116 196,128 168,140" fill="${pipingInput.hasSuctionStrainer ? '#c6f432' : '#f4f4f5'}" stroke="#18181b" stroke-width="1.6"/>
+          <polygon class="pdw-node-ring" points="168,116 196,128 168,140" fill="${pipingInput.hasSuctionStrainer ? '#e4e4e7' : '#ffffff'}" stroke="#18181b" stroke-width="1.6"/>
           <line x1="182" y1="114" x2="182" y2="142" stroke="#18181b" stroke-width="1.3" stroke-dasharray="2,2"/>
           <text x="182" y="160" text-anchor="middle" font-size="9" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">STR-101</text>
           <text x="234" y="150" text-anchor="middle" font-size="9.5" fill="#52525b" font-family="JetBrains Mono, monospace">DN${dn1} · L=${pipingInput.suctionLengthM}m</text>
@@ -604,7 +601,7 @@ export function createProcessDiagramsWorkbench({
         <!-- FCV-102 / VFD Control Valve -->
         <g class="pdw-node ${ui.selectedNode === 'FCV-102' ? 'selected' : ''} ${hlTag === 'FCV-102' ? 'gate-hl' : ''}" data-node="FCV-102" data-tip-t="FCV-102 / Flow Control" data-tip-b="Mode: ${pipingInput.controlMode === 'throttle_valve' ? `Throttle (${pipingInput.controlValveOpenPct}% open)` : 'VFD Speed Control'} · Click to toggle">
           <line x1="566" y1="100" x2="566" y2="128" stroke="#18181b" stroke-width="1.6"/>
-          <path d="M552,100 A14,10 0 0,1 580,100 Z" fill="${pipingInput.controlMode === 'throttle_valve' ? '#f59e0b' : '#c6f432'}" stroke="#18181b" stroke-width="1.4"/>
+          <path d="M552,100 A14,10 0 0,1 580,100 Z" fill="${pipingInput.controlMode === 'throttle_valve' ? '#f59e0b' : '#e4e4e7'}" stroke="#18181b" stroke-width="1.4"/>
           <polygon class="pdw-node-ring" points="548,116 566,128 548,140" fill="#fff" stroke="#18181b" stroke-width="1.8"/>
           <polygon class="pdw-node-ring" points="584,116 566,128 584,140" fill="#fff" stroke="#18181b" stroke-width="1.8"/>
           <text x="566" y="158" text-anchor="middle" font-size="9.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${pipingInput.controlMode === 'throttle_valve' ? `FCV ${pipingInput.controlValveOpenPct}%` : 'VFD CTRL'}</text>
@@ -699,7 +696,7 @@ export function createProcessDiagramsWorkbench({
     const chartSvg = `
       <svg id="pdw-hq-svg" viewBox="0 0 ${W} ${H}" style="cursor:crosshair;" role="img" aria-label="Interactive Pump Performance Chart">
         <rect width="${W}" height="${H}" fill="#fafafa"/>
-        <rect x="${xAor0.toFixed(1)}" y="${padT}" width="${Math.max(0, xAor1 - xAor0).toFixed(1)}" height="${ph}" fill="rgba(198,244,50,0.16)"/>
+        <rect x="${xAor0.toFixed(1)}" y="${padT}" width="${Math.max(0, xAor1 - xAor0).toFixed(1)}" height="${ph}" fill="rgba(24,24,27,0.05)"/>
         <rect x="${xPor0.toFixed(1)}" y="${padT}" width="${Math.max(0, xPor1 - xPor0).toFixed(1)}" height="${ph}" fill="rgba(21,128,61,0.12)"/>
         ${gridLinesY}${gridLinesX}
         <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#18181b" stroke-width="1.3"/>
@@ -719,7 +716,7 @@ export function createProcessDiagramsWorkbench({
 
         <!-- Operating Point -->
         <line x1="${xOp.toFixed(1)}" y1="${yOp.toFixed(1)}" x2="${xOp.toFixed(1)}" y2="${H - padB}" stroke="${cavRisk ? '#dc2626' : '#18181b'}" stroke-width="1.2" stroke-dasharray="3,2"/>
-        <circle cx="${xOp.toFixed(1)}" cy="${yOp.toFixed(1)}" r="6.5" fill="${cavRisk ? '#dc2626' : '#c6f432'}" stroke="#18181b" stroke-width="2.2"/>
+        <circle cx="${xOp.toFixed(1)}" cy="${yOp.toFixed(1)}" r="6.5" fill="${cavRisk ? '#dc2626' : '#ffffff'}" stroke="#18181b" stroke-width="2.4"/>
         <text x="${Math.min(W - padR - 20, xOp + 10).toFixed(1)}" y="${Math.max(padT + 14, yOp - 8).toFixed(1)}" font-size="10" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">OP (${Math.round(op.pctBep)}%)</text>
 
         <!-- Axis Labels -->
@@ -729,7 +726,7 @@ export function createProcessDiagramsWorkbench({
 
         <!-- Dynamic crosshair -->
         <line id="pdw-ch-x" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#18181b" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
-        <circle id="pdw-ch-dot" cx="0" cy="0" r="4" fill="#18181b" stroke="#c6f432" stroke-width="1.5" opacity="0"/>
+        <circle id="pdw-ch-dot" cx="0" cy="0" r="4" fill="#18181b" stroke="#ffffff" stroke-width="1.5" opacity="0"/>
       </svg>`;
 
     const selectedGate = mech.kpis.find((g) => g.id === ui.selectedGateId) || null;
@@ -912,8 +909,8 @@ export function createProcessDiagramsWorkbench({
         <!-- Feed Line & FCV-201 -->
         <line x1="36" y1="86" x2="318" y2="86" stroke="${isAlarm ? '#dc2626' : '#0891b2'}" stroke-width="3.2" class="pid-flow-line${isAlarm ? ' alarm' : ''}"/>
         <g class="pdw-node ${ui.selectedNode === 'FCV-201' ? 'selected' : ''}" data-node="FCV-201" data-tip-t="FCV-201 Feed / Dosing" data-tip-b="Batch=${design.inputs.batchL}L · X=${design.inputs.convPct}% · ${design.fogler.name} · Click to edit">
-          <polygon class="pdw-node-ring" points="148,74 166,86 148,98" fill="#c6f432" stroke="#18181b" stroke-width="1.8"/>
-          <polygon class="pdw-node-ring" points="184,74 166,86 184,98" fill="#c6f432" stroke="#18181b" stroke-width="1.8"/>
+          <polygon class="pdw-node-ring" points="148,74 166,86 148,98" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
+          <polygon class="pdw-node-ring" points="184,74 166,86 184,98" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
           <text x="166" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">FCV-201 (${design.fogler.shortName})</text>
           <text x="166" y="114" text-anchor="middle" font-size="9.5" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.batchL.toLocaleString()} L · X=${design.inputs.convPct}%</text>
         </g>
@@ -928,7 +925,7 @@ export function createProcessDiagramsWorkbench({
           <line x1="386" y1="26" x2="386" y2="154" stroke="#18181b" stroke-width="3"/>
           <line x1="358" y1="150" x2="414" y2="150" stroke="#18181b" stroke-width="4.5" stroke-linecap="round"/>
           <circle cx="386" cy="24" r="14" fill="#18181b"/>
-          <text x="386" y="28" text-anchor="middle" font-size="9" font-weight="700" fill="#c6f432" font-family="JetBrains Mono, monospace">M</text>
+          <text x="386" y="28" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff" font-family="JetBrains Mono, monospace">M</text>
           <text x="386" y="216" text-anchor="middle" font-size="11" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">R-101 · ${fillPct.toFixed(0)}% FILL (${design.inputs.rpm} RPM)</text>
         </g>
 
@@ -1011,7 +1008,7 @@ export function createProcessDiagramsWorkbench({
         <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#18181b" stroke-width="1.3"/>
         <line x1="${padL}" y1="${yReq.toFixed(1)}" x2="${W - padR}" y2="${yReq.toFixed(1)}" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,3"/>
         <polyline fill="none" stroke="#18181b" stroke-width="2.6" points="${capPts.join(' ')}"/>
-        <circle cx="${xTj.toFixed(1)}" cy="${yReq.toFixed(1)}" r="6.5" fill="#c6f432" stroke="#18181b" stroke-width="2.2"/>
+        <circle cx="${xTj.toFixed(1)}" cy="${yReq.toFixed(1)}" r="6.5" fill="#ffffff" stroke="#18181b" stroke-width="2.4"/>
         <text x="${(xTj + 10).toFixed(1)}" y="${Math.max(padT + 14, yReq - 8).toFixed(1)}" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">Tj=${design.inputs.jacketTempC}°C</text>
         <text x="${padL + 8}" y="${(yReq - 6).toFixed(1)}" font-size="9.5" font-weight="700" fill="#dc2626" font-family="JetBrains Mono, monospace">Q_req = ${qReqAbs.toFixed(1)} kW</text>
         <text x="${((xPinch0 + xPinch1) / 2).toFixed(1)}" y="${padT + 13}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#dc2626" font-family="JetBrains Mono, monospace">5K PINCH</text>
@@ -1043,7 +1040,7 @@ export function createProcessDiagramsWorkbench({
         <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#18181b" stroke-width="1.3"/>
         <polyline fill="none" stroke="#18181b" stroke-width="2.6" points="${uPts.join(' ')}"/>
         <polyline fill="none" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="5,3" points="${pvPts.join(' ')}"/>
-        <circle cx="${sxR(design.inputs.rpm).toFixed(1)}" cy="${(padT + (1 - hm.uCalcWM2K / uPeak) * ph).toFixed(1)}" r="6.5" fill="#c6f432" stroke="#18181b" stroke-width="2.2"/>
+        <circle cx="${sxR(design.inputs.rpm).toFixed(1)}" cy="${(padT + (1 - hm.uCalcWM2K / uPeak) * ph).toFixed(1)}" r="6.5" fill="#ffffff" stroke="#18181b" stroke-width="2.4"/>
         <text x="${(padL + W - padR) / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">Agitator Speed (RPM) — click chart to set RPM</text>
         <text x="16" y="${(padT + H - padB) / 2}" text-anchor="middle" transform="rotate(-90 16 ${(padT + H - padB) / 2})" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">U_calc (W/m²K)</text>
         <text x="${padL + 10}" y="${padT + 14}" font-size="9.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">U_calc = ${Math.round(hm.uCalcWM2K)} W/m²K (solid) · P/V = ${hm.powerPerVolKwM3.toFixed(2)} kW/m³ (dashed)</text>

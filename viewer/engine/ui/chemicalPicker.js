@@ -51,9 +51,9 @@ function injectStyles() {
       padding: 1px 6px; border-radius: 9999px;
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 8.5px; font-weight: 600; letter-spacing: 0.2px; text-transform: uppercase;
-      background: rgba(198, 244, 50, 0.45); color: #141414;
+      background: #e4e4e7; color: #18181b;
     }
-    .cpick-src.core { background: #18181b; color: #c6f432; }
+    .cpick-src.core { background: #18181b; color: #ffffff; }
     .cpick-drop {
       display: none;
       position: absolute; left: 0; right: 0; top: calc(100% + 4px);
