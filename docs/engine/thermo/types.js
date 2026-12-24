@@ -173,6 +173,8 @@ export function createDefaultPumpInput(overrides = {}) {
     magFlushFrac: 0.04,
     // Optional target discharge pressure for compressible liquid (CO2) mode
     dischargeTargetPressPa: null,
+    // Optional ChemSep property package override ('auto' | 'dippr_ideal' | 'nrtl' | 'scatchard_hildebrand' | 'peng_robinson' | 'srk' | 'chao_seader')
+    propertyPackage: 'auto',
     ...overrides,
   };
 }

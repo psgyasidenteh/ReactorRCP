@@ -12,7 +12,13 @@ export {
   createDefaultPumpInput,
 } from '../thermo/types.js';
 export { FLUID_LIBRARY, evaluateStreamFastPath, solvePengRobinsonEOS, flashPS, flashPH } from '../thermo/tsFastPath.js';
-export { evalDipprEq, evalDipprCompound, evalMixtureProperties, computeStoichiometricThermo } from '../thermo/dipprEvaluator.js';
+export { evalDipprEq, evalDipprCompound, evalDipprVaporProps, evalMixtureProperties, computeStoichiometricThermo } from '../thermo/dipprEvaluator.js';
+export {
+  PROPERTY_PACKAGES,
+  coreFluidToDipprId,
+  recommendPropertyPackage,
+  evaluateWithPropertyPackage,
+} from '../thermo/propertyPackages.js';
 export {
   registerDipprDatabase,
   loadDipprDatabase,
@@ -24,6 +30,15 @@ export {
   getCatalogStats,
 } from '../thermo/chemicalCatalog.js';
 export { RECIPE_STOICHIOMETRY, evalRecipeFeedMixture, evalRecipeStoichThermo, solveReactorHeatAndMixing } from '../reactor/heatAndMixing.js';
+export { computeVesselCavityProfile, buildContouredLiquidGroup, animateLiquidMeniscus, disposeLiquidGroup } from '../reactor/vesselGeometry.js';
+export {
+  REACTOR_INDUSTRIES,
+  FOGLER_CONFIGURATIONS,
+  CURATED_REACTIONS,
+  getReactionsByIndustry,
+  getCuratedReaction,
+  solveReactionRecipeDesign,
+} from '../reactor/reactionWizard.js';
 export { getBakedDwsimRef, computeThermoParity, syncPumpWithDwsim } from '../thermo/dwsimSync.js';
 export { computeHI967Correction } from './hi967Viscosity.js';
 export { solveHydraulics } from './hydraulics.js';

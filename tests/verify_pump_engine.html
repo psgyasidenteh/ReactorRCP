@@ -37,6 +37,12 @@
     evalRecipeFeedMixture,
     evalRecipeStoichThermo,
     solveReactorHeatAndMixing,
+    PROPERTY_PACKAGES,
+    recommendPropertyPackage,
+    evaluateWithPropertyPackage,
+    computeVesselCavityProfile,
+    CURATED_REACTIONS,
+    solveReactionRecipeDesign,
   } from '../viewer/engine/pump/index.js';
   import * as THREE from '../viewer/vendor/three.module.min.js';
 
@@ -279,6 +285,73 @@
     // Mixture blending helper check
     const mixAw = evalRecipeFeedMixture('acetic_anhydride_hydrolysis', 328.15, 150000);
     check('DIPPR Ac2O+H2O feed mixture finite & valid', mixAw && mixAw.densityKgM3 > 950 && mixAw.densityKgM3 < 1150 && mixAw.thermalConductivityWMK > 0.15, `rho=${mixAw?.densityKgM3?.toFixed(1)}, k=${mixAw?.thermalConductivityWMK?.toFixed(3)}`);
+
+    // --- PHASE 3: Vessel Cavity Geometry & True Liquid Fill ---
+    for (const mid of ['OPX_AE_63', 'OPX_AE_630', 'OPX_CE_630', 'OPX_BE_1600', 'OPX_BE_40000']) {
+      const m = catalogData.models.find((x) => x.model_id === mid);
+      const cav = computeVesselCavityProfile(m);
+      const h0 = cav.heightForVolumeL(0);
+      const h50 = cav.heightForVolumeL(m.nominal_capacity_l * 0.5);
+      const hNom = cav.heightForVolumeL(m.nominal_capacity_l);
+      const hTot = cav.heightForVolumeL(m.total_capacity_l);
+      const monoOk = h0 === cav.zBotInMm && h0 < h50 && h50 < hNom && hNom < hTot && Math.abs(hTot - cav.zTopInMm) < 1;
+      const headSpaceOk = hNom < cav.zTopTanMm + 80;
+      check(`Vessel cavity ${mid} monotonic & headspace accurate`, monoOk && headSpaceOk, `H50=${Math.round(h50 - h0)}mm, Hnom=${Math.round(hNom - h0)}mm, Htot=${Math.round(hTot - h0)}mm, raw/spec=${cav.rawGeoTotalL.toFixed(0)}/${cav.totalL}`);
+    }
+
+    // --- PHASE 2: ChemSep Property Packages (all 6 packages) ---
+    const wRec = getDipprRecord('Water');
+    const eRec = getDipprRecord('Ethanol');
+    const bRec = getDipprRecord('Benzene');
+    const tRec = getDipprRecord('Toluene');
+    const co2Rec = getDipprRecord('Carbon dioxide');
+    check('DIPPR ChemSep params loaded (sp, dip, bVir, muV, kV)', wRec.sp > 40000 && wRec.dip > 1.5 && Boolean(wRec.c.bVir) && Boolean(wRec.c.muV) && Boolean(wRec.c.kV), `sp=${wRec.sp}, dip=${wRec.dip}`);
+
+    const pkgIds = Object.keys(PROPERTY_PACKAGES);
+    check('All 6 ChemSep property packages registered', pkgIds.length === 6, pkgIds.join(', '));
+
+    const weMix = [{ rec: wRec, moleFrac: 0.5 }, { rec: eRec, moleFrac: 0.5 }];
+    const btMix = [{ rec: bRec, moleFrac: 0.5 }, { rec: tRec, moleFrac: 0.5 }];
+    for (const pid of pkgIds) {
+      const rWE = evaluateWithPropertyPackage({ packageId: pid, components: weMix, tempK: 348.15, pressPa: 101325 });
+      const rBT = evaluateWithPropertyPackage({ packageId: pid, components: btMix, tempK: 358.15, pressPa: 101325 });
+      const rCO2 = evaluateWithPropertyPackage({ packageId: pid, components: [{ rec: co2Rec, moleFrac: 1.0 }], tempK: 293.15, pressPa: 75e5 });
+      const finiteOk = [rWE, rBT, rCO2].every((r) => Number.isFinite(r.densityKgM3) && r.densityKgM3 > 100 && Number.isFinite(r.vaporPressurePa) && r.vaporPressurePa > 0 && r.thermoPackage && r.thermoPackage.componentVle.every((v) => Number.isFinite(v.kValue) && v.kValue > 0));
+      check(`Property pkg ${pid} finite across WE/BT/CO2`, finiteOk, `WE rho=${rWE.densityKgM3.toFixed(0)} gammaMax=${rWE.thermoPackage.gammaMax.toFixed(2)} | CO2 Z=${rCO2.compressibilityZ.toFixed(3)}`);
+    }
+    const nrtlWE = evaluateWithPropertyPackage({ packageId: 'nrtl', components: weMix, tempK: 348.15, pressPa: 101325 });
+    const idealWE = evaluateWithPropertyPackage({ packageId: 'dippr_ideal', components: weMix, tempK: 348.15, pressPa: 101325 });
+    check('NRTL Water-Ethanol shows non-ideality (gamma > 1.1) vs Ideal (gamma = 1)', nrtlWE.thermoPackage.gammaMax > 1.1 && Math.abs(idealWE.thermoPackage.gammaMax - 1.0) < 1e-6 && nrtlWE.thermoPackage.binarySource === 'DECHEMA-NRTL', `NRTL γmax=${nrtlWE.thermoPackage.gammaMax.toFixed(2)} (${nrtlWE.thermoPackage.binarySource})`);
+
+    const prBT = evaluateWithPropertyPackage({ packageId: 'peng_robinson', components: btMix, tempK: 368.15, pressPa: 101325 });
+    check('PR-EOS Benzene-Toluene has valid zL < zV roots', prBT.thermoPackage.zLiquid > 0 && prBT.thermoPackage.zLiquid < prBT.thermoPackage.zVapor && prBT.thermoPackage.zVapor > 0.5, `zL=${prBT.thermoPackage.zLiquid.toFixed(4)}, zV=${prBT.thermoPackage.zVapor.toFixed(3)}`);
+
+    const pOverride = evaluateStreamFastPath({ fluidId: 'ethanol', tempSuctionK: 323.15, suctionPressPa: 150000, propertyPackage: 'scatchard_hildebrand' });
+    check('Pump fast-path honors propertyPackage override', pOverride.thermoPackage && pOverride.thermoPackage.id === 'scatchard_hildebrand' && pOverride.densityKgM3 > 700, `pkg=${pOverride.thermoPackage?.shortName}, rho=${pOverride.densityKgM3.toFixed(1)}`);
+
+    // --- PHASE 4: 16 Curated Reactions & Wizard Solver ---
+    check('Reaction library has 16 curated industrial reactions', CURATED_REACTIONS.length === 16, `count=${CURATED_REACTIONS.length}`);
+    for (const rx of CURATED_REACTIONS) {
+      const d = solveReactionRecipeDesign({ mode: 'curated', reactionId: rx.id }, catalogData.models);
+      const ok = d.optimalModel && d.stoich.thermo && Number.isFinite(d.stoich.thermo.deltaHrxnKjMol) && Number.isFinite(d.balance.jacketDutyKw) && d.mixing && Number.isFinite(d.mixing.uCalcWM2K);
+      check(`Recipe ${rx.id} solves cleanly`, ok, `opt=${d.optimalModel?.model_id}, dH=${d.stoich.thermo?.deltaHrxnKjMol?.toFixed(1)} kJ/mol, pkg=${d.thermo.packageShort}`);
+    }
+    const batchNB = solveReactionRecipeDesign({ mode: 'curated', reactionId: 'nitrobenzene_hydrogenation', foglerConfig: 'batch' }, catalogData.models);
+    const semiNB = solveReactionRecipeDesign({ mode: 'curated', reactionId: 'nitrobenzene_hydrogenation', foglerConfig: 'semibatch' }, catalogData.models);
+    check('Semi-Batch reduces MTSR vs Batch for exothermic Nitrobenzene hydrogenation', semiNB.safety.mtsrC < batchNB.safety.mtsrC, `Batch MTSR=${batchNB.safety.mtsrC.toFixed(0)}C vs Semi=${semiNB.safety.mtsrC.toFixed(0)}C`);
+
+    const custD = solveReactionRecipeDesign({
+      mode: 'custom',
+      customName: 'Custom Toluene Chlorination Proxy',
+      reactants: [{ fluidId: 'dippr:toluene', coeff: 1, moleFrac: 0.5 }, { fluidId: 'dippr:water', coeff: 1, moleFrac: 0.5 }],
+      products: [{ fluidId: 'dippr:phenol', coeff: 1 }],
+      solventId: 'dippr:ethanol',
+      solventMoleFrac: 0.25,
+      foglerConfig: 'cstr',
+      propertyPackage: 'nrtl',
+      batchL: 1200,
+    }, catalogData.models);
+    check('Custom Reaction Builder resolves arbitrary DIPPR species + solvent', custD.optimalModel && custD.thermo.packageId === 'nrtl' && custD.thermo.stream.densityKgM3 > 700, `opt=${custD.optimalModel?.model_id}, rho=${custD.thermo.stream.densityKgM3.toFixed(1)}`);
 
     const failed = results.filter((r) => !r.ok);
     const lines = results.map((r) => `${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`);

@@ -29,8 +29,11 @@ CORR_BLOCKS: List[Tuple[str, int, List[int], int, int]] = [
     ("hvap", 41, [42, 43, 44, 45, 46], 47, 48),   # J/kmol
     ("cpL", 51, [52, 53, 54, 55, 56], 57, 58),    # J/(kmol*K)
     ("cpIG", 61, [62, 63, 64, 65, 66], 67, 68),   # J/(kmol*K)
+    ("bVir", 71, [72, 73, 74, 75, 76], 77, 78),   # m3/kmol (signed!)
     ("muL", 81, [82, 83, 84, 85, 86], 87, 88),    # Pa*s
+    ("muV", 91, [92, 93, 94, 95, 98], 96, 97),    # Pa*s (E7 after Tmax)
     ("kL", 101, [102, 103, 104, 105, 106], 107, 108),  # W/(m*K)
+    ("kV", 111, [112, 113, 114, 115, 118], 116, 117),  # W/(m*K) (E9 after Tmax)
     ("ant", 121, [122, 123, 124, 127, 128], 125, 126), # Pa
     ("sigma", 132, [133, 134, 135, 136, 137], 138, 139),  # N/m
 ]
@@ -234,12 +237,18 @@ def main() -> None:
             skipped.append((name, "non-finite/non-positive at tRef"))
             continue
 
-        # Ensure optional kL is valid at t_ref_k; drop if corrupt
-        if "kL" in corr:
-            tk = max(corr["kL"][6], min(corr["kL"][7], t_ref_k))
-            kv = eval_eq(corr["kL"][0], corr["kL"][1:6], tk, tc_k)
-            if kv is None or kv <= 0 or not math.isfinite(kv):
-                del corr["kL"]
+        # Ensure optional kL/muV/kV are positive & finite at t_ref_k; bVir can be negative (just finite)
+        for opt_k in ("kL", "muV", "kV"):
+            if opt_k in corr:
+                tk = max(corr[opt_k][6], min(corr[opt_k][7], t_ref_k))
+                ov = eval_eq(corr[opt_k][0], corr[opt_k][1:6], tk, tc_k)
+                if ov is None or ov <= 0 or not math.isfinite(ov):
+                    del corr[opt_k]
+        if "bVir" in corr:
+            tbv = max(corr["bVir"][6], min(corr["bVir"][7], t_ref_k))
+            bvv = eval_eq(corr["bVir"][0], corr["bVir"][1:6], tbv, tc_k)
+            if bvv is None or not math.isfinite(bvv):
+                del corr["bVir"]
 
         # Unique stable slug ID
         base_id = f"dippr:{slugify(name)}"
@@ -256,6 +265,8 @@ def main() -> None:
         vc = _num(r[4])
         zc = _num(r[5])
         omega = _num(r[11])
+        sol_param = _num(r[12])
+        dipole_cm = _num(r[13])
         del_hf = _num(r[14])
         del_gf = _num(r[15])
         h_comb = _num(r[18])
@@ -281,6 +292,10 @@ def main() -> None:
             rec["vc"] = round(vc, 5)
         if zc is not None and zc > 0:
             rec["zc"] = round(zc, 4)
+        if sol_param is not None and sol_param > 0:
+            rec["sp"] = round(sol_param, 1)
+        if dipole_cm is not None and dipole_cm > 0:
+            rec["dip"] = round(dipole_cm / 3.33564e-30, 3)
         if del_hf is not None:
             rec["dhf"] = round(del_hf, 0)
         if del_gf is not None:

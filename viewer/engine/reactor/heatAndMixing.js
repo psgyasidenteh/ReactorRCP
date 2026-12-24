@@ -99,6 +99,7 @@ export function solveReactorHeatAndMixing({
   reactorTempC = 55,
   reactorPressBarAbs = 1.5,
   recipeId = null,
+  stoichThermoOverride = null,
 }) {
   const d = reactorSpec?.dimensions_mm || {};
   const d1M = Math.max(0.25, (d.d1 || 600) / 1000);
@@ -142,7 +143,7 @@ export function solveReactorHeatAndMixing({
   const boilingMarginBar = Number(reactorPressBarAbs || 1.5) - pvBar;
   const boilingRisk = boilingMarginBar < 0.15;
 
-  const stoichThermo = recipeId ? evalRecipeStoichThermo(recipeId) : null;
+  const stoichThermo = stoichThermoOverride || (recipeId ? evalRecipeStoichThermo(recipeId) : null);
 
   return {
     d1M,

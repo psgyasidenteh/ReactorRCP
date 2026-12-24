@@ -304,3 +304,26 @@ export function computeStoichiometricThermo(stoichList) {
     spontaneous: hasG ? dgJKmol < 0 : null,
   };
 }
+
+/**
+ * Evaluates ChemSep/DIPPR vapor-phase & non-ideal virial properties at T (K).
+ * Converts bVir from m^3/kmol to m^3/mol via / 1000.
+ */
+export function evalDipprVaporProps(rec, tempK) {
+  if (!rec || !rec.c) {
+    return { secondVirialM3Mol: 0, vaporViscosityPaS: null, vaporThermalCondWMK: null };
+  }
+  const c = rec.c;
+  const tcK = rec.tc;
+  const T = Number.isFinite(tempK) ? tempK : rec.tRef;
+
+  const bRes = c.bVir ? evalBlock(c.bVir, T, tcK) : { value: NaN };
+  const muVRes = c.muV ? evalBlock(c.muV, T, tcK) : { value: NaN };
+  const kVRes = c.kV ? evalBlock(c.kV, T, tcK) : { value: NaN };
+
+  return {
+    secondVirialM3Mol: Number.isFinite(bRes.value) ? bRes.value / 1000.0 : 0,
+    vaporViscosityPaS: Number.isFinite(muVRes.value) && muVRes.value > 0 ? muVRes.value : null,
+    vaporThermalCondWMK: Number.isFinite(kVRes.value) && kVRes.value > 0 ? kVRes.value : null,
+  };
+}

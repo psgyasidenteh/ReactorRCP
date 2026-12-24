@@ -256,10 +256,12 @@ export function autoConfigurePumpFromSpecs(rawSpecs = {}, { recipesData = null }
   const abrasionClass = Math.max(1, Math.min(3, Math.round(Number(s.abrasionClass || 2))));
   const pH = Number(s.pH ?? 7.0);
   const gasVolumeFractionPct = Math.max(0, Math.min(15, Number(s.gasVolumeFractionPct || 0)));
+  const propertyPackage = s.propertyPackage && s.propertyPackage !== 'auto' ? s.propertyPackage : 'auto';
 
   // Tier 1 seed stream evaluation for exact density & viscosity
   const seedInput = createDefaultPumpInput({
     fluidId,
+    propertyPackage,
     flowRatedM3S,
     suctionPressPa,
     tempSuctionK,
@@ -463,6 +465,7 @@ export function autoConfigurePumpFromSpecs(rawSpecs = {}, { recipesData = null }
       sealFacePair,
       containmentShell,
       dischargeTargetPressPa: regime === 'compressible-liquid' ? dischargeTargetPressPa : null,
+      propertyPackage,
     });
 
     result = runPumpDesign(input, { recipesData });

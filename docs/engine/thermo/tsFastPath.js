@@ -13,6 +13,7 @@
 import { R_GAS } from '../units.js';
 import { getDipprRecord, isDipprFluid } from './chemicalCatalog.js';
 import { evalDipprCompound } from './dipprEvaluator.js';
+import { PROPERTY_PACKAGES, evaluateWithPropertyPackage, coreFluidToDipprId } from './propertyPackages.js';
 
 export const FLUID_LIBRARY = {
   water: {
@@ -392,6 +393,45 @@ export function evaluateStreamFastPath(input) {
   const tK = input.tempSuctionK ?? 298.15;
   const pPa = Math.max(1000, input.suctionPressPa ?? 1.5e5);
   const gvf = Math.max(0, Math.min(30, Number(input.gasVolumeFractionPct || 0)));
+  const reqPkg = input.propertyPackage && input.propertyPackage !== 'auto' && PROPERTY_PACKAGES[input.propertyPackage]
+    ? input.propertyPackage
+    : null;
+
+  // Explicit ChemSep property package override (works for DIPPR & mapped Core 8 fluids)
+  if (reqPkg) {
+    const dipprId = isDipprFluid(fluidId) ? fluidId : coreFluidToDipprId(fluidId);
+    const rec = dipprId ? getDipprRecord(dipprId) : null;
+    if (rec) {
+      const ds = evaluateWithPropertyPackage({
+        packageId: reqPkg,
+        components: [{ rec, moleFrac: 1.0 }],
+        tempK: tK,
+        pressPa: pPa,
+      });
+      ds.fluidId = fluidId;
+      ds.gasVolumeFractionPct = gvf;
+      if (fluidId === 'slurry_silica') {
+        const cw = Math.max(0.01, Math.min(0.70, Number(input.cwMassFrac ?? 0.25)));
+        const rhoS = Math.max(1050, Number(input.solidDensityKgM3 ?? 2650));
+        const rhoL = ds.densityKgM3;
+        const rhoM = 1 / (cw / rhoS + (1 - cw) / rhoL);
+        const cv = (cw * rhoM) / rhoS;
+        ds.carrierDensityKgM3 = rhoL;
+        ds.carrierViscosityPaS = ds.dynamicViscosityPaS;
+        ds.densityKgM3 = rhoM;
+        ds.dynamicViscosityPaS = ds.dynamicViscosityPaS * (1 + 2.5 * cv + 10.05 * cv * cv + 0.00273 * Math.exp(16.6 * cv));
+        ds.solids = {
+          massFractionCw: cw,
+          volumeFractionCv: cv,
+          solidDensityKgM3: rhoS,
+          solidSG: rhoS / 999.0,
+          d50Microns: Math.max(20, Math.min(10000, Number(input.d50Microns ?? 220))),
+          abrasionClass: Math.max(1, Math.min(4, Number(input.abrasionClass ?? 2))),
+        };
+      }
+      return ds;
+    }
+  }
 
   // ChemSep / DIPPR 418+ compound fast-path (DATA.xlsx SI correlations)
   if (!FLUID_LIBRARY[fluidId] && isDipprFluid(fluidId)) {
