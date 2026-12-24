@@ -18,6 +18,7 @@ import {
   createDefaultPumpInput,
 } from '../thermo/types.js';
 import { FLUID_LIBRARY, evaluateStreamFastPath } from '../thermo/tsFastPath.js';
+import { getFluidMeta } from '../thermo/chemicalCatalog.js';
 import { runPumpDesign } from './index.js';
 
 export const STANDARD_MOTOR_KW = [
@@ -230,15 +231,15 @@ export function autoConfigurePumpFromSpecs(rawSpecs = {}, { recipesData = null }
   const unitSystem = s.unitSystem === 'US' ? 'US' : 'SI';
   const decisions = [];
 
-  // Normalize fluid & solids trigger
-  const reqFluid = FLUID_LIBRARY[s.fluidId] || FLUID_LIBRARY.water;
+  // Normalize fluid & solids trigger (supports Core 8 + 418+ DIPPR chemicals)
+  const reqFluid = getFluidMeta(s.fluidId);
   const hasSolids = Boolean(s.hasSolids || reqFluid.isSlurry);
   let fluidId = reqFluid.id;
   if (hasSolids && !reqFluid.isSlurry) {
     fluidId = 'slurry_silica';
     decisions.push('Solids flag enabled: switched thermodynamic model to Silica Slurry carrier.');
   }
-  const fluid = FLUID_LIBRARY[fluidId] || FLUID_LIBRARY.water;
+  const fluid = getFluidMeta(fluidId);
 
   const flowM3h = Math.max(4, Math.min(200, Number(s.flowM3h || 36)));
   const flowRatedM3S = toSI.m3hToM3s(flowM3h);

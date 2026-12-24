@@ -28,6 +28,15 @@
     buildGlbArrayBuffer,
     encodeConfigToQueryParams,
     decodeConfigFromQueryParams,
+    loadDipprDatabase,
+    getDipprRecord,
+    searchChemicals,
+    getCatalogStats,
+    evalDipprCompound,
+    evalMixtureProperties,
+    evalRecipeFeedMixture,
+    evalRecipeStoichThermo,
+    solveReactorHeatAndMixing,
   } from '../viewer/engine/pump/index.js';
   import * as THREE from '../viewer/vendor/three.module.min.js';
 
@@ -203,6 +212,73 @@
     const encSp = encodeConfigToQueryParams(baseInp, createDefaultPipingInput({ stagingMode: 'parallel_2', controlMode: 'throttle_valve', controlValveOpenPct: 60 }));
     const decCfg = decodeConfigFromQueryParams(encSp);
     check('Shareable URL query round-trip preserves staging & cv%', decCfg && decCfg.pipingOverrides.stagingMode === 'parallel_2' && decCfg.pipingOverrides.controlValveOpenPct === 60, `staging=${decCfg?.pipingOverrides?.stagingMode}, cv=${decCfg?.pipingOverrides?.controlValveOpenPct}`);
+
+    // 11. ChemSep / DIPPR 418-Compound Database (DATA.xlsx)
+    const dipprCount = await loadDipprDatabase();
+    const catStats = getCatalogStats();
+    check('DIPPR database loads >= 400 compounds', dipprCount >= 400 && catStats.totalCount === dipprCount + 8, `dippr=${dipprCount}, total=${catStats.totalCount}`);
+
+    // Full sweep across every compiled DIPPR compound at its tRef
+    let sweepBad = 0;
+    const allDippr = searchChemicals('', { category: 'All', limit: 600 }).filter((m) => m.isDippr);
+    for (const m of allDippr) {
+      const rec = getDipprRecord(m.id);
+      const st = evalDipprCompound(rec, rec.tRef, Math.max(150000, (rec.pc || 2e6) * 0.25));
+      if (
+        !Number.isFinite(st.densityKgM3) || st.densityKgM3 <= 0 ||
+        !Number.isFinite(st.dynamicViscosityPaS) || st.dynamicViscosityPaS <= 0 ||
+        !Number.isFinite(st.specificHeatJKgK) || st.specificHeatJKgK <= 0 ||
+        !Number.isFinite(st.thermalConductivityWMK) || st.thermalConductivityWMK <= 0 ||
+        !Number.isFinite(st.vaporPressurePa) || st.vaporPressurePa < 0
+      ) {
+        sweepBad++;
+      }
+    }
+    check('All 418 DIPPR compounds finite & positive at tRef', sweepBad === 0 && allDippr.length >= 400, `checked=${allDippr.length}, bad=${sweepBad}`);
+
+    // NIST accuracy checks at 298.15 K
+    const dipprBench = [
+      ['dippr:water', 997, 3.17, 0.89, 0.607],
+      ['dippr:methanol', 787, 16.9, 0.54, 0.202],
+      ['dippr:ethanol', 785, 7.87, 1.07, 0.168],
+      ['dippr:toluene', 862, 3.79, 0.55, 0.133],
+      ['dippr:acetone', 785, 30.6, 0.31, 0.160],
+      ['dippr:acetic_acid', 1044, 2.09, 1.12, 0.161],
+      ['dippr:benzene', 874, 12.7, 0.60, 0.144],
+      ['dippr:ethylene_glycol', 1110, 0.013, 17.0, 0.256],
+    ];
+    for (const [id, rhoRef, pvKpaRef, muCpRef, kRef] of dipprBench) {
+      const st = evaluateStreamFastPath({ fluidId: id, tempSuctionK: 298.15, suctionPressPa: 150000 });
+      const ok = near(st.densityKgM3, rhoRef, 0.02) && near(st.dynamicViscosityPaS * 1000, muCpRef, 0.06) && near(st.thermalConductivityWMK, kRef, 0.05) && (pvKpaRef < 0.1 || near(st.vaporPressurePa / 1000, pvKpaRef, 0.05));
+      check(`DIPPR NIST parity ${id} @ 25C`, ok, `rho=${st.densityKgM3.toFixed(1)}, Pv=${(st.vaporPressurePa / 1000).toFixed(2)} kPa, mu=${(st.dynamicViscosityPaS * 1000).toFixed(2)} cP, k=${st.thermalConductivityWMK.toFixed(3)}`);
+    }
+
+    // Glycerol high viscosity & HI 9.6.7 severe derating + cold PD pump trigger
+    const glycPump = runPumpDesign(createDefaultPumpInput({ fluidId: 'dippr:glycerol', tempSuctionK: 298.15 }), { recipesData });
+    const glycCold = runPumpDesign(createDefaultPumpInput({ fluidId: 'dippr:glycerol', tempSuctionK: 278.15 }), { recipesData });
+    check('DIPPR Glycerol > 1000 cP severe HI 9.6.7 derating (25C B>20, 5C PD)', glycPump.stream.dynamicViscosityPaS * 1000 > 1000 && glycPump.hyd.vis.B > 20 && glycPump.hyd.vis.cEta < 0.50 && glycCold.hyd.vis.pdPumpRecommended === true, `25C: mu=${(glycPump.stream.dynamicViscosityPaS * 1000).toFixed(0)} cP, B=${glycPump.hyd.vis.B.toFixed(1)}, cEta=${glycPump.hyd.vis.cEta.toFixed(2)} | 5C: B=${glycCold.hyd.vis.B.toFixed(1)}, PD=${glycCold.hyd.vis.pdPumpRecommended}`);
+
+    // Chloroform auto-configurator (toxic => dual API 682 seal)
+    const chcl3Cfg = autoConfigurePumpFromSpecs({ fluidId: 'dippr:chloroform', flowM3h: 28, requiredHeadM: 34, suctionBarAbs: 1.5, tempC: 25, hazardClass: 'toxic', preferredRegime: 'auto' }, { recipesData });
+    check('Wizard supports DIPPR Chloroform & selects dual seal', chcl3Cfg.input.fluidId === 'dippr:chloroform' && (chcl3Cfg.result.mech.seal.api682Plan.includes('52') || chcl3Cfg.result.mech.seal.api682Plan.includes('53')), `plan=${chcl3Cfg.result.mech.seal.api682Plan}`);
+
+    // Stoichiometric ΔH°rxn checks
+    const acH = evalRecipeStoichThermo('acetic_anhydride_hydrolysis');
+    const bzH = evalRecipeStoichThermo('benzene_hydrogenation');
+    check('Stoich ΔH°rxn Ac2O hydrolysis exothermic [-80, -40] kJ/mol', acH && acH.deltaHrxnKjMol >= -80 && acH.deltaHrxnKjMol <= -40, `dH=${acH?.deltaHrxnKjMol?.toFixed(2)} kJ/mol`);
+    check('Stoich ΔH°rxn Benzene hydrogenation exothermic [-230, -185] kJ/mol', bzH && bzH.deltaHrxnKjMol >= -230 && bzH.deltaHrxnKjMol <= -185, `dH=${bzH?.deltaHrxnKjMol?.toFixed(2)} kJ/mol`);
+
+    // Reactor Mixing & Film Heat-Transfer: Water (turbulent) vs Glycerol (viscous)
+    const rxr1600 = catalogData.models.find((m) => m.model_id === 'OPX_BE_1600');
+    const stW = evaluateStreamFastPath({ fluidId: 'dippr:water', tempSuctionK: 298.15, suctionPressPa: 150000 });
+    const stG = evaluateStreamFastPath({ fluidId: 'dippr:glycerol', tempSuctionK: 298.15, suctionPressPa: 150000 });
+    const hmW = solveReactorHeatAndMixing({ reactorSpec: rxr1600, stream: stW, rpm: 95, batchL: 1200, dutyKw: -60, jacketTempC: 15, reactorTempC: 55, recipeId: 'acetic_anhydride_hydrolysis' });
+    const hmG = solveReactorHeatAndMixing({ reactorSpec: rxr1600, stream: stG, rpm: 95, batchL: 1200, dutyKw: -60, jacketTempC: 15, reactorTempC: 55 });
+    check('Reactor Mixing: Water turbulent vs Glycerol viscous lowers U_calc', hmW.reImpeller > 50000 && hmW.flowRegime === 'Turbulent' && hmG.reImpeller < 2000 && hmW.uCalcWM2K > hmG.uCalcWM2K * 2, `ReW=${Math.round(hmW.reImpeller)}, UW=${Math.round(hmW.uCalcWM2K)} vs ReG=${Math.round(hmG.reImpeller)}, UG=${Math.round(hmG.uCalcWM2K)}`);
+
+    // Mixture blending helper check
+    const mixAw = evalRecipeFeedMixture('acetic_anhydride_hydrolysis', 328.15, 150000);
+    check('DIPPR Ac2O+H2O feed mixture finite & valid', mixAw && mixAw.densityKgM3 > 950 && mixAw.densityKgM3 < 1150 && mixAw.thermalConductivityWMK > 0.15, `rho=${mixAw?.densityKgM3?.toFixed(1)}, k=${mixAw?.thermalConductivityWMK?.toFixed(3)}`);
 
     const failed = results.filter((r) => !r.ok);
     const lines = results.map((r) => `${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`);

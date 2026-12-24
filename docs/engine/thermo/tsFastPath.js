@@ -11,6 +11,8 @@
  */
 
 import { R_GAS } from '../units.js';
+import { getDipprRecord, isDipprFluid } from './chemicalCatalog.js';
+import { evalDipprCompound } from './dipprEvaluator.js';
 
 export const FLUID_LIBRARY = {
   water: {
@@ -387,11 +389,22 @@ export function flashPH(p2Pa, hTargetJKg, fluid = FLUID_LIBRARY.dense_co2, tGues
  */
 export function evaluateStreamFastPath(input) {
   const fluidId = input.fluidId || 'water';
-  const fluid = FLUID_LIBRARY[fluidId] || FLUID_LIBRARY.water;
   const tK = input.tempSuctionK ?? 298.15;
-  const tC = tK - 273.15;
   const pPa = Math.max(1000, input.suctionPressPa ?? 1.5e5);
   const gvf = Math.max(0, Math.min(30, Number(input.gasVolumeFractionPct || 0)));
+
+  // ChemSep / DIPPR 418+ compound fast-path (DATA.xlsx SI correlations)
+  if (!FLUID_LIBRARY[fluidId] && isDipprFluid(fluidId)) {
+    const rec = getDipprRecord(fluidId);
+    if (rec) {
+      const ds = evalDipprCompound(rec, tK, pPa);
+      ds.gasVolumeFractionPct = gvf;
+      return ds;
+    }
+  }
+
+  const fluid = FLUID_LIBRARY[fluidId] || FLUID_LIBRARY.water;
+  const tC = tK - 273.15;
 
   // Dense-phase CO2 via Peng-Robinson + Peneloux cubic EOS
   if (fluid.isCompressibleEOS) {
@@ -475,6 +488,7 @@ export function evaluateStreamFastPath(input) {
     };
   }
 
+  const coreK = { water: 0.606, methanol: 0.202, ethanol: 0.168, toluene: 0.133, acetone: 0.160, heavy_oil: 0.138 }[fluid.id] ?? 0.18;
   return {
     source: 'ts-fast-path',
     propertyPackage: fluid.propertyPackage,
@@ -486,6 +500,7 @@ export function evaluateStreamFastPath(input) {
     densityKgM3: rhoL,
     dynamicViscosityPaS: muL,
     specificHeatJKgK: cpL,
+    thermalConductivityWMK: coreK,
     enthalpyJKg: hL,
     entropyJKgK: sL,
     compressibilityZ: (pPa * fluid.mwKgMol) / (rhoL * R_GAS * tK),

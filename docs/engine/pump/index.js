@@ -12,6 +12,18 @@ export {
   createDefaultPumpInput,
 } from '../thermo/types.js';
 export { FLUID_LIBRARY, evaluateStreamFastPath, solvePengRobinsonEOS, flashPS, flashPH } from '../thermo/tsFastPath.js';
+export { evalDipprEq, evalDipprCompound, evalMixtureProperties, computeStoichiometricThermo } from '../thermo/dipprEvaluator.js';
+export {
+  registerDipprDatabase,
+  loadDipprDatabase,
+  getDipprRecord,
+  isDipprFluid,
+  getFluidMeta,
+  getChemicalCategories,
+  searchChemicals,
+  getCatalogStats,
+} from '../thermo/chemicalCatalog.js';
+export { RECIPE_STOICHIOMETRY, evalRecipeFeedMixture, evalRecipeStoichThermo, solveReactorHeatAndMixing } from '../reactor/heatAndMixing.js';
 export { getBakedDwsimRef, computeThermoParity, syncPumpWithDwsim } from '../thermo/dwsimSync.js';
 export { computeHI967Correction } from './hi967Viscosity.js';
 export { solveHydraulics } from './hydraulics.js';

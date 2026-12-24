@@ -1926,6 +1926,8 @@
         <div class="sub-label" style="margin-top:0;">Chemical Reaction Recipe</div>
         <select class="dwsim-select" id="dwsim-recipe-select" aria-label="DWSIM Chemical Recipe"></select>
         <div class="dwsim-eq" id="dwsim-recipe-eq">Ac₂O + H₂O → 2 CH₃COOH · NRTL</div>
+        <div class="sub-label" style="margin-top:6px;">DIPPR Fluid (Mixing &amp; Film HT)</div>
+        <div id="rxr-fluid-picker" style="margin-bottom:8px;"></div>
 
         <div class="ctrl">
           <div class="ctrl-head"><span>Target Batch Volume</span><span class="val" id="val-batch-vol">1,000 L</span></div>
@@ -1995,8 +1997,9 @@
             </div>
           </div>
 
-          <div class="sub-label" style="margin-top:0;">Process Fluid (Hybrid Thermo Engine)</div>
-          <select class="dwsim-select" id="dwsim-fluid-select" aria-label="DWSIM Process Fluid"></select>
+          <div class="sub-label" style="margin-top:0;">Process Fluid (Core + 418 DIPPR SI)</div>
+          <div id="pump-fluid-picker" style="margin-bottom:5px;"></div>
+          <select class="dwsim-select" id="dwsim-fluid-select" aria-label="DWSIM Process Fluid" style="display:none;"></select>
           <div class="dwsim-eq" id="dwsim-fluid-eq">IAPWS-IF97 Region 1 · EBARA TH 50-200</div>
 
           <div class="ctrl">
@@ -2363,6 +2366,11 @@
       <table class="specs" id="dwsim-balance-table"></table>
     </div>
 
+    <div class="card" id="card-ds-rxr-mixing" style="display:none;">
+      <h2>B. DIPPR Mixing &amp; Film Heat Transfer</h2>
+      <table class="specs" id="rxr-mixing-table"></table>
+    </div>
+
     <div class="card" id="card-ds-pump-mech" style="display:none;">
       <h2>C. Hydraulics, API 682 Seal &amp; Rotordynamics</h2>
       <table class="specs" id="pump-mech-table"></table>
@@ -2412,9 +2420,10 @@
         <div>
           <h3 class="wiz-section-title">1. Process Fluid &amp; Hydraulic Duty</h3>
           <div class="wiz-grid">
-            <div class="wiz-field">
-              <label for="wiz-fluid">Process Fluid</label>
-              <select id="wiz-fluid"></select>
+            <div class="wiz-field" style="grid-column: span 2;">
+              <label for="wiz-fluid">Process Fluid (Core 8 + 418 DIPPR/ChemSep SI)</label>
+              <div id="wiz-fluid-picker"></div>
+              <select id="wiz-fluid" style="display:none;"></select>
             </div>
             <div class="wiz-field">
               <label for="wiz-duty-mode">Duty Input Mode</label>
@@ -2566,6 +2575,13 @@
       PUMP_REGIMES,
       GOVERNING_STANDARDS,
       FLUID_LIBRARY,
+      evaluateStreamFastPath,
+      loadDipprDatabase,
+      getFluidMeta,
+      isDipprFluid,
+      getCatalogStats,
+      evalRecipeFeedMixture,
+      solveReactorHeatAndMixing,
       createDefaultPumpInput,
       fmtUnit,
       syncPumpWithDwsim,
@@ -2591,6 +2607,7 @@
       applyPump3DConfiguration,
       animatePumpAuxFX,
     } from './engine/pump/pump3dConfigurator.js';
+    import { createChemicalPicker } from './engine/ui/chemicalPicker.js';
 
     const host = document.getElementById('canvas-host');
     const labelsEl = document.getElementById('overlay-labels');
@@ -4274,6 +4291,7 @@
       tjC: 15,
       optimalModelId: null,
       liveRxrOverride: null,
+      rxrFluidId: 'recipe_mix',
       // Unified Pump Engine Input State (SI internally)
       pumpInput: createDefaultPumpInput(),
       pipingInput: createDefaultPipingInput(),
@@ -4285,6 +4303,9 @@
       lastPipingResult: null,
       lastLccResult: null,
       lastPumpMorphMeta: null,
+      pumpPicker: null,
+      wizPicker: null,
+      rxrPicker: null,
     };
 
     let configToastTimer = null;
@@ -4812,7 +4833,7 @@
 
     function syncPumpControlsFromInput() {
       const inp = dwsim.pumpInput;
-      const fluid = FLUID_LIBRARY[inp.fluidId] || FLUID_LIBRARY.water;
+      const fluid = getFluidMeta(inp.fluidId);
       const p1MinBar = fluid.isCompressibleEOS ? 45 : 0.8;
       const p1MaxBar = fluid.isCompressibleEOS ? 110 : 12.0;
 
@@ -4840,7 +4861,9 @@
       const vfdSl = document.getElementById('sl-vfd');
       if (vfdSl) vfdSl.value = String(inp.speedRpm);
 
-      document.getElementById('dwsim-fluid-select').value = inp.fluidId;
+      const legacyFlSel = document.getElementById('dwsim-fluid-select');
+      if (legacyFlSel && FLUID_LIBRARY[inp.fluidId]) legacyFlSel.value = inp.fluidId;
+      if (dwsim.pumpPicker) dwsim.pumpPicker.setValue(inp.fluidId);
       document.getElementById('pump-std-select').value = inp.standard;
       document.getElementById('adv-stages').value = String(inp.stages);
       document.getElementById('adv-volute').value = inp.voluteType;
@@ -4875,7 +4898,7 @@
 
       const { stream, hyd, regime, parity, mech } = res;
       const u = inp.unitSystem;
-      const fluid = FLUID_LIBRARY[inp.fluidId] || FLUID_LIBRARY.water;
+      const fluid = getFluidMeta(inp.fluidId);
 
       // Plant-Loop Piping Network & 15-Year LCC Analysis
       const pipingRes = solvePipingNetwork(dwsim.pipingInput, inp, stream, res);
@@ -4969,7 +4992,10 @@
         ['Density / Viscosity / Pv', `${fmtUnit(stream.densityKgM3, 'density', u)} · ${fmtUnit(stream.dynamicViscosityPaS, 'viscosity', u)} · ${(stream.vaporPressurePa / 1000).toFixed(2)} kPa`],
         ['HI 9.6.7 Visc. Correction', `B = ${hyd.vis.B.toFixed(2)} · C_Q ${hyd.vis.cQ.toFixed(2)} · C_H ${hyd.vis.cH.toFixed(2)} · C_η ${hyd.vis.cEta.toFixed(2)}${hyd.vis.pdPumpRecommended ? ' (USE PD PUMP)' : ''}`],
         ['Liquid Frac / Sound Speed', `L = ${stream.liquidFractionMol.toFixed(2)} · Z = ${stream.compressibilityZ.toFixed(3)} · c = ${stream.soundSpeedMS.toFixed(0)} m/s`],
-        ['DWSIM Parity Delta', parity.available ? `Δρ ${parity.deltaRhoPct.toFixed(2)}% · ΔPv ${parity.deltaPvPct.toFixed(2)}% (${parity.refSource})` : 'TS Fast-Path (no baked sweep for this fluid)'],
+        ...(stream.thermalConductivityWMK ? [['Thermal Cond. (k_L) / Cp', `${stream.thermalConductivityWMK.toFixed(4)} W/(m·K) · ${(stream.specificHeatJKgK / 1000).toFixed(3)} kJ/(kg·K)`]] : []),
+        ...(stream.surfaceTensionNM != null ? [['Surface Tension (σ) / H_vap', `${(stream.surfaceTensionNM * 1000).toFixed(2)} mN/m${stream.heatOfVaporizationJKg ? ` · ${(stream.heatOfVaporizationJKg / 1000).toFixed(0)} kJ/kg` : ''}`]] : []),
+        ...(stream.tbK != null ? [['Boiling / Freeze Pt (Tb / Tfp)', `${(stream.tbK - 273.15).toFixed(1)} °C / ${stream.tfpK != null ? (stream.tfpK - 273.15).toFixed(1) + ' °C' : 'N/A'}${stream.outOfRange ? ' ⚠ CLAMPED' : ''}`]] : []),
+        ['DWSIM Parity Delta', parity.available ? `Δρ ${parity.deltaRhoPct.toFixed(2)}% · ΔPv ${parity.deltaPvPct.toFixed(2)}% (${parity.refSource})` : (fluid.isDippr ? 'DIPPR / ChemSep SI Correlation (DATA.xlsx)' : 'TS Fast-Path (no baked sweep for this fluid)')],
         ...(regime.extraRows || []),
       ];
       document.getElementById('dwsim-balance-table').innerHTML = balRows
@@ -5094,6 +5120,8 @@
       document.getElementById('card-ds-pump-mech').style.display = 'none';
       const plantCard = document.getElementById('card-ds-pump-plant');
       if (plantCard) plantCard.style.display = 'none';
+      const rxrMixCard = document.getElementById('card-ds-rxr-mixing');
+      if (rxrMixCard) rxrMixCard.style.display = 'block';
       document.getElementById('lbl-ds-dwsim-title').textContent = 'A. DWSIM Process & Stream Balance';
 
       const sol = rec.dwsim_solution;
@@ -5187,6 +5215,44 @@
         .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
         .join('');
 
+      // Live DIPPR Mixing & Film Heat-Transfer Analysis
+      if (rxrMixCard) {
+        const tK = toSI.cToK(rec.reactor_T_C);
+        const pPa = toSI.barToPa(rec.pressure_bar_abs || 1.5);
+        let mixStream = null;
+        if (dwsim.rxrFluidId && dwsim.rxrFluidId !== 'recipe_mix') {
+          mixStream = evaluateStreamFastPath({ fluidId: dwsim.rxrFluidId, tempSuctionK: tK, suctionPressPa: pPa });
+          if (dwsim.rxrPicker) dwsim.rxrPicker.setValue(dwsim.rxrFluidId);
+        } else {
+          mixStream = evalRecipeFeedMixture(rec.recipe_id, tK, pPa) || evaluateStreamFastPath({ fluidId: 'water', tempSuctionK: tK, suctionPressPa: pPa });
+          if (dwsim.rxrPicker) dwsim.rxrPicker.setValue('recipe_mix', `${rec.name} Feed Mix`);
+        }
+        const hm = solveReactorHeatAndMixing({
+          reactorSpec: activeSpec,
+          stream: mixStream,
+          rpm: state.rpm || rec.recommended_rpm || 95,
+          batchL: dwsim.batchL,
+          dutyKw,
+          jacketTempC: dwsim.tjC,
+          reactorTempC: rec.reactor_T_C,
+          reactorPressBarAbs: rec.pressure_bar_abs || 1.5,
+          recipeId: rec.recipe_id,
+        });
+        const rxrRows = [
+          ['Transport Source / Fluid', `${mixStream.name || mixStream.fluidName} (${mixStream.provider === 'dippr' ? 'DIPPR SI' : 'Core'})`],
+          ['ρ / μ / Cp / k_L @ Trxn', `${mixStream.densityKgM3.toFixed(1)} kg/m³ · ${(mixStream.dynamicViscosityPaS * 1000).toFixed(2)} cP · ${(mixStream.specificHeatJKgK / 1000).toFixed(2)} kJ/kgK · ${(mixStream.thermalConductivityWMK || 0.15).toFixed(3)} W/mK`],
+          ['Impeller Re_i / Regime', `${Math.round(hm.reImpeller).toLocaleString()} · ${hm.flowRegime} (v_tip ${hm.tipSpeedMS.toFixed(2)} m/s)`],
+          ['Agitator Power / P/V', `${(hm.agitatorPowerW / 1000).toFixed(2)} kW · ${hm.powerPerVolKwM3.toFixed(2)} kW/m³ (Np=${hm.powerNumberNp.toFixed(2)})`],
+          ['Pr / Nu / Film h_i', `Pr ${hm.prandtl.toFixed(1)} · Nu ${Math.round(hm.nusselt).toLocaleString()} · h_i ${Math.round(hm.hiWM2K).toLocaleString()} W/(m²·K)`],
+          ['Overall U_calc (DD 3009)', `${Math.round(hm.uCalcWM2K)} W/(m²·K) · Area Req ${hm.reqAreaCalcM2.toFixed(2)} m²`],
+          ['Boiling / Reflux Margin', `${hm.boilingMarginBar >= 0 ? '+' : ''}${hm.boilingMarginBar.toFixed(2)} bar ${hm.boilingRisk ? '⚠ REFLUX/BOIL' : '(OK)'}`],
+          ...(hm.stoichThermo ? [['DIPPR ΔH°rxn / ΔG°rxn', `${hm.stoichThermo.deltaHrxnKjMol.toFixed(1)} / ${hm.stoichThermo.deltaGrxnKjMol != null ? hm.stoichThermo.deltaGrxnKjMol.toFixed(1) : '—'} kJ/mol (${hm.stoichThermo.reactionType})`]] : []),
+        ];
+        document.getElementById('rxr-mixing-table').innerHTML = rxrRows
+          .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+          .join('');
+      }
+
       const hud = document.getElementById('hud-telemetry');
       hud.style.display = 'flex';
       hud.innerHTML = `
@@ -5219,6 +5285,8 @@
       dwsim.livePumpOverride = null;
       dwsim.liveRxrOverride = null;
       if (isPump) {
+        const rxrMixCard = document.getElementById('card-ds-rxr-mixing');
+        if (rxrMixCard) rxrMixCard.style.display = 'none';
         syncPipingControlsFromInput();
         syncLccControlsFromInput();
         syncPumpControlsFromInput();
@@ -5390,7 +5458,7 @@
         };
         applyRecipeDefaults();
 
-        recSel.onchange = () => { dwsim.activeRecipeId = recSel.value; applyRecipeDefaults(); computeReactorSimulation(); };
+        recSel.onchange = () => { dwsim.activeRecipeId = recSel.value; dwsim.rxrFluidId = 'recipe_mix'; applyRecipeDefaults(); computeReactorSimulation(); };
         document.getElementById('sl-batch-vol').oninput = (e) => { dwsim.batchL = sliderToBatchL(e.target.value); dwsim.liveRxrOverride = null; computeReactorSimulation(); };
         document.getElementById('sl-conv').oninput = (e) => { dwsim.convPct = Number(e.target.value); dwsim.liveRxrOverride = null; computeReactorSimulation(); };
         document.getElementById('sl-cycle').oninput = (e) => { dwsim.cycleHr = Number(e.target.value) / 10; dwsim.liveRxrOverride = null; computeReactorSimulation(); };
@@ -5437,31 +5505,56 @@
         computePumpSimulation();
       };
 
-      // Fluid selector (all 8 fluids incl. Heavy Oil, Silica Slurry, Dense CO2)
-      const flSel = document.getElementById('dwsim-fluid-select');
-      flSel.innerHTML = Object.values(FLUID_LIBRARY)
-        .map((f) => `<option value="${f.id}">${f.name}</option>`)
-        .join('');
-      flSel.onchange = () => {
-        const fid = flSel.value;
-        const fl = FLUID_LIBRARY[fid] || FLUID_LIBRARY.water;
+      // Searchable Chemical Pickers (Core 8 + 418+ DIPPR/ChemSep SI)
+      const selectPumpFluid = (fid) => {
+        const fl = getFluidMeta(fid);
         dwsim.pumpInput.fluidId = fid;
         dwsim.pumpInput.tempSuctionK = toSI.cToK(fl.defaultTempC);
         dwsim.pumpInput.suctionPressPa = toSI.barToPa(fl.defaultSuctionBar);
+        if (fl.hazardClass && fl.hazardClass !== 'benign') {
+          dwsim.pumpInput.hazardClass = fl.hazardClass;
+        }
         dwsim.livePumpOverride = null;
         syncPumpControlsFromInput();
         computePumpSimulation();
       };
 
-      // URL deep-link overrides
+      const flSel = document.getElementById('dwsim-fluid-select');
+      flSel.innerHTML = Object.values(FLUID_LIBRARY)
+        .map((f) => `<option value="${f.id}">${f.name}</option>`)
+        .join('');
+      flSel.onchange = () => selectPumpFluid(flSel.value);
+
+      dwsim.pumpPicker = createChemicalPicker({
+        containerEl: document.getElementById('pump-fluid-picker'),
+        initialFluidId: dwsim.pumpInput.fluidId,
+        onSelect: (fid) => selectPumpFluid(fid),
+      });
+
+      dwsim.rxrPicker = createChemicalPicker({
+        containerEl: document.getElementById('rxr-fluid-picker'),
+        initialFluidId: 'recipe_mix',
+        allowMixtureLabel: 'Recipe DIPPR Feed Mix',
+        placeholder: 'Override fluid (e.g. Glycerol, Toluene)...',
+        onSelect: (fid) => {
+          dwsim.rxrFluidId = fid;
+          computeReactorSimulation();
+        },
+      });
+
+      // URL deep-link overrides (Core 8 + 418+ DIPPR compounds)
       const qReg = urlParams.get('regime');
       if (qReg && PUMP_REGIMES[qReg]) applyPumpRegimeDefaults(qReg);
       const qFl = urlParams.get('fluid');
-      if (qFl && FLUID_LIBRARY[qFl]) {
-        const fl = FLUID_LIBRARY[qFl];
-        dwsim.pumpInput.fluidId = qFl;
+      if (qFl && (FLUID_LIBRARY[qFl] || isDipprFluid(qFl))) {
+        const fl = getFluidMeta(qFl);
+        dwsim.pumpInput.fluidId = fl.id;
         dwsim.pumpInput.tempSuctionK = toSI.cToK(fl.defaultTempC);
         dwsim.pumpInput.suctionPressPa = toSI.barToPa(fl.defaultSuctionBar);
+        if (fl.hazardClass && fl.hazardClass !== 'benign') {
+          dwsim.pumpInput.hazardClass = fl.hazardClass;
+        }
+        dwsim.rxrFluidId = fl.id;
       }
       const qStd = urlParams.get('std');
       if (qStd && GOVERNING_STANDARDS[qStd]) dwsim.pumpInput.standard = qStd;
@@ -5658,12 +5751,16 @@
     const wizState = {
       unitSystem: 'SI',
       activePresetId: 'chemical_transfer',
+      fluidId: 'water',
       lastPreview: null,
     };
 
     function populateWizardFormFromSpecs(spec) {
       const us = wizState.unitSystem === 'US';
-      document.getElementById('wiz-fluid').value = spec.fluidId || 'water';
+      wizState.fluidId = spec.fluidId || 'water';
+      const wizFlSel = document.getElementById('wiz-fluid');
+      if (wizFlSel && FLUID_LIBRARY[wizState.fluidId]) wizFlSel.value = wizState.fluidId;
+      if (dwsim.wizPicker) dwsim.wizPicker.setValue(wizState.fluidId);
       document.getElementById('wiz-duty-mode').value = spec.dutyMode || 'head';
       document.getElementById('wiz-flow').value = us ? (fromSI.m3sToGpm(toSI.m3hToM3s(spec.flowM3h || 36))).toFixed(0) : String(spec.flowM3h || 36);
       document.getElementById('wiz-head').value = us ? (fromSI.mToFt(spec.requiredHeadM || 36)).toFixed(0) : String(spec.requiredHeadM || 36);
@@ -5695,7 +5792,7 @@
       const spdVal = document.getElementById('wiz-speed').value;
 
       return {
-        fluidId: document.getElementById('wiz-fluid').value,
+        fluidId: wizState.fluidId || document.getElementById('wiz-fluid').value,
         dutyMode: document.getElementById('wiz-duty-mode').value,
         flowM3h: us ? fromSI.m3sToM3h(toSI.gpmToM3s(rawFlow)) : rawFlow,
         requiredHeadM: us ? toSI.ftToM(rawHead) : rawHead,
@@ -5726,8 +5823,8 @@
       const reg = document.getElementById('wiz-regime').value;
       const isSealless = document.getElementById('wiz-zero-leak').checked || reg === 'vertical-sealless';
       document.getElementById('wiz-shell-wrap').style.display = isSealless ? 'block' : 'none';
-      const fid = document.getElementById('wiz-fluid').value;
-      const hasSolids = document.getElementById('wiz-solids').checked || reg === 'slurry' || Boolean(FLUID_LIBRARY[fid]?.isSlurry);
+      const fid = wizState.fluidId || document.getElementById('wiz-fluid').value;
+      const hasSolids = document.getElementById('wiz-solids').checked || reg === 'slurry' || Boolean(getFluidMeta(fid).isSlurry);
       document.getElementById('wiz-slurry-wrap').style.display = hasSolids ? 'grid' : 'none';
 
       document.getElementById('lbl-wiz-flow').textContent = us ? 'Rated Flow Q (GPM)' : 'Rated Flow Q (m³/h)';
@@ -5800,6 +5897,29 @@
     function initPumpWizard() {
       const flSel = document.getElementById('wiz-fluid');
       flSel.innerHTML = Object.values(FLUID_LIBRARY).map((f) => `<option value="${f.id}">${f.name}</option>`).join('');
+      const onWizFluidSelect = (fid) => {
+        wizState.fluidId = fid;
+        const fl = getFluidMeta(fid);
+        if (fl) {
+          const us = wizState.unitSystem === 'US';
+          document.getElementById('wiz-t1').value = us ? fromSI.kToF(toSI.cToK(fl.defaultTempC)).toFixed(0) : String(fl.defaultTempC);
+          document.getElementById('wiz-p1').value = us ? fromSI.paToPsi(toSI.barToPa(fl.defaultSuctionBar)).toFixed(1) : String(fl.defaultSuctionBar);
+          if (fl.hazardClass) document.getElementById('wiz-hazard').value = fl.hazardClass;
+          if (fl.isCompressibleEOS) {
+            document.getElementById('wiz-duty-mode').value = 'pressure';
+            document.getElementById('wiz-p2').value = us ? fromSI.paToPsi(135e5).toFixed(0) : '135';
+          }
+          if (fl.isSlurry) {
+            document.getElementById('wiz-solids').checked = true;
+          }
+        }
+        updateWizardPreview();
+      };
+      dwsim.wizPicker = createChemicalPicker({
+        containerEl: document.getElementById('wiz-fluid-picker'),
+        initialFluidId: wizState.fluidId,
+        onSelect: (fid) => onWizFluidSelect(fid),
+      });
       const stdSel = document.getElementById('wiz-standard');
       stdSel.innerHTML = Object.values(GOVERNING_STANDARDS).map((s) => `<option value="${s.id}">${s.label}</option>`).join('');
 
@@ -5833,22 +5953,7 @@
       document.getElementById('wiz-unit-us').onclick = () => switchWizUnit('US');
 
       // Fluid change auto-updates T1/P1 defaults & pressure mode for CO2
-      flSel.addEventListener('change', () => {
-        const fl = FLUID_LIBRARY[flSel.value];
-        if (fl) {
-          const us = wizState.unitSystem === 'US';
-          document.getElementById('wiz-t1').value = us ? fromSI.kToF(toSI.cToK(fl.defaultTempC)).toFixed(0) : String(fl.defaultTempC);
-          document.getElementById('wiz-p1').value = us ? fromSI.paToPsi(toSI.barToPa(fl.defaultSuctionBar)).toFixed(1) : String(fl.defaultSuctionBar);
-          if (fl.isCompressibleEOS) {
-            document.getElementById('wiz-duty-mode').value = 'pressure';
-            document.getElementById('wiz-p2').value = us ? fromSI.paToPsi(135e5).toFixed(0) : '135';
-          }
-          if (fl.isSlurry) {
-            document.getElementById('wiz-solids').checked = true;
-          }
-        }
-        updateWizardPreview();
-      });
+      flSel.addEventListener('change', () => onWizFluidSelect(flSel.value));
 
       // Live preview on any input/change inside wizard
       const modal = document.getElementById('pump-wizard-modal');
@@ -5904,6 +6009,11 @@
       state.series = data.series || [];
       state.catalog = data.models || [];
       const q = new URLSearchParams(window.location.search);
+      try {
+        await loadDipprDatabase();
+      } catch (err) {
+        console.warn('DIPPR database failed to load, falling back to core 8 fluids:', err);
+      }
       await initDwsimEngine(q);
       const reqId = q.get('model');
       const initialId = (reqId && state.catalog.some((m) => m.model_id === reqId)) ? reqId : 'OPX_AE_160';
@@ -5974,6 +6084,17 @@
       }
 
       if (q.get('wizard') === '1' && isPumpActive) {
+        const qWFl = q.get('fluid');
+        if (qWFl && (FLUID_LIBRARY[qWFl] || isDipprFluid(qWFl))) {
+          const fl = getFluidMeta(qWFl);
+          populateWizardFormFromSpecs({
+            ...WIZARD_PRESETS.chemical_transfer,
+            fluidId: fl.id,
+            tempC: fl.defaultTempC,
+            suctionBarAbs: fl.defaultSuctionBar,
+            hazardClass: fl.hazardClass || 'benign',
+          });
+        }
         openPumpWizard();
       }
       animate();
