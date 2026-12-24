@@ -19,6 +19,7 @@ import {
 } from '../thermo/propertyPackages.js';
 import { solveReactorHeatAndMixing } from './heatAndMixing.js';
 import { computeVesselCavityProfile } from './vesselGeometry.js';
+import { solveFoglerReactorKinetics } from './foglerKinetics.js';
 
 export const REACTOR_INDUSTRIES = [
   { id: 'fine_chem', name: 'Fine Chemicals', shortName: 'Fine Chem', desc: 'Esters, anhydrides & solvent synthesis' },
@@ -562,7 +563,23 @@ export function solveReactionRecipeDesign(wizardSpec = {}, catalogModels = []) {
   const cavity = optimalModel ? computeVesselCavityProfile(optimalModel) : null;
   const fillPct = optimalModel ? (batchL / optimalModel.nominal_capacity_l) * 100 : 0;
 
+  // Couple Fogler first-principles kinetics & thermodynamics (Kirchhoff, Van 't Hoff, RK4 ODEs)
+  const kinetics = solveFoglerReactorKinetics({
+    recipeMeta,
+    fogler,
+    stoichList,
+    feedComps,
+    stream,
+    stoichThermo,
+    inputs: { batchL, convPct, cycleHr, feedTempC, reactorTempC, pressBarAbs, jacketTempC, rpm },
+    optimalModel,
+    mixing: optimalHm,
+  });
+
   const warnings = [];
+  if (kinetics?.exceedsEquilibrium) {
+    warnings.push(`Equilibrium limit: target X=${convPct}% exceeds Van 't Hoff Xe(${reactorTempC} °C) = ${(kinetics.xEqT * 100).toFixed(1)}%.`);
+  }
   if (tempPinch) {
     const modeLbl = jacketDutyKw < 0 ? 'cooling' : 'heating';
     warnings.push(`Thermal pinch (${modeLbl}): T_rxn=${reactorTempC} °C vs T_j=${jacketTempC} °C (driving ΔT=${dTDrive.toFixed(1)} K < 5 K).`);
@@ -618,6 +635,7 @@ export function solveReactionRecipeDesign(wizardSpec = {}, catalogModels = []) {
       runawayRisk,
     },
     mixing: optimalHm,
+    kinetics,
     optimalModel,
     warnings,
   };

@@ -413,6 +413,58 @@
 
     check('PIP SVG style block enforces non-scaling-stroke', pidSvgStyleBlock().includes('vector-effect: non-scaling-stroke'), 'ok');
 
+    // --- PHASE 7: Fogler First-Principles Kinetics, Thermo & Integrated Control P&IDs ---
+    const bAc2O = solveReactionRecipeDesign({ mode: 'curated', reactionId: 'acetic_anhydride_hydrolysis', foglerConfig: 'batch', batchL: 1000, convPct: 95, cycleHr: 1.5, reactorTempC: 55, jacketTempC: 15 }, catalogData.models);
+    const bk = bAc2O.kinetics;
+    const bTs = bk.timeSeries;
+    const spA = bk.species.find((s) => s.role === 'A');
+    const spP = bk.species.find((s) => s.nu > 0);
+    const cA0 = bTs[0].conc[spA.key];
+    const cEndA = bTs[bTs.length - 1].conc[spA.key];
+    const cEndP = bTs[bTs.length - 1].conc[spP.key];
+    const cExpectedP = (bTs[0].conc[spP.key] || 0) + spP.nu * (cA0 - cEndA);
+    const stoichErr = Math.abs(cEndP - cExpectedP) / Math.max(0.01, cExpectedP);
+    const monoX = bTs.every((pt, i) => i === 0 || pt.X >= bTs[i - 1].X - 1e-6);
+    check('Fogler Batch Ac2O hydrolysis: monotonic X(t) & exact stoichiometry', bk.foglerId === 'batch' && monoX && bk.xFinal > 0.85 && stoichErr < 0.01, `Xfin=${(bk.xFinal * 100).toFixed(1)}%, stoichErr=${(stoichErr * 100).toFixed(3)}%, Tpk=${bk.peakTempC.toFixed(1)}C`);
+
+    const eEtOAc = solveReactionRecipeDesign({ mode: 'curated', reactionId: 'ethyl_acetate_esterification', foglerConfig: 'reflux_batch', batchL: 630, convPct: 85, cycleHr: 2.0, reactorTempC: 75, jacketTempC: 135 }, catalogData.models);
+    const ek = eEtOAc.kinetics;
+    check('Fogler Reversible Esterification: finite Van t Hoff Keq & Xe ceiling', ek.thermo.isReversible && Number.isFinite(ek.thermo.deltaHTKjMol) && ek.xEqT > 0.1 && ek.xEqT <= 0.999 && ek.xFinal <= ek.xEqT + 1e-4, `Keq=${ek.thermo.kEqT.toExponential(2)}, Xe=${(ek.xEqT * 100).toFixed(1)}%, dH(T)=${ek.thermo.deltaHTKjMol.toFixed(1)}`);
+
+    const sbNit = solveReactionRecipeDesign({ mode: 'curated', reactionId: 'benzene_nitration', foglerConfig: 'semibatch', batchL: 1600, convPct: 96, cycleHr: 2.5, reactorTempC: 55, jacketTempC: 12 }, catalogData.models);
+    const sk = sbNit.kinetics;
+    const sTs = sk.timeSeries;
+    const volGrows = sTs[0].volL < sTs[sTs.length - 1].volL && Math.abs(sTs[0].volL - 1600 * 0.55) < 5 && Math.abs(sTs[sTs.length - 1].volL - 1600) < 5;
+    const sbMonoX = sTs.every((pt, i) => i === 0 || pt.X >= sTs[i - 1].X - 1e-5);
+    check('Fogler Semi-Batch Nitration: V(t) grows 55%->100% & monotonic X(t)', volGrows && sbMonoX && sTs.every((p) => Number.isFinite(p.tempC)), `V0=${sTs[0].volL.toFixed(0)}L, Vend=${sTs[sTs.length - 1].volL.toFixed(0)}L, Xfin=${(sk.xFinal * 100).toFixed(1)}%`);
+
+    const cstrEb = solveReactionRecipeDesign({ mode: 'curated', reactionId: 'cumene_alkylation', foglerConfig: 'cstr', batchL: 4000, convPct: 80, cycleHr: 2.5, reactorTempC: 135, jacketTempC: 60 }, catalogData.models);
+    const ck = cstrEb.kinetics;
+    const foglerVolOk = ck.vCstrReqL >= ck.vPfrReqL * 0.99 && ck.volumeSeries.every((p) => p.xPfr >= p.xCstr - 1e-3);
+    check('Fogler Ch.2 CSTR Theorem: X_PFR(V) >= X_CSTR(V) & V_CSTR >= V_PFR', foglerVolOk, `V_CSTR=${ck.vCstrReqL.toFixed(0)}L, V_PFR=${ck.vPfrReqL.toFixed(0)}L, Xss=${(ck.xSsCstr * 100).toFixed(1)}%`);
+
+    // Check Reflux bubble-point clamp
+    const rfAc = solveReactionRecipeDesign({ mode: 'curated', reactionId: 'acetic_anhydride_hydrolysis', foglerConfig: 'reflux_batch', batchL: 1000, convPct: 95, cycleHr: 1.5, reactorTempC: 95, jacketTempC: 20, pressBarAbs: 1.0 }, catalogData.models);
+    const rk = rfAc.kinetics;
+    const tb = rfAc.safety.tBubbleC;
+    const clampedOk = tb === null || rk.timeSeries.every((p) => p.tempC <= tb + 0.5);
+    check('Fogler Reflux Batch clamps T <= T_bub(P) & computes Q_cond', clampedOk && Number.isFinite(rk.peakQCondKw), `Tbub=${tb?.toFixed(1)}C, Tpk=${rk.peakTempC.toFixed(1)}C, Qcond=${rk.peakQCondKw.toFixed(1)}kW`);
+
+    // Check integrated P&ID control loops for all 4 reactor configurations + 4 Fogler chart tabs
+    wb.render({ mode: 'reactor', design: bAc2O, hm: bAc2O.mixing, spec: bAc2O.optimalModel });
+    const hasBatchCtrl = wbHost.innerHTML.includes('FQIC') && wbHost.innerHTML.includes('XV-201') && wbHost.innerHTML.includes('I-201') && wbHost.innerHTML.includes('TIC');
+    wbHost.querySelector('[data-rmode="c_time"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const hasCTime = wbHost.innerHTML.includes('Concentration C_i (mol/L)');
+    wb.render({ mode: 'reactor', design: sbNit, hm: sbNit.mixing, spec: sbNit.optimalModel });
+    const hasSemiCtrl = wbHost.innerHTML.includes('P-201') && wbHost.innerHTML.includes('FIC') && wbHost.innerHTML.includes('I-201');
+    wb.render({ mode: 'reactor', design: cstrEb, hm: cstrEb.mixing, spec: cstrEb.optimalModel });
+    const hasCstrCtrl = wbHost.innerHTML.includes('LIC') && wbHost.innerHTML.includes('LCV-202') && wbHost.innerHTML.includes('P-202');
+    wbHost.querySelector('[data-rmode="x_vol"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const hasXVol = wbHost.innerHTML.includes('CSTR X(V)');
+    wb.render({ mode: 'reactor', design: rfAc, hm: rfAc.mixing, spec: rfAc.optimalModel });
+    const hasRefluxCtrl = wbHost.innerHTML.includes('TCV-203') && wbHost.innerHTML.includes('E-201');
+    check('Integrated ISA-5.1 P&IDs render controls for all 4 Fogler modes + graphs', hasBatchCtrl && hasCTime && hasSemiCtrl && hasCstrCtrl && hasXVol && hasRefluxCtrl, `b=${hasBatchCtrl}, cT=${hasCTime}, sb=${hasSemiCtrl}, cs=${hasCstrCtrl}, xV=${hasXVol}, rf=${hasRefluxCtrl}`);
+
     const failed = results.filter((r) => !r.ok);
     const lines = results.map((r) => `${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`);
     lines.push(`\nSUMMARY: ${results.length - failed.length}/${results.length} PASSED (${failed.length} FAILED)`);

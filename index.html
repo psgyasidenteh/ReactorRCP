@@ -2397,6 +2397,9 @@
             convPct: dwsim.convPct,
             cycleHr: dwsim.cycleHr,
             tjC: dwsim.tjC,
+            rxrTempC: dwsim.rxrTempC,
+            rxrPressBarAbs: dwsim.rxrPressBarAbs,
+            rxrFeedTempC: dwsim.rxrFeedTempC,
             rpm: state.rpm,
           });
         }
@@ -2424,7 +2427,11 @@
         onReactorMutate: (patch) => {
           if (patch.batchL !== undefined) { dwsim.batchL = patch.batchL; const el = document.getElementById('inp-batch-vol'); if (el) el.value = String(patch.batchL); }
           if (patch.convPct !== undefined) { dwsim.convPct = patch.convPct; const el = document.getElementById('inp-conv'); if (el) el.value = String(patch.convPct); }
+          if (patch.cycleHr !== undefined) { dwsim.cycleHr = patch.cycleHr; const el = document.getElementById('inp-cycle'); if (el) el.value = String(patch.cycleHr); }
           if (patch.tjC !== undefined) { dwsim.tjC = patch.tjC; const el = document.getElementById('inp-tj'); if (el) el.value = String(patch.tjC); }
+          if (patch.reactorTempC !== undefined) dwsim.rxrTempC = patch.reactorTempC;
+          if (patch.pressBarAbs !== undefined) dwsim.rxrPressBarAbs = patch.pressBarAbs;
+          if (patch.feedTempC !== undefined) dwsim.rxrFeedTempC = patch.feedTempC;
           if (patch.foglerConfig !== undefined) dwsim.rxrFoglerConfig = patch.foglerConfig;
           if (patch.rpm !== undefined) { state.rpm = patch.rpm; const el = document.getElementById('inp-rpm'); if (el) el.value = String(patch.rpm); }
           dwsim.liveRxrOverride = null;
@@ -2505,6 +2512,9 @@
             dwsim.convPct = Number(msg.convPct ?? dwsim.convPct);
             dwsim.cycleHr = Number(msg.cycleHr ?? dwsim.cycleHr);
             dwsim.tjC = Number(msg.tjC ?? dwsim.tjC);
+            if (msg.rxrTempC !== undefined) dwsim.rxrTempC = Number(msg.rxrTempC);
+            if (msg.rxrPressBarAbs !== undefined) dwsim.rxrPressBarAbs = Number(msg.rxrPressBarAbs);
+            if (msg.rxrFeedTempC !== undefined) dwsim.rxrFeedTempC = Number(msg.rxrFeedTempC);
             state.rpm = Number(msg.rpm ?? state.rpm);
             const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
             setV('dwsim-recipe-select', dwsim.activeRecipeId);

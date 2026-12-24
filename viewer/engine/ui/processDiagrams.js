@@ -132,7 +132,7 @@ function injectStyles() {
       position: relative; width: 100%; background: #fafafa;
       border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden;
     }
-    .pdw-svg-wrap svg { display: block; width: 100%; height: auto; max-height: 290px; margin: 0 auto; }
+    .pdw-svg-wrap svg { display: block; width: 100%; height: auto; max-height: 325px; margin: 0 auto; }
     .pdw-node { cursor: pointer; }
     .pdw-node:hover .pdw-node-ring { stroke-width: 2.8px !important; }
     .pdw-node.selected .pdw-node-ring { stroke: #18181b !important; stroke-width: 3.1px !important; }
@@ -349,20 +349,34 @@ export function buildReactorKpiTiles(design, hm, spec) {
   const hasA = Number(spec?.heating_area_m2 || 1);
   const areaPct = (reqA / Math.max(0.01, hasA)) * 100;
   const fillPct = (design.inputs.batchL / Math.max(1, spec?.nominal_capacity_l || 1)) * 100;
+  const kin = design.kinetics;
+  const xFinPct = kin ? kin.xFinal * 100 : design.inputs.convPct;
+  const xEqPct = kin ? kin.xEqT * 100 : 99.9;
+  const convSt = kin?.exceedsEquilibrium ? 'fail' : (xFinPct + 3 < design.inputs.convPct ? 'warn' : 'ok');
   const dutySt = design.balance.tempPinch ? 'fail' : (areaPct > 100 ? 'warn' : 'ok');
   const areaSt = areaPct > 100 ? 'fail' : (areaPct > 85 ? 'warn' : 'ok');
   const fillSt = fillPct > 100 ? 'fail' : ((fillPct > 85 || fillPct < 15) ? 'warn' : 'ok');
   const risk = design.safety.runawayRisk;
   const riskSt = risk === 'CRITICAL' ? 'fail' : (risk === 'HIGH' || risk === 'MODERATE' ? 'warn' : 'ok');
   const boilSt = hm.boilingRisk ? 'fail' : 'ok';
+  const dHT = kin?.thermo?.deltaHTKjMol ?? design.stoich.thermo?.deltaHrxnKjMol ?? null;
+  const kEqStr = kin?.thermo ? (kin.thermo.kEqT > 1e5 ? '>10⁵' : (kin.thermo.kEqT < 1e-2 ? kin.thermo.kEqT.toExponential(1) : kin.thermo.kEqT.toFixed(2))) : '—';
 
   return [
+    {
+      label: design.fogler.id === 'cstr' ? 'CSTR Conv. X_ss' : 'Fogler Conv. X',
+      badge: kin?.exceedsEquilibrium ? 'EQ LIM' : design.fogler.shortName.toUpperCase(),
+      status: convSt,
+      value: `${xFinPct.toFixed(1)}%`,
+      sub: `Spec ${design.inputs.convPct}% · Xe ${xEqPct.toFixed(0)}% · Ea ${kin ? kin.eaKjMol.toFixed(0) : '—'}`,
+      pct: Math.min(100, xFinPct),
+    },
     {
       label: 'Jacket Duty',
       badge: design.balance.tempPinch ? 'PINCH' : (dutyKw < 0 ? 'COOL' : 'HEAT'),
       status: dutySt,
       value: `${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(1)} kW`,
-      sub: `ΔT ${design.balance.dTDrive.toFixed(0)} K · Tj=${design.inputs.jacketTempC}°C`,
+      sub: `${dHT !== null ? `ΔH(T) ${dHT.toFixed(1)}` : `ΔT ${design.balance.dTDrive.toFixed(0)} K`} · Tj=${design.inputs.jacketTempC}°C`,
       pct: Math.min(100, areaPct),
     },
     {
@@ -374,10 +388,10 @@ export function buildReactorKpiTiles(design, hm, spec) {
       pct: Math.min(100, areaPct),
     },
     {
-      label: 'True Fill Level',
+      label: design.fogler.id === 'cstr' ? 'Fill & Space τ' : 'True Fill Level',
       badge: fillPct > 100 ? 'OVERFILL' : (fillPct > 85 ? 'HIGH' : 'OK'),
       status: fillSt,
-      value: `${fillPct.toFixed(0)}%`,
+      value: design.fogler.id === 'cstr' && kin ? `τ ${kin.tauHr.toFixed(2)} hr` : `${fillPct.toFixed(0)}%`,
       sub: `${design.inputs.batchL.toLocaleString()} L · H=${Math.round(design.balance.fillHeightMm || 0)} mm`,
       pct: Math.min(100, fillPct),
     },
@@ -390,19 +404,11 @@ export function buildReactorKpiTiles(design, hm, spec) {
       pct: Math.min(100, (design.safety.deltaTadEffectiveC / 200) * 100),
     },
     {
-      label: 'Mixing Regime',
-      badge: hm.flowRegime.toUpperCase(),
-      status: hm.flowRegime === 'Turbulent' ? 'ok' : 'warn',
-      value: `${hm.powerPerVolKwM3.toFixed(2)} kW/m³`,
-      sub: `Re ${Math.round(hm.reImpeller).toLocaleString()} · vtip ${hm.tipSpeedMS.toFixed(2)} m/s`,
-      pct: Math.min(100, (Math.log10(Math.max(10, hm.reImpeller)) / 6) * 100),
-    },
-    {
       label: 'ChemSep Thermo',
       badge: hm.boilingRisk ? 'BOIL RISK' : design.thermo.packageShort.toUpperCase().slice(0, 8),
       status: boilSt,
-      value: design.stoich.thermo ? `${design.stoich.thermo.deltaHrxnKjMol.toFixed(1)} kJ/mol` : '—',
-      sub: `ΔPboil ${hm.boilingMarginBar >= 0 ? '+' : ''}${hm.boilingMarginBar.toFixed(2)} bar · ${design.thermo.packageShort}`,
+      value: dHT !== null ? `${dHT.toFixed(1)} kJ/mol` : '—',
+      sub: `Keq ${kEqStr} · ΔPboil ${hm.boilingMarginBar >= 0 ? '+' : ''}${hm.boilingMarginBar.toFixed(2)}b`,
       pct: hm.boilingRisk ? 95 : 42,
     },
   ];
@@ -484,7 +490,8 @@ export function createProcessDiagramsWorkbench({
     selectedNode: null,
     selectedGateId: null,
     curveToggles: { hEff: true, hWater: true, sys: true, eta: true, pwr: false, npsh: true },
-    rxrChartMode: 'duty_tj', // 'duty_tj' | 'u_rpm'
+    rxrChartMode: 'auto', // 'auto' | 'x_time' | 'c_time' | 'x_vol' | 'duty_tj' | 'u_rpm'
+    lastFoglerId: null,
     lastState: null,
     hoverQ: null,
     tipEl: null,
@@ -931,100 +938,205 @@ export function createProcessDiagramsWorkbench({
   function renderReactorView(state) {
     const { design, hm, spec } = state;
     if (!design || !hm) return;
+    const kin = design.kinetics || null;
+    const foglerId = design.fogler.id;
     const kpiTiles = buildReactorKpiTiles(design, hm, spec);
     const fillPct = Math.max(0, Math.min(135, (design.inputs.batchL / Math.max(1, spec?.nominal_capacity_l || 1)) * 100));
-    const liqH = Math.max(8, Math.min(130, (fillPct / 100) * 116));
+    const liqH = Math.max(8, Math.min(132, (fillPct / 100) * 116));
     const col = `#${(design.recipe.liquidColorHex || 0x06b6d4).toString(16).padStart(6, '0')}`;
-    const isReflux = design.fogler.id === 'reflux_batch';
+    const isReflux = foglerId === 'reflux_batch';
+    const isSemi = foglerId === 'semibatch';
+    const isCstr = foglerId === 'cstr';
     const isAlarm = design.safety.runawayRisk === 'CRITICAL' || design.balance.tempPinch || hm.boilingRisk;
+    const isInterlockTrip = design.safety.runawayRisk === 'CRITICAL' || design.safety.runawayRisk === 'HIGH' || hm.boilingRisk;
     const dutyKw = design.balance.jacketDutyKw;
     const vesselCol = isAlarm ? '#dc2626' : '#18181b';
     const jacketCol = dutyKw < 0 ? '#0284c7' : '#d97706';
-    const refluxCol = isReflux ? '#15803d' : '#a1a1aa';
+    const refluxCol = isReflux ? '#15803d' : '#71717a';
+    const ilockCol = isInterlockTrip ? '#dc2626' : '#52525b';
+    const feedPipeCol = isAlarm ? '#dc2626' : '#0891b2';
+
+    // Choose default Fogler chart mode per reactor type when switching configurations
+    let chartMode = ui.rxrChartMode;
+    if (chartMode === 'auto') {
+      chartMode = isCstr ? 'x_vol' : 'x_time';
+    }
+
+    // Build reactor-specific Feed Control Train (PIP PIC001)
+    const feedTrainSvg = (isSemi || isCstr)
+      ? `
+        <line x1="8" y1="122" x2="26.5" y2="122" stroke="${feedPipeCol}" stroke-width="2.6"/>
+        <path d="M71.5,112.2 L94,112.2 L94,118 L344,118" fill="none" stroke="${feedPipeCol}" stroke-width="2.8" class="pid-flow-line${isAlarm ? ' alarm' : ''}"/>
+        ${renderPidSymbol('centrifugal-pump', { x: 24, y: 101, w: 60, h: 40, color: '#18181b', opaque: true })}
+        <text x="54" y="151" text-anchor="middle" font-size="7.8" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">P-201</text>
+        ${renderPidSymbol('magnetic-flow-meter', { x: 96, y: 102, w: 48, h: 32, color: '#18181b', opaque: true })}
+        <text x="120" y="143" text-anchor="middle" font-size="7.4" font-weight="700" fill="#52525b" font-family="JetBrains Mono, monospace">FT-201</text>
+        <line x1="120" y1="102" x2="120" y2="87" stroke="#71717a" stroke-width="1.1" stroke-dasharray="3,2"/>
+        <path d="M148,72 L262,72 L262,96" fill="none" stroke="#71717a" stroke-width="1.1" stroke-dasharray="3,2"/>
+        <g class="pdw-node ${ui.selectedNode === 'FCV-201' ? 'selected' : ''}" data-node="FCV-201" data-tip-t="FIC-201 / FCV-201 (${design.fogler.shortName})" data-tip-b="${isSemi ? 'Dosing flow control interlocked to I-201 runaway trip' : 'Continuous feed flow control setting τ = V/v₀'} · Click to edit">
+          ${renderPidSymbol('dcs-shared-display', { x: 91.5, y: 54, w: 57, h: 38, color: '#18181b', opaque: true, tagTop: 'FIC', tagBottom: '201', ringClass: true })}
+          ${renderPidSymbol('shutdown-valve', { x: 158, y: 95, w: 62, h: 46, color: ilockCol, opaque: true })}
+          <text x="189" y="150" text-anchor="middle" font-size="7.5" font-weight="700" fill="${ilockCol}" font-family="JetBrains Mono, monospace">XV-201</text>
+          ${renderPidSymbol('control-valve', { x: 230, y: 95, w: 64, h: 46, color: '#18181b', opaque: true, ringClass: true })}
+          <text x="262" y="150" text-anchor="middle" font-size="7.8" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">FCV-201</text>
+        </g>`
+      : `
+        <line x1="16" y1="118" x2="344" y2="118" stroke="${feedPipeCol}" stroke-width="2.8" class="pid-flow-line${isAlarm ? ' alarm' : ''}"/>
+        ${renderPidSymbol('magnetic-flow-meter', { x: 50, y: 102, w: 48, h: 32, color: '#18181b', opaque: true })}
+        <text x="74" y="143" text-anchor="middle" font-size="7.4" font-weight="700" fill="#52525b" font-family="JetBrains Mono, monospace">FT-201</text>
+        <line x1="74" y1="102" x2="74" y2="87" stroke="#71717a" stroke-width="1.1" stroke-dasharray="3,2"/>
+        <path d="M102,72 L262,72 L262,96" fill="none" stroke="#71717a" stroke-width="1.1" stroke-dasharray="3,2"/>
+        <g class="pdw-node ${ui.selectedNode === 'FCV-201' ? 'selected' : ''}" data-node="FCV-201" data-tip-t="FQIC-201 / FCV-201 Batch Charge" data-tip-b="Totalizer ${design.inputs.batchL}L · X=${design.inputs.convPct}% · Click to edit">
+          ${renderPidSymbol('dcs-shared-display', { x: 45.5, y: 54, w: 57, h: 38, color: '#18181b', opaque: true, tagTop: 'FQIC', tagBottom: '201', ringClass: true })}
+          ${renderPidSymbol('shutdown-valve', { x: 158, y: 95, w: 62, h: 46, color: ilockCol, opaque: true })}
+          <text x="189" y="150" text-anchor="middle" font-size="7.5" font-weight="700" fill="${ilockCol}" font-family="JetBrains Mono, monospace">XV-201</text>
+          ${renderPidSymbol('control-valve', { x: 230, y: 95, w: 64, h: 46, color: '#18181b', opaque: true, ringClass: true })}
+          <text x="262" y="150" text-anchor="middle" font-size="7.8" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">FCV-201</text>
+        </g>`;
+
+    // Bottom Discharge / CSTR Continuous Level-Control Train
+    const bottomSvg = isCstr
+      ? `
+        <path d="M400,212 L400,256 L776,256" fill="none" stroke="#0891b2" stroke-width="2.6" class="pid-flow-line"/>
+        ${renderPidSymbol('centrifugal-pump', { x: 446, y: 235.5, w: 57, h: 38, color: '#18181b', opaque: true })}
+        <text x="474" y="284" text-anchor="middle" font-size="7.6" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">P-202</text>
+        ${renderPidSymbol('control-valve', { x: 540, y: 236, w: 56, h: 40, color: '#18181b', opaque: true })}
+        <text x="568" y="285" text-anchor="middle" font-size="7.6" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">LCV-202</text>
+        <path d="M293,174 L293,268 L628,268 L628,258" fill="none" stroke="#71717a" stroke-width="1.0" stroke-dasharray="3,2"/>
+        <path d="M600,248 L568,248 L568,242" fill="none" stroke="#71717a" stroke-width="1.0" stroke-dasharray="3,2"/>
+        ${renderPidSymbol('dcs-shared-display', { x: 600, y: 230, w: 57, h: 38, color: '#18181b', opaque: true, tagTop: 'LIC', tagBottom: '201' })}
+        <text x="734" y="246" text-anchor="middle" font-size="7.8" font-weight="700" fill="#0891b2" font-family="JetBrains Mono, monospace">PRODUCT</text>
+        <text x="734" y="272" text-anchor="middle" font-size="7.2" fill="#52525b" font-family="JetBrains Mono, monospace">τ=${kin ? kin.tauHr.toFixed(2) : design.inputs.cycleHr}h</text>`
+      : `
+        <path d="M400,212 L400,256 L584,256" fill="none" stroke="#52525b" stroke-width="2.4"/>
+        ${renderPidSymbol('motor-operated-valve', { x: 444, y: 236, w: 56, h: 40, color: '#18181b', opaque: true })}
+        <text x="472" y="285" text-anchor="middle" font-size="7.5" font-weight="700" fill="#52525b" font-family="JetBrains Mono, monospace">XV-202</text>
+        ${renderPidSymbol('drain', { x: 536, y: 236, w: 56, h: 40, color: '#18181b', opaque: true })}
+        <text x="646" y="259" font-size="7.8" font-weight="700" fill="#52525b" font-family="JetBrains Mono, monospace">BATCH DISCHARGE</text>`;
+
+    // Reflux Overhead Coolant Control Loop
+    const refluxCtrlSvg = isReflux
+      ? `
+        <line x1="654" y1="58" x2="778" y2="58" stroke="#15803d" stroke-width="1.9" class="pid-flow-line"/>
+        ${renderPidSymbol('control-valve', { x: 678, y: 42, w: 46, h: 32, color: '#15803d', opaque: true })}
+        <text x="701" y="83" text-anchor="middle" font-size="7.4" font-weight="700" fill="#15803d" font-family="JetBrains Mono, monospace">TCV-203</text>
+        ${renderPidSymbol('panel-mounted-instrument', { x: 734, y: 40, w: 54, h: 36, color: '#15803d', opaque: true, tagTop: 'TIC', tagBottom: '203' })}
+        <text x="761" y="86" text-anchor="middle" font-size="7.2" font-weight="700" fill="#15803d" font-family="JetBrains Mono, monospace">Qc ${kin ? kin.peakQCondKw.toFixed(0) : Math.abs(design.balance.condenserDutyKw).toFixed(0)}kW</text>`
+      : `<text x="684" y="57" font-size="9.0" font-weight="700" fill="#52525b" font-family="JetBrains Mono, monospace">E-201</text>
+         <text x="684" y="70" font-size="8.0" fill="#71717a" font-family="JetBrains Mono, monospace">STANDBY</text>`;
 
     const pidSvg = `
-      <svg id="pdw-rxr-pid-svg" viewBox="0 0 780 245" role="img" aria-label="Interactive Reactor Process P and ID">
-        ${pidSvgStyleBlock(1.9)}
+      <svg id="pdw-rxr-pid-svg" viewBox="0 0 820 295" role="img" aria-label="Integrated ISA-5.1 Reactor Control P and ID">
+        ${pidSvgStyleBlock(1.85)}
         <defs>
           <pattern id="pdwRGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ececef" stroke-width="0.8"/></pattern>
-          <clipPath id="pdw-rxr-clip"><path d="M34 14Q34 4 48 4Q62 4 62 14V50Q62 60 48 60Q34 60 34 50Z" transform="translate(194,46) scale(4,2.5)"/></clipPath>
+          <clipPath id="pdw-rxr-clip"><path d="M34 14Q34 4 48 4Q62 4 62 14V50Q62 60 48 60Q34 60 34 50Z" transform="translate(208,58) scale(4,2.5625)"/></clipPath>
         </defs>
-        <rect width="780" height="245" fill="url(#pdwRGrid)"/>
+        <rect width="820" height="295" fill="url(#pdwRGrid)"/>
 
-        <!-- Feed Line & FCV-201 (PIP control-valve) -->
-        <line x1="42" y1="92" x2="330" y2="92" stroke="${isAlarm ? '#dc2626' : '#0891b2'}" stroke-width="3.2" class="pid-flow-line${isAlarm ? ' alarm' : ''}"/>
-        <g class="pdw-node ${ui.selectedNode === 'FCV-201' ? 'selected' : ''}" data-node="FCV-201" data-tip-t="FCV-201 Feed / Dosing" data-tip-b="Batch=${design.inputs.batchL}L · X=${design.inputs.convPct}% · ${design.fogler.name} · Click to edit">
-          ${renderPidSymbol('control-valve', { x: 136, y: 63, w: 76, h: 58, color: '#18181b', opaque: true, ringClass: true })}
-          <text x="174" y="57" text-anchor="middle" font-size="9.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">FCV-201 (${design.fogler.shortName})</text>
-          <text x="174" y="122" text-anchor="middle" font-size="9.2" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.batchL.toLocaleString()} L · X=${design.inputs.convPct}%</text>
+        <!-- Top Pressure Control & Vent Header (PCV-201 / PIC-201 / PT-201) -->
+        <path d="M352,72 L352,24 L302,24" fill="none" stroke="#52525b" stroke-width="1.3"/>
+        <path d="M250,24 L152,24" fill="none" stroke="#71717a" stroke-width="1.0" stroke-dasharray="3,2"/>
+        <line x1="278" y1="42" x2="278" y2="54" stroke="#71717a" stroke-width="1.0" stroke-dasharray="3,2"/>
+        <g class="pdw-node ${ui.selectedNode === 'PIC-201' ? 'selected' : ''}" data-node="PIC-201" data-tip-t="PIC-201 / PT-201 Pressure Control" data-tip-b="P=${design.inputs.pressBarAbs} bar abs · ΔPboil=${hm.boilingMarginBar.toFixed(2)} bar · Click to edit">
+          ${renderPidSymbol('dcs-shared-display', { x: 184, y: 6, w: 54, h: 36, color: hm.boilingRisk ? '#dc2626' : '#18181b', opaque: true, tagTop: 'PIC', tagBottom: '201', ringClass: true })}
+          ${renderPidSymbol('field-mounted-instrument', { x: 252, y: 6, w: 54, h: 36, color: hm.boilingRisk ? '#dc2626' : '#18181b', opaque: true, tagTop: 'PT', tagBottom: '201' })}
+          <text x="211" y="50" text-anchor="middle" font-size="7.4" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.pressBarAbs} bar</text>
         </g>
 
-        <!-- R-101 Glass-Lined Vessel (PIP vertical-vessel + agitator) -->
-        <g class="pdw-node ${ui.selectedNode === 'R-101' ? 'selected' : ''}" data-node="R-101" data-tip-t="R-101 ${spec?.display_name || 'OPX Vessel'}" data-tip-b="RPM=${design.inputs.rpm} · Fill=${fillPct.toFixed(0)}% · Re=${Math.round(hm.reImpeller).toLocaleString()} · Click to edit">
-          ${renderPidSymbol('vertical-vessel', { x: 194, y: 46, w: 384, h: 160, color: vesselCol, opaque: true, ringClass: true })}
-          <rect x="328" y="${(196 - liqH).toFixed(1)}" width="116" height="${liqH.toFixed(1)}" fill="${col}" opacity="0.40" clip-path="url(#pdw-rxr-clip)"/>
-          <path d="M322,108 L322,174 Q322,204 386,204 Q450,204 450,174 L450,108" fill="none" stroke="${jacketCol}" stroke-width="3.6" opacity="0.78"/>
-          ${renderPidSymbol('agitator', { x: 278, y: 14, w: 216, h: 144, color: '#18181b', opaque: true })}
-          <text x="386" y="224" text-anchor="middle" font-size="10.8" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">R-101 · ${fillPct.toFixed(0)}% FILL (${design.inputs.rpm} RPM)</text>
+        <!-- Reactor-Specific Feed Control Train -->
+        ${feedTrainSvg}
+
+        <!-- Safety Interlock System I-201 (SIS) -->
+        <path d="M268,206 L189,206 L189,192" fill="none" stroke="${ilockCol}" stroke-width="1.2" stroke-dasharray="3,2"/>
+        <line x1="189" y1="164" x2="189" y2="142" stroke="${ilockCol}" stroke-width="1.2" stroke-dasharray="3,2"/>
+        <g class="pdw-node" data-node="R-101" data-tip-t="I-201 Safety Interlock (${design.safety.runawayRisk})" data-tip-b="Trips XV-201 feed shutoff on high T / MTSR / boiling risk">
+          ${renderPidSymbol('interlock', { x: 164, y: 162, w: 50, h: 34, color: ilockCol, opaque: true })}
+          <text x="148" y="182" text-anchor="end" font-size="7.2" font-weight="700" fill="${ilockCol}" font-family="JetBrains Mono, monospace">I-201</text>
         </g>
 
-        <!-- PSV-201 Pressure Safety Valve (PIP pressure-safety-valve) -->
-        <g class="pdw-node" data-node="R-101" data-tip-t="PSV-201 Relief Valve" data-tip-b="Overpressure protection on R-101 top head (PIP PIC001)">
-          <line x1="339.5" y1="56" x2="339.5" y2="72" stroke="${isAlarm ? '#dc2626' : '#18181b'}" stroke-width="1.8"/>
-          ${renderPidSymbol('pressure-safety-valve', { x: 317, y: 26, w: 45, h: 30, color: isAlarm ? '#dc2626' : '#18181b', opaque: true })}
-          <text x="339.5" y="20" text-anchor="middle" font-size="8.0" font-weight="700" fill="${isAlarm ? '#dc2626' : '#52525b'}" font-family="JetBrains Mono, monospace">PSV-201</text>
+        <!-- R-101 Glass-Lined Vessel (PIP vertical-vessel + agitator + SIC-201) -->
+        <g class="pdw-node ${ui.selectedNode === 'R-101' ? 'selected' : ''}" data-node="R-101" data-tip-t="R-101 ${spec?.display_name || 'OPX Vessel'} & SIC-201" data-tip-b="RPM=${design.inputs.rpm} · Fill=${fillPct.toFixed(0)}% · Re=${Math.round(hm.reImpeller).toLocaleString()} · Click to edit">
+          ${renderPidSymbol('vertical-vessel', { x: 208, y: 58, w: 384, h: 164, color: vesselCol, opaque: true, ringClass: true })}
+          <rect x="342" y="${(212 - liqH).toFixed(1)}" width="116" height="${liqH.toFixed(1)}" fill="${col}" opacity="0.40" clip-path="url(#pdw-rxr-clip)"/>
+          <path d="M336,120 L336,188 Q336,219 400,219 Q464,219 464,188 L464,120" fill="none" stroke="${jacketCol}" stroke-width="3.4" opacity="0.80"/>
+          ${renderPidSymbol('agitator', { x: 292, y: 24, w: 216, h: 144, color: '#18181b', opaque: true })}
+          <line x1="418" y1="45" x2="444" y2="33" stroke="#71717a" stroke-width="1.0" stroke-dasharray="3,2"/>
+          ${renderPidSymbol('dcs-shared-display', { x: 438, y: 12, w: 54, h: 36, color: '#18181b', opaque: true, tagTop: 'SIC', tagBottom: '201' })}
+          <text x="498" y="29" font-size="7.4" font-weight="700" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.rpm}</text>
+          <text x="498" y="39" font-size="6.8" fill="#71717a" font-family="JetBrains Mono, monospace">RPM</text>
+          <text x="400" y="232" text-anchor="middle" font-size="8.8" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace" paint-order="stroke" stroke="#fafafa" stroke-width="3">R-101 · ${fillPct.toFixed(0)}%</text>
         </g>
 
-        <!-- Instrument Bubbles TI-201 & PI-201 (PIP field-mounted-instrument) -->
-        <path d="M294.6,44.8 L322,44.8 L340,62" fill="none" stroke="#52525b" stroke-width="1.3"/>
-        ${renderPidSymbol('field-mounted-instrument', { x: 254, y: 26, w: 60, h: 40, color: hm.boilingRisk ? '#dc2626' : '#18181b', opaque: true, tagTop: 'PI', tagBottom: '201' })}
-        <text x="284" y="74" text-anchor="middle" font-size="8.2" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.pressBarAbs} bar</text>
-
-        <line x1="294.6" y1="150.8" x2="330" y2="150.8" stroke="#52525b" stroke-width="1.3"/>
-        ${renderPidSymbol('field-mounted-instrument', { x: 254, y: 132, w: 60, h: 40, color: '#18181b', opaque: true, tagTop: 'TI', tagBottom: '201' })}
-        <text x="284" y="180" text-anchor="middle" font-size="8.2" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.reactorTempC} °C</text>
-
-        <!-- E-201 Overhead Reflux Condenser (PIP shell-and-tube-heat-exchanger) -->
-        <path d="M422,60 L422,31.5 L582.2,31.5" fill="none" stroke="${isReflux ? '#15803d' : '#71717a'}" stroke-width="2.1" stroke-dasharray="4,3"/>
-        <path d="M611.7,76.5 L438,76.5" fill="none" stroke="${isReflux ? '#15803d' : '#71717a'}" stroke-width="1.9" stroke-dasharray="4,3"/>
-        <g class="pdw-node ${ui.selectedNode === 'E-201' ? 'selected' : ''}" data-node="E-201" data-tip-t="E-201 Overhead Condenser" data-tip-b="${isReflux ? 'ACTIVE — absorbs 35% of exotherm' : 'STANDBY — click to toggle Reflux Batch'}">
-          ${renderPidSymbol('shell-and-tube-heat-exchanger', { x: 538, y: 18, w: 118, h: 72, color: isReflux ? '#15803d' : '#71717a', opaque: true, ringClass: true })}
-          <text x="668" y="47" font-size="9.2" font-weight="700" fill="${isReflux ? '#166534' : '#52525b'}" font-family="JetBrains Mono, monospace">E-201</text>
-          <text x="668" y="60" font-size="8.2" fill="${isReflux ? '#15803d' : '#71717a'}" font-family="JetBrains Mono, monospace">${isReflux ? 'ACTIVE (35%)' : 'STANDBY'}</text>
+        <!-- PSV-201 Relief Valve -->
+        <g class="pdw-node" data-node="PIC-201" data-tip-t="PSV-201 Relief Valve" data-tip-b="Overpressure protection on R-101 top head (PIP PIC001)">
+          <line x1="353.5" y1="68" x2="353.5" y2="82" stroke="${isAlarm ? '#dc2626' : '#18181b'}" stroke-width="1.7"/>
+          ${renderPidSymbol('pressure-safety-valve', { x: 331, y: 38, w: 45, h: 30, color: isAlarm ? '#dc2626' : '#18181b', opaque: true })}
+          <text x="353.5" y="31" text-anchor="middle" font-size="7.4" font-weight="700" fill="${isAlarm ? '#dc2626' : '#52525b'}" font-family="JetBrains Mono, monospace">PSV-201</text>
         </g>
 
-        <!-- TCV-202 Jacket Utility Loop (PIP control-valve + panel-mounted-instrument TIC-202) -->
-        <path d="M450,134 L622,134" fill="none" stroke="${jacketCol}" stroke-width="2.6" class="pid-flow-line"/>
-        <path d="M622,174 L450,174" fill="none" stroke="${jacketCol}" stroke-width="2.6" class="pid-flow-line"/>
-        <path d="M511,113 L511,98 L581,98 L581,109" fill="none" stroke="#71717a" stroke-width="1.1" stroke-dasharray="3,2"/>
-        <g class="pdw-node ${ui.selectedNode === 'TCV-202' ? 'selected' : ''}" data-node="TCV-202" data-tip-t="TCV-202 Jacket Utility" data-tip-b="Tj=${design.inputs.jacketTempC}°C · Q=${dutyKw.toFixed(1)} kW · Click to edit Tj">
-          ${renderPidSymbol('control-valve', { x: 482, y: 113, w: 58, h: 42, color: jacketCol, opaque: true, ringClass: true })}
-          <text x="511" y="166" text-anchor="middle" font-size="8.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">TCV-202</text>
-          ${renderPidSymbol('panel-mounted-instrument', { x: 551, y: 102, w: 60, h: 40, color: '#18181b', opaque: true, tagTop: 'TIC', tagBottom: '202' })}
-          <rect class="pdw-node-ring" x="622" y="122" width="136" height="64" rx="9" fill="#fff" stroke="${jacketCol}" stroke-width="1.9"/>
-          <text x="690" y="141" text-anchor="middle" font-size="9.0" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">JACKET LOOP</text>
-          <text x="690" y="159" text-anchor="middle" font-size="12" font-weight="700" fill="${dutyKw < 0 ? '#0284c7' : '#b45309'}" font-family="JetBrains Mono, monospace">${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(1)} kW</text>
-          <text x="690" y="175" text-anchor="middle" font-size="9.0" fill="#52525b" font-family="JetBrains Mono, monospace">Tj=${design.inputs.jacketTempC}°C · ΔT=${design.balance.dTDrive.toFixed(0)}K</text>
+        <!-- LT-201 Level Transmitter & TT-201 Temperature Transmitter -->
+        <line x1="306" y1="161" x2="344" y2="161" stroke="#52525b" stroke-width="1.3"/>
+        ${renderPidSymbol('field-mounted-instrument', { x: 266, y: 144, w: 54, h: 36, color: '#18181b', opaque: true, tagTop: 'LT', tagBottom: '201' })}
+        <text x="260" y="165" text-anchor="end" font-size="7.2" fill="#52525b" font-family="JetBrains Mono, monospace">${fillPct.toFixed(0)}%</text>
+
+        <line x1="306" y1="205" x2="344" y2="205" stroke="#52525b" stroke-width="1.3"/>
+        <g class="pdw-node ${ui.selectedNode === 'TCV-202' ? 'selected' : ''}" data-node="TCV-202" data-tip-t="TT-201 Reactor Temp" data-tip-b="T_rxn=${design.inputs.reactorTempC} °C · Click to edit T_rxn & Tj">
+          ${renderPidSymbol('field-mounted-instrument', { x: 266, y: 188, w: 54, h: 36, color: '#18181b', opaque: true, tagTop: 'TT', tagBottom: '201', ringClass: true })}
+          <text x="260" y="210" text-anchor="end" font-size="7.4" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace" paint-order="stroke" stroke="#fafafa" stroke-width="4">${design.inputs.reactorTempC}°C</text>
         </g>
 
-        <text x="770" y="238" text-anchor="end" font-size="8.2" fill="#a1a1aa" font-family="JetBrains Mono, monospace">PIP PIC001 / ISA-5.1</text>
+        <!-- E-201 Overhead Reflux Condenser -->
+        <path d="M434,72 L434,41.9 L593.8,41.9" fill="none" stroke="${refluxCol}" stroke-width="2.0" stroke-dasharray="4,3"/>
+        <path d="M624.2,88.1 L456,88.1" fill="none" stroke="${refluxCol}" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <g class="pdw-node ${ui.selectedNode === 'E-201' ? 'selected' : ''}" data-node="E-201" data-tip-t="E-201 Overhead Condenser" data-tip-b="${isReflux ? 'ACTIVE — absorbs boil-up exotherm at T_bub' : 'STANDBY — click to toggle Reflux Batch'}">
+          ${renderPidSymbol('shell-and-tube-heat-exchanger', { x: 548, y: 28, w: 122, h: 74, color: refluxCol, opaque: true, ringClass: true })}
+          ${refluxCtrlSvg}
+        </g>
+
+        <!-- Cascade Jacket Temperature Control: TT-201 -> TIC-201 -> TCV-202 -->
+        <path d="M464,152 L646,152" fill="none" stroke="${jacketCol}" stroke-width="2.5" class="pid-flow-line"/>
+        <path d="M646,194 L464,194" fill="none" stroke="${jacketCol}" stroke-width="2.5" class="pid-flow-line"/>
+        <path d="M293,222 L293,229 L602,229 L602,148" fill="none" stroke="#71717a" stroke-width="1.0" stroke-dasharray="3,2"/>
+        <path d="M526,131 L526,118 L576,118 L576,128" fill="none" stroke="#71717a" stroke-width="1.0" stroke-dasharray="3,2"/>
+        <g class="pdw-node ${ui.selectedNode === 'TCV-202' ? 'selected' : ''}" data-node="TCV-202" data-tip-t="TIC-201 / TCV-202 Cascade Temp Loop" data-tip-b="T_rxn=${design.inputs.reactorTempC}°C · Tj=${design.inputs.jacketTempC}°C · Q=${dutyKw.toFixed(1)} kW · Click to edit">
+          ${renderPidSymbol('control-valve', { x: 496, y: 131, w: 60, h: 42, color: jacketCol, opaque: true, ringClass: true })}
+          <text x="526" y="182" text-anchor="middle" font-size="7.6" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">TCV-202</text>
+          ${renderPidSymbol('dcs-shared-display', { x: 572, y: 112, w: 60, h: 40, color: '#18181b', opaque: true, tagTop: 'TIC', tagBottom: '201', ringClass: true })}
+          <rect class="pdw-node-ring" x="646" y="140" width="152" height="66" rx="9" fill="#fff" stroke="${jacketCol}" stroke-width="1.9"/>
+          <text x="722" y="158" text-anchor="middle" font-size="8.6" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">JACKET UTILITY</text>
+          <text x="722" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="${dutyKw < 0 ? '#0284c7' : '#b45309'}" font-family="JetBrains Mono, monospace">${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(1)} kW</text>
+          <text x="722" y="193" text-anchor="middle" font-size="8.6" fill="#52525b" font-family="JetBrains Mono, monospace">Tj=${design.inputs.jacketTempC}°C · ΔT=${design.balance.dTDrive.toFixed(0)}K</text>
+        </g>
+
+        <!-- Reactor-Specific Bottom Discharge / CSTR Level Control Loop -->
+        ${bottomSvg}
+
+        <text x="810" y="288" text-anchor="end" font-size="7.8" fill="#a1a1aa" font-family="JetBrains Mono, monospace">PIP PIC001 / ISA-5.1 · ${design.fogler.name.toUpperCase()}</text>
       </svg>`;
 
     let edHtml = '';
     if (ui.selectedNode === 'FCV-201') {
-      edHtml = `<div class="pdw-ed-title">Edit FCV-201 Feed / Mode</div><div class="pdw-ed-fields">
-        <label class="pdw-ed-field">Batch (L)<input type="number" id="red-batch" step="50" min="10" max="40000" value="${design.inputs.batchL}"/></label>
+      edHtml = `<div class="pdw-ed-title">Edit Feed &amp; Fogler Mode (${esc(design.fogler.shortName)})</div><div class="pdw-ed-fields">
+        <label class="pdw-ed-field">Vol (L)<input type="number" id="red-batch" step="50" min="10" max="40000" value="${design.inputs.batchL}"/></label>
         <label class="pdw-ed-field">Conv (%)<input type="number" id="red-conv" step="1" min="1" max="99.9" value="${design.inputs.convPct}"/></label>
+        <label class="pdw-ed-field">Cycle/τ (hr)<input type="number" id="red-cycle" step="0.25" min="0.25" max="24" value="${design.inputs.cycleHr}"/></label>
         <label class="pdw-ed-field">Mode<select id="red-fog">${Object.values(FOGLER_CONFIGURATIONS).map((f) => `<option value="${f.id}" ${design.fogler.id === f.id ? 'selected' : ''}>${esc(f.shortName)}</option>`).join('')}</select></label>
         <button type="button" class="pdw-btn" id="ed-close">Done</button></div>`;
     } else if (ui.selectedNode === 'R-101') {
-      edHtml = `<div class="pdw-ed-title">Edit R-101 Agitator & Wizard</div><div class="pdw-ed-fields">
+      edHtml = `<div class="pdw-ed-title">Edit R-101 Agitator (SIC-201)</div><div class="pdw-ed-fields">
         <label class="pdw-ed-field">RPM<input type="number" id="red-rpm" step="5" min="20" max="240" value="${design.inputs.rpm}"/></label>
         <button type="button" class="pdw-btn primary" id="red-wiz">Open Reaction Wizard</button>
         <button type="button" class="pdw-btn" id="ed-close">Done</button></div>`;
     } else if (ui.selectedNode === 'TCV-202') {
-      edHtml = `<div class="pdw-ed-title">Edit TCV-202 Jacket Utility</div><div class="pdw-ed-fields">
+      edHtml = `<div class="pdw-ed-title">Edit Cascade Temp Loop (TIC-201 / TCV-202)</div><div class="pdw-ed-fields">
+        <label class="pdw-ed-field">T_rxn (°C)<input type="number" id="red-trxn" step="2" min="-10" max="260" value="${design.inputs.reactorTempC}"/></label>
         <label class="pdw-ed-field">Tj (°C)<input type="number" id="red-tj" step="2" min="-40" max="260" value="${design.inputs.jacketTempC}"/></label>
+        <label class="pdw-ed-field">T_feed (°C)<input type="number" id="red-tfeed" step="2" min="-20" max="200" value="${design.inputs.feedTempC}"/></label>
+        <button type="button" class="pdw-btn" id="ed-close">Done</button></div>`;
+    } else if (ui.selectedNode === 'PIC-201') {
+      edHtml = `<div class="pdw-ed-title">Edit Pressure Control (PIC-201)</div><div class="pdw-ed-fields">
+        <label class="pdw-ed-field">P (bar abs)<input type="number" id="red-press" step="0.2" min="0.2" max="12" value="${design.inputs.pressBarAbs}"/></label>
         <button type="button" class="pdw-btn" id="ed-close">Done</button></div>`;
     } else if (ui.selectedNode === 'E-201') {
       edHtml = `<div class="pdw-ed-title">E-201 Reflux Condenser</div><div class="pdw-ed-fields">
@@ -1032,18 +1144,138 @@ export function createProcessDiagramsWorkbench({
         <button type="button" class="pdw-btn" id="ed-close">Done</button></div>`;
     }
 
-    // Thermal Envelope Chart (780 x 285): Q_cap(Tj) vs Q_req OR U_calc & P/V vs RPM
-    const W = 780, H = 285, padL = 62, padR = 54, padT = 20, padB = 38;
+    // Unified Interactive Fogler First-Principles Chart Suite (780 x 308)
+    const W = 780, H = 308, padL = 62, padR = 60, padT = 28, padB = 42;
     const pw = W - padL - padR, ph = H - padT - padB;
-    const tRxn = design.inputs.reactorTempC;
-    const tMin = -20, tMax = Math.max(180, tRxn + 60, design.inputs.jacketTempC + 20);
-    const qReqAbs = Math.max(10, Math.abs(dutyKw));
-    const qCapMax = Math.max(qReqAbs * 1.6, (hm.uCalcWM2K * Number(spec?.heating_area_m2 || 2) * Math.max(40, Math.abs(tRxn - design.inputs.jacketTempC)) * 1.2) / 1000);
-    const sxT = (t) => padL + ((t - tMin) / (tMax - tMin)) * pw;
-    const syQ = (q) => padT + (1 - Math.max(0, Math.min(qCapMax, q)) / qCapMax) * ph;
+    let chartSvg = '';
+    let chartReadout = '';
+    let chartTitle = 'Fogler Kinetics & Thermodynamics';
 
-    let envSvg;
-    if (ui.rxrChartMode === 'duty_tj') {
+    const gridAxes = (xTicks, yLTicks, yRTicks, xLabel, yLLabel, yRLabel, yRCol = '#71717a') => `
+      ${yLTicks.map((tk) => `<line x1="${padL}" y1="${tk.y.toFixed(1)}" x2="${W - padR}" y2="${tk.y.toFixed(1)}" stroke="#e5e7eb" stroke-width="1"/>
+        <text x="${padL - 8}" y="${(tk.y + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#71717a" font-family="JetBrains Mono, monospace">${tk.lbl}</text>`).join('')}
+      ${yRTicks.map((tk) => `<text x="${W - padR + 8}" y="${(tk.y + 3.5).toFixed(1)}" text-anchor="start" font-size="9.5" fill="${yRCol}" font-family="JetBrains Mono, monospace">${tk.lbl}</text>`).join('')}
+      ${xTicks.map((tk) => `<line x1="${tk.x.toFixed(1)}" y1="${padT}" x2="${tk.x.toFixed(1)}" y2="${H - padB}" stroke="#f0f0f2" stroke-width="1"/>
+        <text x="${tk.x.toFixed(1)}" y="${H - padB + 15}" text-anchor="middle" font-size="9.5" fill="#71717a" font-family="JetBrains Mono, monospace">${tk.lbl}</text>`).join('')}
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#18181b" stroke-width="1.3"/>
+      <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#18181b" stroke-width="1.3"/>
+      <text x="${(padL + W - padR) / 2}" y="${H - 8}" text-anchor="middle" font-size="10.2" font-weight="600" fill="#18181b" font-family="JetBrains Mono, monospace">${xLabel}</text>
+      <text x="16" y="${(padT + H - padB) / 2}" text-anchor="middle" transform="rotate(-90 16 ${(padT + H - padB) / 2})" font-size="10.2" font-weight="600" fill="#18181b" font-family="JetBrains Mono, monospace">${yLLabel}</text>
+      ${yRLabel ? `<text x="${W - 14}" y="${(padT + H - padB) / 2}" text-anchor="middle" transform="rotate(90 ${W - 14} ${(padT + H - padB) / 2})" font-size="10.2" font-weight="600" fill="${yRCol}" font-family="JetBrains Mono, monospace">${yRLabel}</text>` : ''}`;
+
+    if (chartMode === 'x_time' && kin) {
+      chartTitle = isCstr ? 'Fogler CSTR Startup: Conversion X(t) & Temperature vs Time' : `Fogler ${design.fogler.shortName}: Conversion X(t) & Dynamic T(t) vs Time`;
+      const ts = kin.timeSeries;
+      const tMax = Math.max(0.1, kin.tEndHr);
+      const tLo = Math.floor(Math.min(...ts.map((p) => p.tempC), design.inputs.reactorTempC, design.inputs.jacketTempC) - 5);
+      const tHi = Math.ceil(Math.max(...ts.map((p) => p.tempC), design.inputs.reactorTempC + 20, design.safety.tBubbleC ?? 0) + 5);
+      const tSpan = Math.max(10, tHi - tLo);
+      const sx = (t) => padL + (t / tMax) * pw;
+      const syX = (x) => padT + (1 - Math.max(0, Math.min(1, x))) * ph;
+      const syT = (tc) => padT + (1 - Math.max(0, Math.min(1, (tc - tLo) / tSpan))) * ph;
+      const vMax = Math.max(1, design.inputs.batchL);
+      const syV = (v) => padT + (1 - Math.max(0, Math.min(1, v / vMax))) * ph;
+
+      const xPts = ts.map((p) => `${sx(p.tHr).toFixed(1)},${syX(p.X).toFixed(1)}`).join(' ');
+      const tPts = ts.map((p) => `${sx(p.tHr).toFixed(1)},${syT(p.tempC).toFixed(1)}`).join(' ');
+      const vPts = isSemi ? ts.map((p) => `${sx(p.tHr).toFixed(1)},${syV(p.volL).toFixed(1)}`).join(' ') : '';
+      const xTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ x: padL + f * pw, lbl: (f * tMax).toFixed(2) }));
+      const yLTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ y: padT + (1 - f) * ph, lbl: `${Math.round(f * 100)}%` }));
+      const yRTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ y: padT + (1 - f) * ph, lbl: `${Math.round(tLo + f * tSpan)}°` }));
+      const yEq = syX(kin.xEqT);
+      const ySpec = syX(design.inputs.convPct / 100);
+
+      chartSvg = `<svg id="pdw-rxr-env-svg" viewBox="0 0 ${W} ${H}" style="cursor:crosshair;">
+        <rect width="${W}" height="${H}" fill="#fafafa"/>
+        ${gridAxes(xTicks, yLTicks, yRTicks, isCstr ? 'Time t (hr) — Startup 0 to 3τ' : 'Reaction Time t (hr)', 'Conversion X (%)', 'Temp T (°C)', '#dc2626')}
+        <line x1="${padL}" y1="${yEq.toFixed(1)}" x2="${W - padR}" y2="${yEq.toFixed(1)}" stroke="#15803d" stroke-width="1.4" stroke-dasharray="6,3"/>
+        <text x="${W - padR - 4}" y="${Math.max(padT + 11, yEq - 4).toFixed(1)}" text-anchor="end" font-size="8.6" font-weight="700" fill="#15803d" font-family="JetBrains Mono, monospace">Xe(T) = ${(kin.xEqT * 100).toFixed(1)}%</text>
+        <line x1="${padL}" y1="${ySpec.toFixed(1)}" x2="${W - padR}" y2="${ySpec.toFixed(1)}" stroke="#71717a" stroke-width="1.1" stroke-dasharray="2,3"/>
+        <text x="${padL + 6}" y="${Math.min(H - padB - 4, ySpec + 11).toFixed(1)}" font-size="8.2" fill="#52525b" font-family="JetBrains Mono, monospace">Spec ${design.inputs.convPct}%</text>
+        ${isSemi ? `<polyline fill="none" stroke="#0891b2" stroke-width="2.0" stroke-dasharray="4,3" points="${vPts}"/>` : ''}
+        <polyline fill="none" stroke="#dc2626" stroke-width="2.0" stroke-dasharray="5,3" points="${tPts}"/>
+        <polyline fill="none" stroke="#18181b" stroke-width="2.8" stroke-linecap="round" points="${xPts}"/>
+        <text x="${padL + 4}" y="15" font-size="8.8" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">— X(t)   <tspan fill="#dc2626">-- T_dyn(t)</tspan>${isSemi ? '   <tspan fill="#0891b2">-- V(t) fill</tspan>' : ''}</text>
+        <line id="pdw-rch-x" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#18181b" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
+        <circle id="pdw-rch-dot" cx="0" cy="0" r="4.5" fill="#fff" stroke="#18181b" stroke-width="2" opacity="0"/>
+      </svg>`;
+      chartReadout = `<span><strong>X_final = ${(kin.xFinal * 100).toFixed(1)}%</strong> · X_e(T) = ${(kin.xEqT * 100).toFixed(1)}% · T_peak = ${kin.peakTempC.toFixed(1)} °C · Q_rxn,peak = ${kin.peakQRxnKw.toFixed(1)} kW</span><span style="color:#a1a1aa">Hover curve to inspect point</span>`;
+    } else if (chartMode === 'c_time' && kin) {
+      chartTitle = `Fogler Species Concentrations C_i(t) — ${design.recipe.name}`;
+      const ts = kin.timeSeries;
+      const tMax = Math.max(0.1, kin.tEndHr);
+      let cMax = 0.5;
+      for (const p of ts) {
+        for (const sp of kin.species) {
+          cMax = Math.max(cMax, p.conc[sp.key] || 0);
+        }
+      }
+      cMax *= 1.12;
+      const sx = (t) => padL + (t / tMax) * pw;
+      const syC = (c) => padT + (1 - Math.max(0, Math.min(cMax, c)) / cMax) * ph;
+      const xTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ x: padL + f * pw, lbl: (f * tMax).toFixed(2) }));
+      const yLTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ y: padT + (1 - f) * ph, lbl: (f * cMax).toFixed(1) }));
+      const linesSvg = kin.species.map((sp) => {
+        const pts = ts.map((p) => `${sx(p.tHr).toFixed(1)},${syC(p.conc[sp.key] || 0).toFixed(1)}`).join(' ');
+        return `<polyline fill="none" stroke="${sp.color}" stroke-width="${sp.role === 'A' ? '2.8' : '2.1'}" stroke-dasharray="${sp.isGas ? '4,3' : 'none'}" points="${pts}"/>`;
+      }).join('');
+      const legendSvg = kin.species.map((sp, i) => {
+        const lx = padL + 4 + i * 118;
+        return `<rect x="${lx}" y="9" width="10" height="3" fill="${sp.color}"/><text x="${lx + 14}" y="14" font-size="8.4" font-weight="700" fill="${sp.color}" font-family="JetBrains Mono, monospace">${esc(sp.label)} (${sp.nu > 0 ? '+' : ''}${sp.nu.toFixed(0)})</text>`;
+      }).join('');
+
+      chartSvg = `<svg id="pdw-rxr-env-svg" viewBox="0 0 ${W} ${H}" style="cursor:crosshair;">
+        <rect width="${W}" height="${H}" fill="#fafafa"/>
+        ${gridAxes(xTicks, yLTicks, [], 'Reaction Time t (hr)', 'Concentration C_i (mol/L)', '')}
+        ${linesSvg}
+        ${legendSvg}
+        <line id="pdw-rch-x" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#18181b" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
+      </svg>`;
+      const last = ts[ts.length - 1];
+      chartReadout = `<span>${kin.species.map((sp) => `<strong style="color:${sp.color === '#18181b' ? '#fff' : '#e4e4e7'}">${esc(sp.label)}=${(last.conc[sp.key] || 0).toFixed(2)}</strong>`).join(' · ')} mol/L</span><span style="color:#a1a1aa">Hover to inspect C_i(t)</span>`;
+    } else if (chartMode === 'x_vol' && kin) {
+      chartTitle = isCstr
+        ? 'Fogler Design Comparison: Conversion X(V) — CSTR vs PFR'
+        : (isSemi ? 'Fogler Semi-Batch X(V) Trajectory vs CSTR' : 'Fogler Volume Comparison: Batch / PFR vs CSTR');
+      const vs = kin.volumeSeries;
+      const vMax = Math.max(100, kin.vMaxL);
+      const sx = (v) => padL + (Math.max(0, Math.min(vMax, v)) / vMax) * pw;
+      const syX = (x) => padT + (1 - Math.max(0, Math.min(1, x))) * ph;
+      const cstrPts = vs.map((p) => `${sx(p.volL).toFixed(1)},${syX(p.xCstr).toFixed(1)}`).join(' ');
+      const pfrPts = vs.map((p) => `${sx(p.volL).toFixed(1)},${syX(p.xPfr).toFixed(1)}`).join(' ');
+      const semiPts = vs.filter((p) => p.xSemi !== null).map((p) => `${sx(p.volL).toFixed(1)},${syX(p.xSemi).toFixed(1)}`).join(' ');
+      const xTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ x: padL + f * pw, lbl: Math.round(f * vMax).toLocaleString() }));
+      const yLTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ y: padT + (1 - f) * ph, lbl: `${Math.round(f * 100)}%` }));
+      const xOpx = sx(kin.vNomL);
+      const yEq = syX(kin.xEqT);
+      const xActive = sx(design.inputs.batchL);
+      const activePt = vs.reduce((best, p) => (Math.abs(p.volL - design.inputs.batchL) < Math.abs(best.volL - design.inputs.batchL) ? p : best), vs[0]);
+      const yActive = syX(isCstr ? activePt.xCstr : activePt.xPfr);
+
+      chartSvg = `<svg id="pdw-rxr-env-svg" viewBox="0 0 ${W} ${H}" style="cursor:crosshair;">
+        <rect width="${W}" height="${H}" fill="#fafafa"/>
+        ${gridAxes(xTicks, yLTicks, [], 'Reactor Volume V (L) — click chart to set active volume', 'Conversion X (%)', '')}
+        <line x1="${padL}" y1="${yEq.toFixed(1)}" x2="${W - padR}" y2="${yEq.toFixed(1)}" stroke="#15803d" stroke-width="1.3" stroke-dasharray="6,3"/>
+        <text x="${W - padR - 4}" y="${Math.max(padT + 11, yEq - 4).toFixed(1)}" text-anchor="end" font-size="8.5" font-weight="700" fill="#15803d" font-family="JetBrains Mono, monospace">Xe(T) = ${(kin.xEqT * 100).toFixed(1)}%</text>
+        <line x1="${xOpx.toFixed(1)}" y1="${padT}" x2="${xOpx.toFixed(1)}" y2="${H - padB}" stroke="#52525b" stroke-width="1.1" stroke-dasharray="3,3"/>
+        <text x="${(xOpx + 4).toFixed(1)}" y="${H - padB - 6}" font-size="8.2" fill="#52525b" font-family="JetBrains Mono, monospace">OPX ${Math.round(kin.vNomL)}L</text>
+        <polyline fill="none" stroke="${isCstr ? '#0891b2' : '#18181b'}" stroke-width="${isCstr ? '2.2' : '2.7'}" stroke-dasharray="${isCstr ? '5,3' : 'none'}" points="${pfrPts}"/>
+        <polyline fill="none" stroke="${isCstr ? '#18181b' : '#0891b2'}" stroke-width="${isCstr ? '2.8' : '2.2'}" stroke-dasharray="${isCstr ? 'none' : '5,3'}" points="${cstrPts}"/>
+        ${isSemi && semiPts ? `<polyline fill="none" stroke="#d97706" stroke-width="2.6" points="${semiPts}"/>` : ''}
+        <circle cx="${xActive.toFixed(1)}" cy="${yActive.toFixed(1)}" r="6" fill="#fff" stroke="#18181b" stroke-width="2.4"/>
+        <text x="${padL + 4}" y="15" font-size="8.8" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${isCstr ? '— CSTR X(V)   <tspan fill="#0891b2">-- PFR X(V)</tspan>' : `— Batch/PFR X(V)   <tspan fill="#0891b2">-- CSTR X(V)</tspan>${isSemi ? '   <tspan fill="#d97706">— Semi-Batch</tspan>' : ''}`}</text>
+        <line id="pdw-rch-x" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#18181b" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
+        <circle id="pdw-rch-dot" cx="0" cy="0" r="4.5" fill="#fff" stroke="#18181b" stroke-width="2" opacity="0"/>
+      </svg>`;
+      chartReadout = `<span><strong>V_CSTR = ${Math.round(kin.vCstrReqL).toLocaleString()} L</strong> vs <strong>V_PFR = ${Math.round(kin.vPfrReqL).toLocaleString()} L</strong> (ratio ${(kin.vCstrReqL / Math.max(1, kin.vPfrReqL)).toFixed(2)}×) · F_A0=${(kin.fA0MolS * 3600).toFixed(0)} mol/h</span><span style="color:#a1a1aa">Click chart to resize batch V</span>`;
+    } else if (chartMode === 'duty_tj') {
+      chartTitle = 'Thermal Envelope: Jacket Capacity Q_cap(Tj) vs Required Duty Q_req';
+      const tRxn = design.inputs.reactorTempC;
+      const tMin = -20, tMax = Math.max(180, tRxn + 60, design.inputs.jacketTempC + 20);
+      const qReqAbs = Math.max(10, Math.abs(dutyKw));
+      const qCapMax = Math.max(qReqAbs * 1.6, (hm.uCalcWM2K * Number(spec?.heating_area_m2 || 2) * Math.max(40, Math.abs(tRxn - design.inputs.jacketTempC)) * 1.2) / 1000);
+      const sxT = (t) => padL + ((t - tMin) / (tMax - tMin)) * pw;
+      const syQ = (q) => padT + (1 - Math.max(0, Math.min(qCapMax, q)) / qCapMax) * ph;
       const capPts = [];
       for (let i = 0; i <= 40; i++) {
         const tj = tMin + (i / 40) * (tMax - tMin);
@@ -1053,21 +1285,22 @@ export function createProcessDiagramsWorkbench({
       const xPinch0 = sxT(tRxn - 5), xPinch1 = sxT(tRxn + 5);
       const xTj = sxT(design.inputs.jacketTempC);
       const yReq = syQ(qReqAbs);
-      envSvg = `<svg id="pdw-rxr-env-svg" viewBox="0 0 ${W} ${H}" style="cursor:crosshair;">
+      const xTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ x: padL + f * pw, lbl: `${Math.round(tMin + f * (tMax - tMin))}°` }));
+      const yLTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ y: padT + (1 - f) * ph, lbl: Math.round(f * qCapMax) }));
+      chartSvg = `<svg id="pdw-rxr-env-svg" viewBox="0 0 ${W} ${H}" style="cursor:crosshair;">
         <rect width="${W}" height="${H}" fill="#fafafa"/>
         <rect x="${xPinch0.toFixed(1)}" y="${padT}" width="${Math.max(4, xPinch1 - xPinch0).toFixed(1)}" height="${ph}" fill="rgba(220,38,38,0.14)"/>
-        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#18181b" stroke-width="1.3"/>
-        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#18181b" stroke-width="1.3"/>
+        ${gridAxes(xTicks, yLTicks, [], 'Jacket Utility Temp Tj (°C) — click chart to set Tj', 'Thermal Duty (kW)', '')}
         <line x1="${padL}" y1="${yReq.toFixed(1)}" x2="${W - padR}" y2="${yReq.toFixed(1)}" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,3"/>
         <polyline fill="none" stroke="#18181b" stroke-width="2.6" points="${capPts.join(' ')}"/>
         <circle cx="${xTj.toFixed(1)}" cy="${yReq.toFixed(1)}" r="6.5" fill="#ffffff" stroke="#18181b" stroke-width="2.4"/>
-        <text x="${(xTj + 10).toFixed(1)}" y="${Math.max(padT + 14, yReq - 8).toFixed(1)}" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">Tj=${design.inputs.jacketTempC}°C</text>
-        <text x="${padL + 8}" y="${(yReq - 6).toFixed(1)}" font-size="9.5" font-weight="700" fill="#dc2626" font-family="JetBrains Mono, monospace">Q_req = ${qReqAbs.toFixed(1)} kW</text>
-        <text x="${((xPinch0 + xPinch1) / 2).toFixed(1)}" y="${padT + 13}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#dc2626" font-family="JetBrains Mono, monospace">5K PINCH</text>
-        <text x="${(padL + W - padR) / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">Jacket Utility Temp Tj (°C) — click chart to set Tj</text>
-        <text x="16" y="${(padT + H - padB) / 2}" text-anchor="middle" transform="rotate(-90 16 ${(padT + H - padB) / 2})" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">Thermal Duty (kW)</text>
+        <text x="${(xTj + 10).toFixed(1)}" y="${Math.max(padT + 14, yReq - 8).toFixed(1)}" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">Tj=${design.inputs.jacketTempC}°C</text>
+        <text x="${padL + 8}" y="${(yReq - 6).toFixed(1)}" font-size="9.2" font-weight="700" fill="#dc2626" font-family="JetBrains Mono, monospace">Q_req = ${qReqAbs.toFixed(1)} kW</text>
+        <text x="${((xPinch0 + xPinch1) / 2).toFixed(1)}" y="${padT + 13}" text-anchor="middle" font-size="8.2" font-weight="700" fill="#dc2626" font-family="JetBrains Mono, monospace">5K PINCH</text>
       </svg>`;
+      chartReadout = `<span><strong>Q_req = ${qReqAbs.toFixed(1)} kW</strong> · Tj = ${design.inputs.jacketTempC} °C · ΔT = ${design.balance.dTDrive.toFixed(0)} K · U = ${Math.round(hm.uCalcWM2K)} W/m²K</span><span style="color:#a1a1aa">Click chart to set Tj</span>`;
     } else {
+      chartTitle = 'Mixing & Heat Transfer: U_calc & P/V vs Agitator RPM';
       const rMin = 20, rMax = 240;
       const sxR = (r) => padL + ((r - rMin) / (rMax - rMin)) * pw;
       const uPts = [], pvPts = [];
@@ -1086,23 +1319,23 @@ export function createProcessDiagramsWorkbench({
         uPts.push(`${sxR(s.rpm).toFixed(1)},${(padT + (1 - s.uEst / uPeak) * ph).toFixed(1)}`);
         pvPts.push(`${sxR(s.rpm).toFixed(1)},${(padT + (1 - s.pvEst / pvPeak) * ph).toFixed(1)}`);
       }
-      envSvg = `<svg id="pdw-rxr-env-svg" viewBox="0 0 ${W} ${H}" style="cursor:crosshair;">
+      const xTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ x: padL + f * pw, lbl: Math.round(rMin + f * (rMax - rMin)) }));
+      const yLTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ y: padT + (1 - f) * ph, lbl: Math.round(f * uPeak) }));
+      const yRTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ y: padT + (1 - f) * ph, lbl: (f * pvPeak).toFixed(1) }));
+      chartSvg = `<svg id="pdw-rxr-env-svg" viewBox="0 0 ${W} ${H}" style="cursor:crosshair;">
         <rect width="${W}" height="${H}" fill="#fafafa"/>
-        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#18181b" stroke-width="1.3"/>
-        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#18181b" stroke-width="1.3"/>
+        ${gridAxes(xTicks, yLTicks, yRTicks, 'Agitator Speed (RPM) — click chart to set RPM', 'U_calc (W/m²K)', 'P/V (kW/m³)', '#0891b2')}
         <polyline fill="none" stroke="#18181b" stroke-width="2.6" points="${uPts.join(' ')}"/>
         <polyline fill="none" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="5,3" points="${pvPts.join(' ')}"/>
         <circle cx="${sxR(design.inputs.rpm).toFixed(1)}" cy="${(padT + (1 - hm.uCalcWM2K / uPeak) * ph).toFixed(1)}" r="6.5" fill="#ffffff" stroke="#18181b" stroke-width="2.4"/>
-        <text x="${(padL + W - padR) / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">Agitator Speed (RPM) — click chart to set RPM</text>
-        <text x="16" y="${(padT + H - padB) / 2}" text-anchor="middle" transform="rotate(-90 16 ${(padT + H - padB) / 2})" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">U_calc (W/m²K)</text>
-        <text x="${padL + 10}" y="${padT + 14}" font-size="9.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">U_calc = ${Math.round(hm.uCalcWM2K)} W/m²K (solid) · P/V = ${hm.powerPerVolKwM3.toFixed(2)} kW/m³ (dashed)</text>
       </svg>`;
+      chartReadout = `<span><strong>U_calc = ${Math.round(hm.uCalcWM2K)} W/m²K</strong> · P/V = ${hm.powerPerVolKwM3.toFixed(2)} kW/m³ · Re = ${Math.round(hm.reImpeller).toLocaleString()}</span><span style="color:#a1a1aa">Click chart to set RPM</span>`;
     }
 
     containerEl.innerHTML = `<div class="pdw">
       <div class="pdw-topbar">
         <div class="pdw-title-wrap">
-          <h2>Interactive Reactor Process Diagrams &amp; KPIs</h2>
+          <h2>Interactive Reactor Process Diagrams &amp; Fogler Kinetics</h2>
           <p>${esc(design.recipe.name)} · ${esc(design.fogler.name)} · ${esc(design.thermo.packageName)}</p>
         </div>
         <div class="pdw-actions">
@@ -1116,7 +1349,7 @@ export function createProcessDiagramsWorkbench({
 
       <div class="pdw-card" id="pdw-sec-pid">
         <div class="pdw-card-head">
-          <span class="pdw-eyebrow">ISA-5.1 Reactor P&amp;ID (Click FCV-201, R-101, E-201, or TCV-202)</span>
+          <span class="pdw-eyebrow">ISA-5.1 Integrated Control P&amp;ID — ${esc(design.fogler.name)} (Click Nodes to Edit)</span>
           <button type="button" class="pdw-chip" id="pdw-exp-rpid">Export .SVG</button>
         </div>
         <div class="pdw-svg-wrap">${pidSvg}</div>
@@ -1125,14 +1358,22 @@ export function createProcessDiagramsWorkbench({
 
       <div class="pdw-card" id="pdw-sec-curve">
         <div class="pdw-card-head">
-          <span class="pdw-eyebrow">Thermal Envelope &amp; Mixing Performance</span>
+          <span class="pdw-eyebrow">${esc(chartTitle)}</span>
           <div class="pdw-chip-row">
-            <button type="button" class="pdw-chip ${ui.rxrChartMode === 'duty_tj' ? 'active' : ''}" data-rmode="duty_tj">Q_jacket vs Tj</button>
-            <button type="button" class="pdw-chip ${ui.rxrChartMode === 'u_rpm' ? 'active' : ''}" data-rmode="u_rpm">U_calc &amp; P/V vs RPM</button>
+            <button type="button" class="pdw-chip ${chartMode === 'x_time' ? 'active' : ''}" data-rmode="x_time">X(t) vs Time</button>
+            <button type="button" class="pdw-chip ${chartMode === 'c_time' ? 'active' : ''}" data-rmode="c_time">C_i(t) Species</button>
+            <button type="button" class="pdw-chip ${chartMode === 'x_vol' ? 'active' : ''}" data-rmode="x_vol">X(V) vs Volume</button>
+            <button type="button" class="pdw-chip ${chartMode === 'duty_tj' ? 'active' : ''}" data-rmode="duty_tj">Q_j vs Tj</button>
+            <button type="button" class="pdw-chip ${chartMode === 'u_rpm' ? 'active' : ''}" data-rmode="u_rpm">U &amp; P/V</button>
             <button type="button" class="pdw-chip" id="pdw-exp-renv">Export .SVG</button>
           </div>
         </div>
-        <div class="pdw-svg-wrap">${envSvg}</div>
+        <div class="pdw-svg-wrap">${chartSvg}</div>
+        <div class="pdw-readout" id="pdw-rxr-readout">${chartReadout}</div>
+        ${kin ? `<div class="pdw-quick-bar" style="justify-content:space-between;border-top:1px solid #e5e7eb;padding-top:8px;margin-top:9px;">
+          <span><strong>Fogler:</strong> ${esc(kin.equationLabel)}</span>
+          <span>ΔH(T)=${kin.thermo.deltaHTKjMol.toFixed(1)} kJ/mol · ΔG°=${kin.thermo.deltaG298KjMol.toFixed(1)} kJ/mol · k(T)=${kin.kT.toExponential(2)} · K_γ=${kin.thermo.kGamma.toFixed(2)}</span>
+        </div>` : ''}
         <div class="pdw-ladder">
           <div class="pdw-rung"><span>Jacket Utility Tj</span><strong>${design.inputs.jacketTempC} °C</strong></div>
           <div class="pdw-rung"><span>Feed Temp T₀</span><strong>${design.inputs.feedTempC} °C</strong></div>
@@ -1146,7 +1387,7 @@ export function createProcessDiagramsWorkbench({
     containerEl.querySelector('#pdw-back-3d')?.addEventListener('click', onBackTo3D);
     containerEl.querySelector('#pdw-popout')?.addEventListener('click', onPopOut);
     containerEl.querySelector('#pdw-exp-rpid')?.addEventListener('click', () => downloadSvg(containerEl.querySelector('#pdw-rxr-pid-svg'), 'Reactor_PID.svg'));
-    containerEl.querySelector('#pdw-exp-renv')?.addEventListener('click', () => downloadSvg(containerEl.querySelector('#pdw-rxr-env-svg'), 'Reactor_Thermal_Envelope.svg'));
+    containerEl.querySelector('#pdw-exp-renv')?.addEventListener('click', () => downloadSvg(containerEl.querySelector('#pdw-rxr-env-svg'), `Reactor_${chartMode}.svg`));
 
     containerEl.querySelectorAll('.pdw-node').forEach((n) => {
       n.addEventListener('click', () => { ui.selectedNode = ui.selectedNode === n.dataset.node ? null : n.dataset.node; renderReactorView(ui.lastState); });
@@ -1156,26 +1397,73 @@ export function createProcessDiagramsWorkbench({
     containerEl.querySelector('#ed-close')?.addEventListener('click', () => { ui.selectedNode = null; renderReactorView(ui.lastState); });
     containerEl.querySelector('#red-batch')?.addEventListener('change', (e) => onReactorMutate({ batchL: Math.max(10, Number(e.target.value) || 1000) }));
     containerEl.querySelector('#red-conv')?.addEventListener('change', (e) => onReactorMutate({ convPct: Math.max(1, Math.min(99.9, Number(e.target.value) || 90)) }));
-    containerEl.querySelector('#red-fog')?.addEventListener('change', (e) => onReactorMutate({ foglerConfig: e.target.value }));
+    containerEl.querySelector('#red-cycle')?.addEventListener('change', (e) => onReactorMutate({ cycleHr: Math.max(0.25, Math.min(24, Number(e.target.value) || 1.5)) }));
+    containerEl.querySelector('#red-fog')?.addEventListener('change', (e) => { ui.rxrChartMode = 'auto'; onReactorMutate({ foglerConfig: e.target.value }); });
     containerEl.querySelector('#red-rpm')?.addEventListener('change', (e) => onReactorMutate({ rpm: Math.max(20, Math.min(240, Number(e.target.value) || 100)) }));
+    containerEl.querySelector('#red-trxn')?.addEventListener('change', (e) => onReactorMutate({ reactorTempC: Math.max(-10, Math.min(260, Number(e.target.value) || 55)) }));
     containerEl.querySelector('#red-tj')?.addEventListener('change', (e) => onReactorMutate({ tjC: Number(e.target.value) || 15 }));
+    containerEl.querySelector('#red-tfeed')?.addEventListener('change', (e) => onReactorMutate({ feedTempC: Number(e.target.value) || 25 }));
+    containerEl.querySelector('#red-press')?.addEventListener('change', (e) => onReactorMutate({ pressBarAbs: Math.max(0.2, Math.min(12, Number(e.target.value) || 1.5)) }));
     containerEl.querySelector('#red-wiz')?.addEventListener('click', () => onOpenWizard('reactor'));
-    containerEl.querySelector('#red-toggle-reflux')?.addEventListener('click', () => onReactorMutate({ foglerConfig: isReflux ? 'batch' : 'reflux_batch' }));
+    containerEl.querySelector('#red-toggle-reflux')?.addEventListener('click', () => { ui.rxrChartMode = 'auto'; onReactorMutate({ foglerConfig: isReflux ? 'batch' : 'reflux_batch' }); });
 
     containerEl.querySelectorAll('[data-rmode]').forEach((b) => {
       b.addEventListener('click', () => { ui.rxrChartMode = b.dataset.rmode; renderReactorView(ui.lastState); });
     });
 
     const envEl = containerEl.querySelector('#pdw-rxr-env-svg');
+    const rxrRead = containerEl.querySelector('#pdw-rxr-readout');
     if (envEl) {
+      envEl.addEventListener('pointermove', (evt) => {
+        if (!kin || !rxrRead) return;
+        const rect = envEl.getBoundingClientRect();
+        const xSvg = ((evt.clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const frac = Math.max(0, Math.min(1, (xSvg - padL) / pw));
+        const chX = envEl.querySelector('#pdw-rch-x');
+        const chDot = envEl.querySelector('#pdw-rch-dot');
+        if (chartMode === 'x_time') {
+          const ts = kin.timeSeries;
+          const idx = Math.round(frac * (ts.length - 1));
+          const pt = ts[idx];
+          const px = padL + (pt.tHr / Math.max(0.1, kin.tEndHr)) * pw;
+          if (chX) { chX.setAttribute('x1', px.toFixed(1)); chX.setAttribute('x2', px.toFixed(1)); chX.setAttribute('opacity', '0.7'); }
+          if (chDot) { chDot.setAttribute('cx', px.toFixed(1)); chDot.setAttribute('cy', (padT + (1 - pt.X) * ph).toFixed(1)); chDot.setAttribute('opacity', '1'); }
+          rxrRead.innerHTML = `<span><strong>t=${pt.tHr.toFixed(2)} hr</strong> · X=${(pt.X * 100).toFixed(1)}% · T_dyn=${pt.tempC.toFixed(1)} °C · −r_A=${pt.rateMolLS.toExponential(2)} mol/L·s · Q_rxn=${pt.qRxnKw.toFixed(1)} kW</span><span style="color:#a1a1aa">V=${Math.round(pt.volL)} L</span>`;
+        } else if (chartMode === 'c_time') {
+          const ts = kin.timeSeries;
+          const idx = Math.round(frac * (ts.length - 1));
+          const pt = ts[idx];
+          const px = padL + (pt.tHr / Math.max(0.1, kin.tEndHr)) * pw;
+          if (chX) { chX.setAttribute('x1', px.toFixed(1)); chX.setAttribute('x2', px.toFixed(1)); chX.setAttribute('opacity', '0.7'); }
+          rxrRead.innerHTML = `<span><strong>t=${pt.tHr.toFixed(2)} hr</strong> · ${kin.species.map((sp) => `${esc(sp.label)}=${(pt.conc[sp.key] || 0).toFixed(2)}`).join(' · ')} mol/L</span><span style="color:#a1a1aa">X=${(pt.X * 100).toFixed(1)}%</span>`;
+        } else if (chartMode === 'x_vol') {
+          const vs = kin.volumeSeries;
+          const idx = Math.round(frac * (vs.length - 1));
+          const pt = vs[idx];
+          const px = padL + (pt.volL / Math.max(100, kin.vMaxL)) * pw;
+          if (chX) { chX.setAttribute('x1', px.toFixed(1)); chX.setAttribute('x2', px.toFixed(1)); chX.setAttribute('opacity', '0.7'); }
+          if (chDot) { chDot.setAttribute('cx', px.toFixed(1)); chDot.setAttribute('cy', (padT + (1 - (isCstr ? pt.xCstr : pt.xPfr)) * ph).toFixed(1)); chDot.setAttribute('opacity', '1'); }
+          rxrRead.innerHTML = `<span><strong>V=${Math.round(pt.volL).toLocaleString()} L</strong> (τ=${pt.tauHr.toFixed(2)} hr) · X_CSTR=${(pt.xCstr * 100).toFixed(1)}% · X_PFR=${(pt.xPfr * 100).toFixed(1)}%</span><span style="color:#a1a1aa">Click to set batch V</span>`;
+        }
+      });
+      envEl.addEventListener('pointerleave', () => {
+        const chX = envEl.querySelector('#pdw-rch-x');
+        const chDot = envEl.querySelector('#pdw-rch-dot');
+        if (chX) chX.setAttribute('opacity', '0');
+        if (chDot) chDot.setAttribute('opacity', '0');
+      });
       envEl.addEventListener('click', (evt) => {
         const rect = envEl.getBoundingClientRect();
         const xSvg = ((evt.clientX - rect.left) / Math.max(1, rect.width)) * W;
         const frac = Math.max(0, Math.min(1, (xSvg - padL) / pw));
-        if (ui.rxrChartMode === 'duty_tj') {
+        if (chartMode === 'duty_tj') {
+          const tRxn = design.inputs.reactorTempC;
+          const tMin = -20, tMax = Math.max(180, tRxn + 60, design.inputs.jacketTempC + 20);
           onReactorMutate({ tjC: Math.round(tMin + frac * (tMax - tMin)) });
-        } else {
+        } else if (chartMode === 'u_rpm') {
           onReactorMutate({ rpm: Math.round((20 + frac * 220) / 5) * 5 });
+        } else if (chartMode === 'x_vol' && kin) {
+          onReactorMutate({ batchL: Math.max(25, Math.round((frac * kin.vMaxL) / 25) * 25) });
         }
       });
     }
