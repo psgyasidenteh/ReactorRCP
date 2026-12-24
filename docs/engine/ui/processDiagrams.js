@@ -12,6 +12,7 @@
 import { fmtUnit, toSI, fromSI } from '../units.js';
 import { STAGING_MODES, PIPE_MATERIALS } from '../pump/pipingNetwork.js';
 import { FOGLER_CONFIGURATIONS } from '../reactor/reactionWizard.js';
+import { renderPidSymbol, pidSvgStyleBlock } from './pidSymbols.js';
 
 let stylesInjected = false;
 
@@ -133,9 +134,9 @@ function injectStyles() {
     }
     .pdw-svg-wrap svg { display: block; width: 100%; height: auto; max-height: 290px; margin: 0 auto; }
     .pdw-node { cursor: pointer; }
-    .pdw-node:hover .pdw-node-ring { stroke: #18181b !important; stroke-width: 2.6px !important; }
-    .pdw-node.selected .pdw-node-ring { stroke: #18181b !important; stroke-width: 3px !important; }
-    .pdw-node.gate-hl .pdw-node-ring { stroke: #dc2626 !important; stroke-width: 3.2px !important; }
+    .pdw-node:hover .pdw-node-ring { stroke-width: 2.8px !important; }
+    .pdw-node.selected .pdw-node-ring { stroke: #18181b !important; stroke-width: 3.1px !important; }
+    .pdw-node.gate-hl .pdw-node-ring { stroke: #dc2626 !important; stroke-width: 3.1px !important; }
 
     /* Inline Node Editor Bar */
     .pdw-editor {
@@ -257,6 +258,7 @@ function injectStyles() {
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pipIsThrottle = (pi) => pi?.controlMode === 'throttle_valve';
 
 function downloadSvg(svgEl, filename) {
   if (!svgEl) return;
@@ -409,41 +411,50 @@ export function buildReactorKpiTiles(design, hm, spec) {
 export function renderReactorMiniPreview(svgEl, design, hm, spec) {
   if (!svgEl || !design) return;
   const fillPct = Math.max(0, Math.min(100, (design.inputs.batchL / Math.max(1, spec?.nominal_capacity_l || 1)) * 100));
-  const liqH = Math.max(2, (fillPct / 100) * 32);
-  const liqY = 55 - liqH;
+  const liqH = Math.max(2, (fillPct / 100) * 38);
+  const liqY = 58 - liqH;
   const col = `#${(design.recipe.liquidColorHex || 0x06b6d4).toString(16).padStart(6, '0')}`;
   const isReflux = design.fogler.id === 'reflux_batch';
   const dutyKw = design.balance.jacketDutyKw;
   const risk = design.safety.runawayRisk;
   const isAlarm = risk === 'CRITICAL' || design.balance.tempPinch || hm?.boilingRisk;
   const pipeCol = isAlarm ? '#dc2626' : '#0891b2';
+  const vesselCol = isAlarm ? '#dc2626' : '#18181b';
+  const jacketCol = dutyKw < 0 ? '#0284c7' : '#d97706';
+  const refluxCol = isReflux ? '#15803d' : '#a1a1aa';
 
   svgEl.innerHTML = `
+    ${pidSvgStyleBlock(1.25)}
+    <defs>
+      <clipPath id="mini-rxr-clip">
+        <path d="M34 14Q34 4 48 4Q62 4 62 14V50Q62 60 48 60Q34 60 34 50Z" transform="translate(55,15) scale(1.4,0.75)"/>
+      </clipPath>
+    </defs>
     <rect x="0" y="0" width="264" height="78" rx="6" fill="#fafafa"/>
     <!-- Feed line -->
-    <line x1="10" y1="26" x2="96" y2="26" stroke="${pipeCol}" stroke-width="2" class="pid-flow-line${isAlarm ? ' alarm' : ''}"/>
-    <polygon points="44,21 52,26 44,31" fill="#18181b"/><polygon points="60,21 52,26 60,31" fill="#18181b"/>
-    <text x="52" y="17" text-anchor="middle" font-size="5.5" font-weight="700" fill="#18181b">FCV-201 · ${design.fogler.shortName}</text>
-    <text x="52" y="40" text-anchor="middle" font-size="5.3" fill="#71717a">${design.inputs.batchL.toLocaleString()} L · X=${design.inputs.convPct}%</text>
+    <line x1="10" y1="30" x2="103" y2="30" stroke="${pipeCol}" stroke-width="1.8" class="pid-flow-line${isAlarm ? ' alarm' : ''}"/>
+    ${renderPidSymbol('control-valve', { x: 34, y: 15, w: 42, h: 30, color: '#18181b', opaque: true })}
+    <text x="55" y="12" text-anchor="middle" font-size="5.3" font-weight="700" fill="#18181b">FCV-201 · ${design.fogler.shortName}</text>
+    <text x="55" y="49" text-anchor="middle" font-size="5.1" fill="#71717a">${design.inputs.batchL.toLocaleString()} L · X=${design.inputs.convPct}%</text>
 
-    <!-- Vessel R-101 -->
-    <rect x="96" y="18" width="54" height="40" rx="10" fill="#fff" stroke="${isAlarm ? '#dc2626' : '#18181b'}" stroke-width="1.6"/>
-    <rect x="98" y="${liqY.toFixed(1)}" width="50" height="${liqH.toFixed(1)}" rx="6" fill="${col}" opacity="0.45"/>
-    <line x1="123" y1="10" x2="123" y2="49" stroke="#18181b" stroke-width="1.5"/>
-    <line x1="112" y1="47" x2="134" y2="47" stroke="#18181b" stroke-width="2"/>
-    <text x="123" y="70" text-anchor="middle" font-size="6.1" font-weight="800" fill="#18181b">R-101 · ${fillPct.toFixed(0)}%</text>
-    <text x="123" y="7" text-anchor="middle" font-size="5.2" font-weight="700" fill="#52525b">${design.inputs.reactorTempC}°C · ${design.inputs.pressBarAbs}b</text>
+    <!-- Vessel R-101 (PIP vertical-vessel + clipped liquid + agitator) -->
+    ${renderPidSymbol('vertical-vessel', { x: 55, y: 15, w: 134.4, h: 48, color: vesselCol, opaque: true })}
+    <rect x="102" y="${liqY.toFixed(1)}" width="40" height="${liqH.toFixed(1)}" fill="${col}" opacity="0.45" clip-path="url(#mini-rxr-clip)"/>
+    <path d="M99.5,35 L99.5,52 Q99.5,62.5 122.2,62.5 Q145,62.5 145,52 L145,35" fill="none" stroke="${jacketCol}" stroke-width="1.9" opacity="0.8"/>
+    ${renderPidSymbol('agitator', { x: 92.2, y: 5, w: 60, h: 40, color: '#18181b', opaque: true })}
+    <text x="122" y="72" text-anchor="middle" font-size="5.9" font-weight="800" fill="#18181b">R-101 · ${fillPct.toFixed(0)}% · ${design.inputs.reactorTempC}°C</text>
 
-    <!-- Jacket utility line -->
-    <path d="M150,48 L196,48 L196,34 L150,34" fill="none" stroke="${dutyKw < 0 ? '#0284c7' : '#d97706'}" stroke-width="1.8" class="pid-flow-line"/>
-    <text x="205" y="34" font-size="5.6" font-weight="700" fill="${dutyKw < 0 ? '#0284c7' : '#b45309'}">${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(0)} kW</text>
-    <text x="205" y="43" font-size="5.4" fill="#52525b">Tj = ${design.inputs.jacketTempC} °C</text>
-    <text x="205" y="52" font-size="5.3" fill="${hm?.boilingRisk ? '#dc2626' : '#15803d'}">MTSR ${design.safety.mtsrC.toFixed(0)}°C</text>
+    <!-- Overhead Condenser E-201 (PIP shell-and-tube-heat-exchanger) -->
+    <path d="M135,19 L135,11 L191,11" fill="none" stroke="${refluxCol}" stroke-width="1.2" stroke-dasharray="2.5,2"/>
+    ${renderPidSymbol('shell-and-tube-heat-exchanger', { x: 175, y: 6, w: 46, h: 28, color: refluxCol, opaque: true })}
+    <text x="225" y="18" font-size="5.0" font-weight="700" fill="${refluxCol}">E-201</text>
+    <text x="225" y="25" font-size="4.6" fill="${refluxCol}">${isReflux ? 'ON' : 'STBY'}</text>
 
-    <!-- Reflux Condenser E-201 -->
-    <rect x="174" y="10" width="24" height="14" rx="4" fill="${isReflux ? '#dcfce7' : '#f4f4f5'}" stroke="${isReflux ? '#15803d' : '#a1a1aa'}" stroke-width="1.2"/>
-    <path d="M142,18 L174,18" fill="none" stroke="${isReflux ? '#15803d' : '#a1a1aa'}" stroke-width="1.2" stroke-dasharray="3,2"/>
-    <text x="204" y="19" font-size="5.1" font-weight="700" fill="${isReflux ? '#15803d' : '#a1a1aa'}">E-201 ${isReflux ? 'ON' : 'STBY'}</text>
+    <!-- Jacket utility loop -->
+    <path d="M145,42 L192,42 L192,55 L145,55" fill="none" stroke="${jacketCol}" stroke-width="1.6" class="pid-flow-line"/>
+    <text x="198" y="42" font-size="5.5" font-weight="700" fill="${dutyKw < 0 ? '#0284c7' : '#b45309'}">${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(0)} kW</text>
+    <text x="198" y="51" font-size="5.1" fill="#52525b">Tj = ${design.inputs.jacketTempC} °C</text>
+    <text x="198" y="60" font-size="5.0" fill="${hm?.boilingRisk ? '#dc2626' : '#15803d'}">MTSR ${design.safety.mtsrC.toFixed(0)}°C</text>
   `;
 }
 
@@ -529,94 +540,121 @@ export function createProcessDiagramsWorkbench({
 
     const kpiTiles = buildPumpKpiTiles(pumpRes, pipingRes, lccRes);
 
-    // Full ISA-5.1 Interactive Plant Loop P&ID (780 x 235)
+    // Full PIP PIC001 / ISA-5.1 Interactive Plant Loop P&ID (780 x 245)
+    const isPressFeed = Number(pipingInput.sourcePressBarAbs) > 1.5;
+    const isPdPump = Boolean(hyd.vis?.pdPumpRecommended);
+    const pumpColor = cavRisk ? '#dc2626' : '#18181b';
     const pumpSvg = isDual
       ? `<g class="pdw-node ${ui.selectedNode === 'P-101' ? 'selected' : ''} ${hlTag === 'P-101' ? 'gate-hl' : ''}" data-node="P-101" data-tip-t="${pumpTag}" data-tip-b="${STAGING_MODES[p.stagingMode] || p.stagingMode} · Click to cycle staging or open Wizard">
-          <circle class="pdw-node-ring" cx="385" cy="96" r="26" fill="#fff" stroke="${cavRisk ? '#dc2626' : '#18181b'}" stroke-width="2.2"/>
-          <polygon points="376,82 403,96 376,110" fill="#18181b"/>
-          <circle class="pdw-node-ring" cx="385" cy="160" r="26" fill="#fff" stroke="${cavRisk ? '#dc2626' : '#18181b'}" stroke-width="2.2"/>
-          <polygon points="376,146 403,160 376,174" fill="#18181b"/>
-          <text x="385" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${pumpTag}</text>
+          ${renderPidSymbol('centrifugal-pump', { x: 343, y: 86.25, w: 84, h: 56, color: pumpColor, opaque: true, ringClass: true })}
+          ${renderPidSymbol('centrifugal-pump', { x: 343, y: 142.25, w: 84, h: 56, color: pumpColor, opaque: true, ringClass: true })}
+          <text x="385" y="213" text-anchor="middle" font-size="10.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${pumpTag}</text>
+          <text x="385" y="226" text-anchor="middle" font-size="9" fill="#71717a" font-family="JetBrains Mono, monospace">${input.speedRpm} RPM · Ø${Math.round(input.impellerDiaM * 1000)}mm</text>
         </g>`
-      : `<g class="pdw-node ${ui.selectedNode === 'P-101' ? 'selected' : ''} ${hlTag === 'P-101' ? 'gate-hl' : ''}" data-node="P-101" data-tip-t="P-101 (${input.stages}-Stage)" data-tip-b="D₂=${Math.round(input.impellerDiaM*1000)}mm · ${input.speedRpm} RPM · Click to edit staging & impeller">
-          <circle class="pdw-node-ring" cx="385" cy="128" r="34" fill="#fff" stroke="${cavRisk ? '#dc2626' : '#18181b'}" stroke-width="2.4"/>
-          <polygon points="373,110 409,128 373,146" fill="${cavRisk ? '#dc2626' : '#18181b'}"/>
-          <text x="385" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${pumpTag}</text>
-          <text x="385" y="196" text-anchor="middle" font-size="9.5" fill="#71717a" font-family="JetBrains Mono, monospace">${input.speedRpm} RPM · Ø${Math.round(input.impellerDiaM*1000)}mm</text>
-        </g>`;
+      : (isPdPump
+        ? `<g class="pdw-node ${ui.selectedNode === 'P-101' ? 'selected' : ''} ${hlTag === 'P-101' ? 'gate-hl' : ''}" data-node="P-101" data-tip-t="P-101 (PD Recommended)" data-tip-b="High viscosity B=${hyd.vis.B.toFixed(1)} · Click to edit staging & impeller">
+            ${renderPidSymbol('positive-displacement-pump', { x: 312, y: 108, w: 112, h: 80, color: pumpColor, opaque: true, ringClass: true })}
+            <text x="368" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${pumpTag} (PD)</text>
+            <text x="368" y="219" text-anchor="middle" font-size="9.2" fill="#71717a" font-family="JetBrains Mono, monospace">${input.speedRpm} RPM · Ø${Math.round(input.impellerDiaM * 1000)}mm</text>
+          </g>`
+        : `<g class="pdw-node ${ui.selectedNode === 'P-101' ? 'selected' : ''} ${hlTag === 'P-101' ? 'gate-hl' : ''}" data-node="P-101" data-tip-t="P-101 (${input.stages}-Stage)" data-tip-b="D₂=${Math.round(input.impellerDiaM * 1000)}mm · ${input.speedRpm} RPM · Click to edit staging & impeller">
+            ${renderPidSymbol('centrifugal-pump', { x: 325, y: 105.5, w: 120, h: 80, color: pumpColor, opaque: true, ringClass: true })}
+            <text x="385" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${pumpTag}</text>
+            <text x="385" y="219" text-anchor="middle" font-size="9.2" fill="#71717a" font-family="JetBrains Mono, monospace">${input.speedRpm} RPM · Ø${Math.round(input.impellerDiaM * 1000)}mm</text>
+          </g>`);
 
     const suctPath = isDual
-      ? `<path d="M134,128 L332,128 L359,96 M332,128 L359,160" fill="none" stroke="${pipeCol}" stroke-width="3.2" class="pid-flow-line${cavRisk ? ' alarm' : ''}"/>`
-      : `<line x1="134" y1="128" x2="351" y2="128" stroke="${pipeCol}" stroke-width="3.6" class="pid-flow-line${cavRisk ? ' alarm' : ''}"/>`;
+      ? `<path d="M120,148 L328,148 L328,116 L347,116 M328,148 L328,172 L347,172" fill="none" stroke="${pipeCol}" stroke-width="3" class="pid-flow-line${cavRisk ? ' alarm' : ''}"/>`
+      : `<line x1="120" y1="148" x2="${isPdPump ? 317 : 330}" y2="148" stroke="${pipeCol}" stroke-width="3.2" class="pid-flow-line${cavRisk ? ' alarm' : ''}"/>`;
     const dischPath = isDual
-      ? `<path d="M411,96 L438,128 L646,128 M411,160 L438,128" fill="none" stroke="${pipeCol}" stroke-width="3.2" class="pid-flow-line${cavRisk ? ' alarm' : ''}"/>`
-      : `<line x1="419" y1="128" x2="646" y2="128" stroke="${pipeCol}" stroke-width="3.6" class="pid-flow-line${cavRisk ? ' alarm' : ''}"/>`;
+      ? `<path d="M409.5,102 L426,102 L426,128 L657,128 M409.5,158 L426,158 L426,128" fill="none" stroke="${pipeCol}" stroke-width="3" class="pid-flow-line${cavRisk ? ' alarm' : ''}"/>`
+      : (isPdPump
+        ? `<path d="M419.3,148 L419.3,128 L657,128" fill="none" stroke="${pipeCol}" stroke-width="3.2" class="pid-flow-line${cavRisk ? ' alarm' : ''}"/>`
+        : `<line x1="420" y1="128" x2="657" y2="128" stroke="${pipeCol}" stroke-width="3.2" class="pid-flow-line${cavRisk ? ' alarm' : ''}"/>`);
+
+    const feedClipPath = isPressFeed
+      ? `<path d="M34 14Q34 4 48 4Q62 4 62 14V50Q62 60 48 60Q34 60 34 50Z" transform="translate(-52,52) scale(2.7917,2.0)"/>`
+      : `<path d="M18 22L48 8L78 22V60H18Z" transform="translate(22,54) scale(1.25,1.9375)"/>`;
+    const feedVesselSym = isPressFeed
+      ? renderPidSymbol('vertical-vessel', { x: -52, y: 52, w: 268, h: 128, color: '#18181b', opaque: true, ringClass: true })
+      : renderPidSymbol('cone-roof-tank', { x: 22, y: 54, w: 120, h: 124, color: '#18181b', opaque: true, ringClass: true });
+    const fcvSym = pipIsThrottle(pipingInput)
+      ? renderPidSymbol('control-valve', { x: 536, y: 100, w: 72, h: 56, color: '#b45309', opaque: true, ringClass: true })
+      : renderPidSymbol('motor-operated-valve', { x: 536, y: 100, w: 72, h: 56, color: '#18181b', opaque: true, ringClass: true });
 
     const pidSvg = `
-      <svg id="pdw-pid-svg" viewBox="0 0 780 235" role="img" aria-label="Interactive Plant Loop P and ID">
-        <defs><pattern id="pdwGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ececef" stroke-width="0.8"/></pattern></defs>
-        <rect width="780" height="235" fill="url(#pdwGrid)"/>
+      <svg id="pdw-pid-svg" viewBox="0 0 780 245" role="img" aria-label="Interactive Plant Loop P and ID">
+        ${pidSvgStyleBlock(1.9)}
+        <defs>
+          <pattern id="pdwGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ececef" stroke-width="0.8"/></pattern>
+          <clipPath id="pdw-feed-clip">${feedClipPath}</clipPath>
+          <clipPath id="pdw-dest-clip"><path d="M34 14Q34 4 48 4Q62 4 62 14V50Q62 60 48 60Q34 60 34 50Z" transform="translate(562,52) scale(2.7917,2.0)"/></clipPath>
+        </defs>
+        <rect width="780" height="245" fill="url(#pdwGrid)"/>
 
         ${suctPath}
         ${dischPath}
 
-        <!-- T-101 Feed Tank -->
+        <!-- T-101 Feed Vessel (PIP cone-roof-tank / vertical-vessel) -->
         <g class="pdw-node ${ui.selectedNode === 'T-101' ? 'selected' : ''}" data-node="T-101" data-tip-t="T-101 Feed Vessel" data-tip-b="P_src=${pipingInput.sourcePressBarAbs} bar abs · Z_s=${pipingInput.suctionStaticHeadM} m · Click to edit">
-          <rect class="pdw-node-ring" x="34" y="66" width="100" height="114" rx="14" fill="#fff" stroke="#18181b" stroke-width="2"/>
-          <rect x="40" y="114" width="88" height="60" rx="8" fill="#06b6d4" opacity="0.28"/>
-          <text x="84" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">T-101 FEED</text>
-          <text x="84" y="96" text-anchor="middle" font-size="10.5" font-weight="600" fill="#18181b">Suction Tank</text>
-          <text x="84" y="148" text-anchor="middle" font-size="10" fill="#3f3f46" font-family="JetBrains Mono, monospace">${Number(pipingInput.sourcePressBarAbs).toFixed(2)} bar</text>
-          <text x="84" y="198" text-anchor="middle" font-size="9.5" fill="#71717a" font-family="JetBrains Mono, monospace">Z_s = ${Number(pipingInput.suctionStaticHeadM).toFixed(1)} m</text>
+          ${feedVesselSym}
+          <rect x="38" y="118" width="88" height="58" fill="#06b6d4" opacity="0.26" clip-path="url(#pdw-feed-clip)"/>
+          <text x="82" y="48" text-anchor="middle" font-size="10.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">T-101 FEED</text>
+          <text x="82" y="106" text-anchor="middle" font-size="9.5" font-weight="600" fill="#3f3f46">Suction</text>
+          <text x="82" y="148" text-anchor="middle" font-size="9.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${Number(pipingInput.sourcePressBarAbs).toFixed(2)} bar</text>
+          <text x="82" y="192" text-anchor="middle" font-size="9.5" fill="#71717a" font-family="JetBrains Mono, monospace">Z_s = ${Number(pipingInput.suctionStaticHeadM).toFixed(1)} m</text>
         </g>
 
-        <!-- STR-101 Strainer -->
-        <g class="pdw-node ${ui.selectedNode === 'SUCT-LINE' ? 'selected' : ''}" data-node="SUCT-LINE" data-tip-t="Suction Line & Strainer" data-tip-b="DN${dn1} · L_s=${pipingInput.suctionLengthM}m · Strainer ${pipingInput.hasSuctionStrainer ? 'ON' : 'OFF'} · Click to edit">
-          <polygon class="pdw-node-ring" points="168,116 196,128 168,140" fill="${pipingInput.hasSuctionStrainer ? '#e4e4e7' : '#ffffff'}" stroke="#18181b" stroke-width="1.6"/>
-          <line x1="182" y1="114" x2="182" y2="142" stroke="#18181b" stroke-width="1.3" stroke-dasharray="2,2"/>
-          <text x="182" y="160" text-anchor="middle" font-size="9" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">STR-101</text>
-          <text x="234" y="150" text-anchor="middle" font-size="9.5" fill="#52525b" font-family="JetBrains Mono, monospace">DN${dn1} · L=${pipingInput.suctionLengthM}m</text>
+        <!-- STR-101 Y-Strainer (PIP y-strainer) -->
+        <g class="pdw-node ${ui.selectedNode === 'SUCT-LINE' ? 'selected' : ''}" data-node="SUCT-LINE" data-tip-t="Suction Line & Y-Strainer" data-tip-b="DN${dn1} · L_s=${pipingInput.suctionLengthM}m · Strainer ${pipingInput.hasSuctionStrainer ? 'ON' : 'OFF'} · Click to edit">
+          ${renderPidSymbol('y-strainer', { x: 142, y: 122, w: 76, h: 52, color: '#18181b', opacity: pipingInput.hasSuctionStrainer ? 1 : 0.25, opaque: true, ringClass: true })}
+          <text x="180" y="193" text-anchor="middle" font-size="9" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">STR-101</text>
+          <text x="234" y="170" text-anchor="middle" font-size="9" fill="#52525b" font-family="JetBrains Mono, monospace">DN${dn1} · L=${pipingInput.suctionLengthM}m</text>
         </g>
 
-        <!-- PI-101 / TI-101 -->
+        <!-- PI-101 Suction Instrument (PIP field-mounted-instrument) -->
         <g class="pdw-node ${hlTag === 'PI-101' ? 'gate-hl' : ''}" data-node="T-101" data-tip-t="PI-101 / TI-101 Suction" data-tip-b="P₁=${p1Bar.toFixed(2)} bar · T₁=${fmtUnit(stream.temperatureK,'temp',u)} · NPSHa=${fmtUnit(p.plantNpshaM ?? hyd.npshaM,'head',u)}">
-          <line x1="258" y1="128" x2="258" y2="76" stroke="#71717a" stroke-width="1.4"/>
-          <circle class="pdw-node-ring" cx="258" cy="56" r="21" fill="#fff" stroke="${cavRisk ? '#dc2626' : '#18181b'}" stroke-width="1.8"/>
-          <text x="258" y="53" text-anchor="middle" font-size="9.5" font-weight="700" fill="${cavRisk ? '#dc2626' : '#18181b'}" font-family="JetBrains Mono, monospace">PI-101</text>
-          <text x="258" y="65" text-anchor="middle" font-size="8.2" fill="#52525b" font-family="JetBrains Mono, monospace">${p1Bar.toFixed(2)}b</text>
-          <text x="258" y="25" text-anchor="middle" font-size="9.2" font-weight="700" fill="${cavRisk ? '#dc2626' : '#15803d'}" font-family="JetBrains Mono, monospace">NPSHa ${fmtUnit(p.plantNpshaM ?? hyd.npshaM,'head',u)}</text>
+          <line x1="258" y1="148" x2="258" y2="74.3" stroke="#52525b" stroke-width="1.5"/>
+          ${renderPidSymbol('field-mounted-instrument', { x: 225, y: 42, w: 66, h: 44, color: cavRisk ? '#dc2626' : '#18181b', opaque: true, tagTop: 'PI', tagBottom: '101', ringClass: true })}
+          <text x="258" y="34" text-anchor="middle" font-size="9.2" font-weight="700" fill="${cavRisk ? '#dc2626' : '#15803d'}" font-family="JetBrains Mono, monospace">NPSHa ${fmtUnit(p.plantNpshaM ?? hyd.npshaM,'head',u)}</text>
+          <text x="258" y="96" text-anchor="middle" font-size="8.6" fill="#52525b" font-family="JetBrains Mono, monospace" paint-order="stroke" stroke="#fafafa" stroke-width="4">${p1Bar.toFixed(2)} bar</text>
         </g>
 
         ${pumpSvg}
 
-        <!-- PI-102 Discharge -->
+        <!-- CV-101 Check Valve (PIP check-valve) -->
+        <g class="pdw-node" data-node="P-101" data-tip-t="CV-101 Check Valve" data-tip-b="Non-return discharge isolation valve (PIP PIC001)">
+          ${renderPidSymbol('check-valve', { x: 434, y: 106, w: 56, h: 44, color: '#18181b', opaque: true, ringClass: true })}
+          <text x="462" y="160" text-anchor="middle" font-size="8.5" font-weight="700" fill="#52525b" font-family="JetBrains Mono, monospace">CV-101</text>
+        </g>
+
+        <!-- PI-102 Discharge Instrument (PIP field-mounted-instrument) -->
         <g class="pdw-node" data-node="V-102" data-tip-t="PI-102 Discharge" data-tip-b="P₂=${p2Bar.toFixed(2)} bar · T₂=${fmtUnit(regime.dischargeTempK,'temp',u)} · Head=${fmtUnit(op.hOpM,'head',u)}">
-          <line x1="490" y1="128" x2="490" y2="76" stroke="#71717a" stroke-width="1.4"/>
-          <circle class="pdw-node-ring" cx="490" cy="56" r="21" fill="#fff" stroke="#18181b" stroke-width="1.8"/>
-          <text x="490" y="53" text-anchor="middle" font-size="9.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">PI-102</text>
-          <text x="490" y="65" text-anchor="middle" font-size="8.2" fill="#52525b" font-family="JetBrains Mono, monospace">${p2Bar.toFixed(2)}b</text>
-          <text x="490" y="25" text-anchor="middle" font-size="9.2" font-weight="600" fill="#18181b" font-family="JetBrains Mono, monospace">DN${dn2} · ${fmtUnit(op.hOpM,'head',u)}</text>
+          <line x1="510" y1="128" x2="510" y2="68.8" stroke="#52525b" stroke-width="1.5"/>
+          ${renderPidSymbol('field-mounted-instrument', { x: 478, y: 38, w: 64, h: 42, color: '#18181b', opaque: true, tagTop: 'PI', tagBottom: '102', ringClass: true })}
+          <text x="510" y="30" text-anchor="middle" font-size="9.0" font-weight="600" fill="#18181b" font-family="JetBrains Mono, monospace">DN${dn2} · ${fmtUnit(op.hOpM,'head',u)}</text>
+          <text x="510" y="88" text-anchor="middle" font-size="8.5" fill="#52525b" font-family="JetBrains Mono, monospace" paint-order="stroke" stroke="#fafafa" stroke-width="4">${p2Bar.toFixed(2)} bar</text>
         </g>
 
-        <!-- FCV-102 / VFD Control Valve -->
-        <g class="pdw-node ${ui.selectedNode === 'FCV-102' ? 'selected' : ''} ${hlTag === 'FCV-102' ? 'gate-hl' : ''}" data-node="FCV-102" data-tip-t="FCV-102 / Flow Control" data-tip-b="Mode: ${pipingInput.controlMode === 'throttle_valve' ? `Throttle (${pipingInput.controlValveOpenPct}% open)` : 'VFD Speed Control'} · Click to toggle">
-          <line x1="566" y1="100" x2="566" y2="128" stroke="#18181b" stroke-width="1.6"/>
-          <path d="M552,100 A14,10 0 0,1 580,100 Z" fill="${pipingInput.controlMode === 'throttle_valve' ? '#f59e0b' : '#e4e4e7'}" stroke="#18181b" stroke-width="1.4"/>
-          <polygon class="pdw-node-ring" points="548,116 566,128 548,140" fill="#fff" stroke="#18181b" stroke-width="1.8"/>
-          <polygon class="pdw-node-ring" points="584,116 566,128 584,140" fill="#fff" stroke="#18181b" stroke-width="1.8"/>
-          <text x="566" y="158" text-anchor="middle" font-size="9.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${pipingInput.controlMode === 'throttle_valve' ? `FCV ${pipingInput.controlValveOpenPct}%` : 'VFD CTRL'}</text>
-          <text x="566" y="172" text-anchor="middle" font-size="9" fill="#52525b" font-family="JetBrains Mono, monospace">${fmtUnit(toSI.m3hToM3s(op.qOpTotalM3h),'flow',u)}</text>
+        <!-- FCV-102 / MOV Flow Control (PIP control-valve / motor-operated-valve) -->
+        <g class="pdw-node ${ui.selectedNode === 'FCV-102' ? 'selected' : ''} ${hlTag === 'FCV-102' ? 'gate-hl' : ''}" data-node="FCV-102" data-tip-t="FCV-102 / Flow Control" data-tip-b="Mode: ${pipIsThrottle(pipingInput) ? `Throttle (${pipingInput.controlValveOpenPct}% open)` : 'VFD Speed Control'} · Click to toggle">
+          ${fcvSym}
+          <text x="572" y="166" text-anchor="middle" font-size="9.2" font-weight="700" fill="${pipIsThrottle(pipingInput) ? '#b45309' : '#18181b'}" font-family="JetBrains Mono, monospace">${pipIsThrottle(pipingInput) ? `FCV ${pipingInput.controlValveOpenPct}%` : 'VFD / MOV'}</text>
+          <text x="572" y="180" text-anchor="middle" font-size="8.8" fill="#52525b" font-family="JetBrains Mono, monospace">${fmtUnit(toSI.m3hToM3s(op.qOpTotalM3h),'flow',u)}</text>
         </g>
 
-        <!-- V-102 / R-101 Target Vessel -->
+        <!-- V-102 / R-101 Target Vessel (PIP vertical-vessel) -->
         <g class="pdw-node ${ui.selectedNode === 'V-102' ? 'selected' : ''}" data-node="V-102" data-tip-t="Target Vessel" data-tip-b="P_dest=${pipingInput.destPressBarAbs} bar · Z_d=${pipingInput.dischargeStaticElevM} m · L_d=${pipingInput.dischargeLengthM} m · Click to edit">
-          <rect class="pdw-node-ring" x="646" y="66" width="100" height="114" rx="14" fill="#fff" stroke="#18181b" stroke-width="2"/>
-          <rect x="652" y="120" width="88" height="54" rx="8" fill="#18181b" opacity="0.08"/>
-          <text x="696" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${pipingInput.coupledReactorId ? 'R-101' : 'V-102'} DEST</text>
-          <text x="696" y="96" text-anchor="middle" font-size="10.2" font-weight="600" fill="#18181b">${pipingInput.coupledReactorId ? 'OPX Reactor' : 'Target Vessel'}</text>
-          <text x="696" y="148" text-anchor="middle" font-size="10" fill="#3f3f46" font-family="JetBrains Mono, monospace">${Number(pipingInput.destPressBarAbs).toFixed(2)} bar</text>
-          <text x="696" y="198" text-anchor="middle" font-size="9.5" fill="#71717a" font-family="JetBrains Mono, monospace">Z_d=${Number(pipingInput.dischargeStaticElevM).toFixed(1)}m · L=${pipingInput.dischargeLengthM}m</text>
+          ${renderPidSymbol('vertical-vessel', { x: 562, y: 52, w: 268, h: 128, color: '#18181b', opaque: true, ringClass: true })}
+          <rect x="652" y="122" width="88" height="54" fill="#18181b" opacity="0.09" clip-path="url(#pdw-dest-clip)"/>
+          ${pipingInput.coupledReactorId ? renderPidSymbol('agitator', { x: 666, y: 36, w: 60, h: 60, color: '#18181b', opaque: true }) : ''}
+          <text x="696" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${pipingInput.coupledReactorId ? 'R-101' : 'V-102'} DEST</text>
+          <text x="696" y="108" text-anchor="middle" font-size="9.5" font-weight="600" fill="#3f3f46">${pipingInput.coupledReactorId ? 'OPX Reactor' : 'Target'}</text>
+          <text x="696" y="148" text-anchor="middle" font-size="9.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">${Number(pipingInput.destPressBarAbs).toFixed(2)} bar</text>
+          <text x="696" y="192" text-anchor="middle" font-size="9.5" fill="#71717a" font-family="JetBrains Mono, monospace">Z_d=${Number(pipingInput.dischargeStaticElevM).toFixed(1)}m · L=${pipingInput.dischargeLengthM}m</text>
         </g>
+
+        <text x="770" y="238" text-anchor="end" font-size="8.2" fill="#a1a1aa" font-family="JetBrains Mono, monospace">PIP PIC001 / ISA-5.1</text>
       </svg>`;
 
     // Interactive Node Editor
@@ -683,7 +721,7 @@ export function createProcessDiagramsWorkbench({
     const hEffPts = curves.map((c) => `${sx(c.qM3h).toFixed(1)},${syH(c.hDeratedM).toFixed(1)}`).join(' ');
     const hWatPts = curves.map((c) => `${sx(c.qM3h).toFixed(1)},${syH(c.hWaterM).toFixed(1)}`).join(' ');
     const sysPts = (hasSys ? p.systemCurvePts : curves).map((c) => `${sx(c.qM3h).toFixed(1)},${syH(c.hSysM).toFixed(1)}`).join(' ');
-    const etaPts = curves.map((c) => `${sx(c.qM3h).toFixed(1)},${syPct(c.etaPct ?? (hyd.etaEffectivePct * 0.9)).toFixed(1)}`).join(' ');
+    const etaPts = curves.map((c) => `${sx(c.qM3h).toFixed(1)},${syPct(c.etaDeratedPct ?? hyd.effPct ?? 0).toFixed(1)}`).join(' ');
     const pwrPts = curves.map((c) => `${sx(c.qM3h).toFixed(1)},${syPwr((c.powerW ?? regime.governingPowerW * (0.5 + 0.5 * (c.qM3h / Math.max(1, hyd.qM3h)))) / 1000).toFixed(1)}`).join(' ');
     const npshPts = curves.map((c) => `${sx(c.qM3h).toFixed(1)},${syH(c.npshrM * nScale).toFixed(1)}`).join(' ');
     const npshaVal = p.plantNpshaM ?? hyd.npshaM;
@@ -895,67 +933,81 @@ export function createProcessDiagramsWorkbench({
     if (!design || !hm) return;
     const kpiTiles = buildReactorKpiTiles(design, hm, spec);
     const fillPct = Math.max(0, Math.min(135, (design.inputs.batchL / Math.max(1, spec?.nominal_capacity_l || 1)) * 100));
-    const liqH = Math.max(6, Math.min(92, (fillPct / 100) * 86));
+    const liqH = Math.max(8, Math.min(130, (fillPct / 100) * 116));
     const col = `#${(design.recipe.liquidColorHex || 0x06b6d4).toString(16).padStart(6, '0')}`;
     const isReflux = design.fogler.id === 'reflux_batch';
     const isAlarm = design.safety.runawayRisk === 'CRITICAL' || design.balance.tempPinch || hm.boilingRisk;
     const dutyKw = design.balance.jacketDutyKw;
+    const vesselCol = isAlarm ? '#dc2626' : '#18181b';
+    const jacketCol = dutyKw < 0 ? '#0284c7' : '#d97706';
+    const refluxCol = isReflux ? '#15803d' : '#a1a1aa';
 
     const pidSvg = `
-      <svg id="pdw-rxr-pid-svg" viewBox="0 0 780 235" role="img" aria-label="Interactive Reactor Process P and ID">
-        <defs><pattern id="pdwRGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ececef" stroke-width="0.8"/></pattern></defs>
-        <rect width="780" height="235" fill="url(#pdwRGrid)"/>
+      <svg id="pdw-rxr-pid-svg" viewBox="0 0 780 245" role="img" aria-label="Interactive Reactor Process P and ID">
+        ${pidSvgStyleBlock(1.9)}
+        <defs>
+          <pattern id="pdwRGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ececef" stroke-width="0.8"/></pattern>
+          <clipPath id="pdw-rxr-clip"><path d="M34 14Q34 4 48 4Q62 4 62 14V50Q62 60 48 60Q34 60 34 50Z" transform="translate(194,46) scale(4,2.5)"/></clipPath>
+        </defs>
+        <rect width="780" height="245" fill="url(#pdwRGrid)"/>
 
-        <!-- Feed Line & FCV-201 -->
-        <line x1="36" y1="86" x2="318" y2="86" stroke="${isAlarm ? '#dc2626' : '#0891b2'}" stroke-width="3.2" class="pid-flow-line${isAlarm ? ' alarm' : ''}"/>
+        <!-- Feed Line & FCV-201 (PIP control-valve) -->
+        <line x1="42" y1="92" x2="330" y2="92" stroke="${isAlarm ? '#dc2626' : '#0891b2'}" stroke-width="3.2" class="pid-flow-line${isAlarm ? ' alarm' : ''}"/>
         <g class="pdw-node ${ui.selectedNode === 'FCV-201' ? 'selected' : ''}" data-node="FCV-201" data-tip-t="FCV-201 Feed / Dosing" data-tip-b="Batch=${design.inputs.batchL}L · X=${design.inputs.convPct}% · ${design.fogler.name} · Click to edit">
-          <polygon class="pdw-node-ring" points="148,74 166,86 148,98" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
-          <polygon class="pdw-node-ring" points="184,74 166,86 184,98" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
-          <text x="166" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">FCV-201 (${design.fogler.shortName})</text>
-          <text x="166" y="114" text-anchor="middle" font-size="9.5" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.batchL.toLocaleString()} L · X=${design.inputs.convPct}%</text>
+          ${renderPidSymbol('control-valve', { x: 136, y: 63, w: 76, h: 58, color: '#18181b', opaque: true, ringClass: true })}
+          <text x="174" y="57" text-anchor="middle" font-size="9.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">FCV-201 (${design.fogler.shortName})</text>
+          <text x="174" y="122" text-anchor="middle" font-size="9.2" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.batchL.toLocaleString()} L · X=${design.inputs.convPct}%</text>
         </g>
 
-        <!-- R-101 Glass-Lined Vessel -->
+        <!-- R-101 Glass-Lined Vessel (PIP vertical-vessel + agitator) -->
         <g class="pdw-node ${ui.selectedNode === 'R-101' ? 'selected' : ''}" data-node="R-101" data-tip-t="R-101 ${spec?.display_name || 'OPX Vessel'}" data-tip-b="RPM=${design.inputs.rpm} · Fill=${fillPct.toFixed(0)}% · Re=${Math.round(hm.reImpeller).toLocaleString()} · Click to edit">
-          <rect class="pdw-node-ring" x="318" y="48" width="136" height="136" rx="22" fill="#fff" stroke="${isAlarm ? '#dc2626' : '#18181b'}" stroke-width="2.4"/>
-          <rect x="324" y="${(176 - liqH).toFixed(1)}" width="124" height="${liqH.toFixed(1)}" rx="12" fill="${col}" opacity="0.42"/>
-          <!-- Jacket outline -->
-          <path d="M312,92 L312,162 A24,24 0 0,0 336,188 L436,188 A24,24 0 0,0 460,162 L460,92" fill="none" stroke="${dutyKw < 0 ? '#0284c7' : '#d97706'}" stroke-width="4" opacity="0.7"/>
-          <!-- Agitator M-101 -->
-          <line x1="386" y1="26" x2="386" y2="154" stroke="#18181b" stroke-width="3"/>
-          <line x1="358" y1="150" x2="414" y2="150" stroke="#18181b" stroke-width="4.5" stroke-linecap="round"/>
-          <circle cx="386" cy="24" r="14" fill="#18181b"/>
-          <text x="386" y="28" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff" font-family="JetBrains Mono, monospace">M</text>
-          <text x="386" y="216" text-anchor="middle" font-size="11" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">R-101 · ${fillPct.toFixed(0)}% FILL (${design.inputs.rpm} RPM)</text>
+          ${renderPidSymbol('vertical-vessel', { x: 194, y: 46, w: 384, h: 160, color: vesselCol, opaque: true, ringClass: true })}
+          <rect x="328" y="${(196 - liqH).toFixed(1)}" width="116" height="${liqH.toFixed(1)}" fill="${col}" opacity="0.40" clip-path="url(#pdw-rxr-clip)"/>
+          <path d="M322,108 L322,174 Q322,204 386,204 Q450,204 450,174 L450,108" fill="none" stroke="${jacketCol}" stroke-width="3.6" opacity="0.78"/>
+          ${renderPidSymbol('agitator', { x: 278, y: 14, w: 216, h: 144, color: '#18181b', opaque: true })}
+          <text x="386" y="224" text-anchor="middle" font-size="10.8" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">R-101 · ${fillPct.toFixed(0)}% FILL (${design.inputs.rpm} RPM)</text>
         </g>
 
-        <!-- Instrument Bubbles TI-201 & PI-201 -->
-        <circle cx="282" cy="148" r="18" fill="#fff" stroke="#18181b" stroke-width="1.6"/>
-        <line x1="300" y1="148" x2="318" y2="148" stroke="#71717a" stroke-width="1.3"/>
-        <text x="282" y="146" text-anchor="middle" font-size="8.5" font-weight="700" font-family="JetBrains Mono, monospace">TI-201</text>
-        <text x="282" y="156" text-anchor="middle" font-size="8" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.reactorTempC}°C</text>
+        <!-- PSV-201 Pressure Safety Valve (PIP pressure-safety-valve) -->
+        <g class="pdw-node" data-node="R-101" data-tip-t="PSV-201 Relief Valve" data-tip-b="Overpressure protection on R-101 top head (PIP PIC001)">
+          <line x1="339.5" y1="56" x2="339.5" y2="72" stroke="${isAlarm ? '#dc2626' : '#18181b'}" stroke-width="1.8"/>
+          ${renderPidSymbol('pressure-safety-valve', { x: 317, y: 26, w: 45, h: 30, color: isAlarm ? '#dc2626' : '#18181b', opaque: true })}
+          <text x="339.5" y="20" text-anchor="middle" font-size="8.0" font-weight="700" fill="${isAlarm ? '#dc2626' : '#52525b'}" font-family="JetBrains Mono, monospace">PSV-201</text>
+        </g>
 
-        <circle cx="330" cy="26" r="17" fill="#fff" stroke="${hm.boilingRisk ? '#dc2626' : '#18181b'}" stroke-width="1.6"/>
-        <line x1="330" y1="43" x2="330" y2="52" stroke="#71717a" stroke-width="1.3"/>
-        <text x="330" y="24" text-anchor="middle" font-size="8.2" font-weight="700" font-family="JetBrains Mono, monospace">PI-201</text>
-        <text x="330" y="34" text-anchor="middle" font-size="7.8" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.pressBarAbs}b</text>
+        <!-- Instrument Bubbles TI-201 & PI-201 (PIP field-mounted-instrument) -->
+        <path d="M294.6,44.8 L322,44.8 L340,62" fill="none" stroke="#52525b" stroke-width="1.3"/>
+        ${renderPidSymbol('field-mounted-instrument', { x: 254, y: 26, w: 60, h: 40, color: hm.boilingRisk ? '#dc2626' : '#18181b', opaque: true, tagTop: 'PI', tagBottom: '201' })}
+        <text x="284" y="74" text-anchor="middle" font-size="8.2" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.pressBarAbs} bar</text>
 
-        <!-- E-201 Overhead Reflux Condenser -->
-        <path d="M432,52 L432,34 L548,34" fill="none" stroke="${isReflux ? '#15803d' : '#a1a1aa'}" stroke-width="2.2" stroke-dasharray="4,3"/>
+        <line x1="294.6" y1="150.8" x2="330" y2="150.8" stroke="#52525b" stroke-width="1.3"/>
+        ${renderPidSymbol('field-mounted-instrument', { x: 254, y: 132, w: 60, h: 40, color: '#18181b', opaque: true, tagTop: 'TI', tagBottom: '201' })}
+        <text x="284" y="180" text-anchor="middle" font-size="8.2" fill="#52525b" font-family="JetBrains Mono, monospace">${design.inputs.reactorTempC} °C</text>
+
+        <!-- E-201 Overhead Reflux Condenser (PIP shell-and-tube-heat-exchanger) -->
+        <path d="M422,60 L422,31.5 L582.2,31.5" fill="none" stroke="${isReflux ? '#15803d' : '#71717a'}" stroke-width="2.1" stroke-dasharray="4,3"/>
+        <path d="M611.7,76.5 L438,76.5" fill="none" stroke="${isReflux ? '#15803d' : '#71717a'}" stroke-width="1.9" stroke-dasharray="4,3"/>
         <g class="pdw-node ${ui.selectedNode === 'E-201' ? 'selected' : ''}" data-node="E-201" data-tip-t="E-201 Overhead Condenser" data-tip-b="${isReflux ? 'ACTIVE — absorbs 35% of exotherm' : 'STANDBY — click to toggle Reflux Batch'}">
-          <rect class="pdw-node-ring" x="548" y="16" width="118" height="36" rx="10" fill="${isReflux ? '#dcfce7' : '#f4f4f5'}" stroke="${isReflux ? '#15803d' : '#a1a1aa'}" stroke-width="1.8"/>
-          <text x="607" y="32" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isReflux ? '#166534' : '#52525b'}" font-family="JetBrains Mono, monospace">E-201 CONDENSER</text>
-          <text x="607" y="45" text-anchor="middle" font-size="8.5" fill="${isReflux ? '#15803d' : '#71717a'}" font-family="JetBrains Mono, monospace">${isReflux ? 'ACTIVE (35% LOAD)' : 'CLICK TO ENABLE'}</text>
+          ${renderPidSymbol('shell-and-tube-heat-exchanger', { x: 538, y: 18, w: 118, h: 72, color: isReflux ? '#15803d' : '#71717a', opaque: true, ringClass: true })}
+          <text x="668" y="47" font-size="9.2" font-weight="700" fill="${isReflux ? '#166534' : '#52525b'}" font-family="JetBrains Mono, monospace">E-201</text>
+          <text x="668" y="60" font-size="8.2" fill="${isReflux ? '#15803d' : '#71717a'}" font-family="JetBrains Mono, monospace">${isReflux ? 'ACTIVE (35%)' : 'STANDBY'}</text>
         </g>
 
-        <!-- TCV-202 Jacket Utility Loop -->
-        <path d="M460,118 L576,118 L576,158 L460,158" fill="none" stroke="${dutyKw < 0 ? '#0284c7' : '#d97706'}" stroke-width="2.8" class="pid-flow-line"/>
+        <!-- TCV-202 Jacket Utility Loop (PIP control-valve + panel-mounted-instrument TIC-202) -->
+        <path d="M450,134 L622,134" fill="none" stroke="${jacketCol}" stroke-width="2.6" class="pid-flow-line"/>
+        <path d="M622,174 L450,174" fill="none" stroke="${jacketCol}" stroke-width="2.6" class="pid-flow-line"/>
+        <path d="M511,113 L511,98 L581,98 L581,109" fill="none" stroke="#71717a" stroke-width="1.1" stroke-dasharray="3,2"/>
         <g class="pdw-node ${ui.selectedNode === 'TCV-202' ? 'selected' : ''}" data-node="TCV-202" data-tip-t="TCV-202 Jacket Utility" data-tip-b="Tj=${design.inputs.jacketTempC}°C · Q=${dutyKw.toFixed(1)} kW · Click to edit Tj">
-          <rect class="pdw-node-ring" x="576" y="106" width="166" height="62" rx="10" fill="#fff" stroke="${dutyKw < 0 ? '#0284c7' : '#d97706'}" stroke-width="2"/>
-          <text x="659" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">TCV-202 JACKET LOOP</text>
-          <text x="659" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="${dutyKw < 0 ? '#0284c7' : '#b45309'}" font-family="JetBrains Mono, monospace">${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(1)} kW</text>
-          <text x="659" y="160" text-anchor="middle" font-size="9.5" fill="#52525b" font-family="JetBrains Mono, monospace">Tj = ${design.inputs.jacketTempC} °C · ΔT=${design.balance.dTDrive.toFixed(0)} K</text>
+          ${renderPidSymbol('control-valve', { x: 482, y: 113, w: 58, h: 42, color: jacketCol, opaque: true, ringClass: true })}
+          <text x="511" y="166" text-anchor="middle" font-size="8.5" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">TCV-202</text>
+          ${renderPidSymbol('panel-mounted-instrument', { x: 551, y: 102, w: 60, h: 40, color: '#18181b', opaque: true, tagTop: 'TIC', tagBottom: '202' })}
+          <rect class="pdw-node-ring" x="622" y="122" width="136" height="64" rx="9" fill="#fff" stroke="${jacketCol}" stroke-width="1.9"/>
+          <text x="690" y="141" text-anchor="middle" font-size="9.0" font-weight="700" fill="#18181b" font-family="JetBrains Mono, monospace">JACKET LOOP</text>
+          <text x="690" y="159" text-anchor="middle" font-size="12" font-weight="700" fill="${dutyKw < 0 ? '#0284c7' : '#b45309'}" font-family="JetBrains Mono, monospace">${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(1)} kW</text>
+          <text x="690" y="175" text-anchor="middle" font-size="9.0" fill="#52525b" font-family="JetBrains Mono, monospace">Tj=${design.inputs.jacketTempC}°C · ΔT=${design.balance.dTDrive.toFixed(0)}K</text>
         </g>
+
+        <text x="770" y="238" text-anchor="end" font-size="8.2" fill="#a1a1aa" font-family="JetBrains Mono, monospace">PIP PIC001 / ISA-5.1</text>
       </svg>`;
 
     let edHtml = '';

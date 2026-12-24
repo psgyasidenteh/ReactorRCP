@@ -50,6 +50,12 @@
     buildPumpKpiTiles,
     buildReactorKpiTiles,
   } from '../viewer/engine/ui/processDiagrams.js';
+  import {
+    PID_SYMBOLS,
+    listPidSymbolIds,
+    renderPidSymbol,
+    pidSvgStyleBlock,
+  } from '../viewer/engine/ui/pidSymbols.js';
   import * as THREE from '../viewer/vendor/three.module.min.js';
 
   const results = [];
@@ -388,6 +394,24 @@
     wb.render({ mode: 'reactor', design: rTestD, hm: rTestD.mixing, spec: rTestD.optimalModel });
     const hasRxrPid = Boolean(wbHost.querySelector('#pdw-rxr-pid-svg')) && Boolean(wbHost.querySelector('#pdw-rxr-env-svg'));
     check('Interactive Diagrams workbench renders Pump & Reactor + node editor', hasPid && editorOpen && hasRxrPid, `pid=${hasPid}, editor=${editorOpen}, rxr=${hasRxrPid}`);
+
+    // --- PHASE 6: Official PIP PIC001 P&ID Symbol Registry ---
+    const symIds = listPidSymbolIds();
+    check('PIP PIC001 registry contains all 92 symbols', symIds.length === 92, `count=${symIds.length}`);
+
+    const reqSyms = [
+      'centrifugal-pump', 'positive-displacement-pump', 'cone-roof-tank', 'vertical-vessel',
+      'y-strainer', 'check-valve', 'control-valve', 'motor-operated-valve',
+      'field-mounted-instrument', 'panel-mounted-instrument', 'agitator',
+      'shell-and-tube-heat-exchanger', 'pressure-safety-valve',
+    ];
+    const missingSyms = reqSyms.filter((id) => !renderPidSymbol(id, { w: 60, h: 40 }).startsWith('<g class="pid-sym"'));
+    check('All 13 active P&ID symbols render valid <g class="pid-sym"> markup', missingSyms.length === 0, missingSyms.length ? `missing=${missingSyms.join(',')}` : `checked=${reqSyms.length}`);
+
+    const instMarkup = renderPidSymbol('field-mounted-instrument', { w: 60, h: 40, tagTop: 'PI', tagBottom: '101' });
+    check('PIP instrument bubble supports dynamic ISA-5.1 tag replacement', instMarkup.includes('>PI<') && instMarkup.includes('>101<'), instMarkup.slice(0, 120));
+
+    check('PIP SVG style block enforces non-scaling-stroke', pidSvgStyleBlock().includes('vector-effect: non-scaling-stroke'), 'ok');
 
     const failed = results.filter((r) => !r.ok);
     const lines = results.map((r) => `${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`);

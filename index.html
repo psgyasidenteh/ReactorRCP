@@ -2035,6 +2035,7 @@
     } from './viewer/engine/pump/pump3dConfigurator.js';
     import { createChemicalPicker } from './viewer/engine/ui/chemicalPicker.js';
     import { createProcessDiagramsWorkbench, renderReactorMiniPreview } from './viewer/engine/ui/processDiagrams.js';
+    import { renderPidSymbol, pidSvgStyleBlock } from './viewer/engine/ui/pidSymbols.js';
 
     const host = document.getElementById('canvas-host');
     const labelsEl = document.getElementById('overlay-labels');
@@ -4285,66 +4286,77 @@
         ? (u === 'US' ? `${Math.round(fromSI.m3sToGpm(toSI.m3hToM3s(p.operatingPoint.qOpTotalM3h)))} GPM` : `${p.operatingPoint.qOpTotalM3h.toFixed(1)} m³/h`)
         : fmtUnit(res.input.flowRatedM3S, 'flow', u);
 
+      const isPressFeed = Number(dwsim.pipingInput.sourcePressBarAbs) > 1.5;
+      const isThrottle = dwsim.pipingInput.controlMode === 'throttle_valve';
+      const pumpCol = isAlarm ? '#dc2626' : '#18181b';
+      const fcvCol = isThrottle ? '#b45309' : '#18181b';
+      const destCol = dwsim.pipingInput.coupledReactorId ? '#1d4ed8' : '#18181b';
+
+      const feedClip = isPressFeed
+        ? `<path d="M34 14Q34 4 48 4Q62 4 62 14V50Q62 60 48 60Q34 60 34 50Z" transform="translate(-33,13) scale(1.1458,0.75)"/>`
+        : `<path d="M18 22L48 8L78 22V60H18Z" transform="translate(-2,14) scale(0.5,0.75)"/>`;
+      const feedSym = isPressFeed
+        ? renderPidSymbol('vertical-vessel', { x: -33, y: 13, w: 110, h: 48, color: '#18181b', opaque: true })
+        : renderPidSymbol('cone-roof-tank', { x: -2, y: 14, w: 48, h: 48, color: '#18181b', opaque: true });
+
       const pumpGlyph = isDual
         ? `
-          <circle cx="132" cy="30" r="10.5" fill="#f4f4f5" stroke="${isAlarm ? '#dc2626' : '#18181b'}" stroke-width="1.6"/>
-          <polygon points="129,25 139,30 129,35" fill="${isAlarm ? '#dc2626' : '#18181b'}"/>
-          <circle cx="132" cy="54" r="10.5" fill="#f4f4f5" stroke="${isAlarm ? '#dc2626' : '#18181b'}" stroke-width="1.6"/>
-          <polygon points="129,49 139,54 129,59" fill="${isAlarm ? '#dc2626' : '#18181b'}"/>
-          <text x="132" y="72" text-anchor="middle" font-size="6.4" font-weight="800" fill="#18181b">${pumpTag}</text>
+          ${renderPidSymbol('centrifugal-pump', { x: 110, y: 16.5, w: 33, h: 22, color: pumpCol, opaque: true })}
+          ${renderPidSymbol('centrifugal-pump', { x: 110, y: 42.5, w: 33, h: 22, color: pumpCol, opaque: true })}
+          <text x="126.5" y="72.5" text-anchor="middle" font-size="5.6" font-weight="800" fill="#18181b">${pumpTag}</text>
         `
         : `
-          <circle cx="132" cy="41" r="14" fill="#f4f4f5" stroke="${isAlarm ? '#dc2626' : '#18181b'}" stroke-width="1.8"/>
-          <polygon points="127,34 142,41 127,48" fill="${isAlarm ? '#dc2626' : '#18181b'}"/>
-          <text x="132" y="64" text-anchor="middle" font-size="6.8" font-weight="800" fill="#18181b">${pumpTag}</text>
+          ${renderPidSymbol('centrifugal-pump', { x: 104, y: 27.1, w: 45, h: 30, color: pumpCol, opaque: true })}
+          <text x="126.5" y="65" text-anchor="middle" font-size="5.8" font-weight="800" fill="#18181b">${pumpTag}</text>
         `;
 
       const suctionLines = isDual
-        ? `<path d="M46,41 L98,41 L110,30 L121,30 M98,41 L110,54 L121,54" fill="none" stroke="${pipeColor}" stroke-width="2.2" class="${strokeFlow}"/>`
-        : `<line x1="46" y1="41" x2="118" y2="41" stroke="${pipeColor}" stroke-width="2.4" class="${strokeFlow}"/>`;
+        ? `<path d="M37,43 L103,43 L103,28.2 L111.4,28.2 M103,43 L103,54.2 L111.4,54.2" fill="none" stroke="${pipeColor}" stroke-width="1.9" class="${strokeFlow}"/>`
+        : `<line x1="37" y1="43" x2="105.9" y2="43" stroke="${pipeColor}" stroke-width="2.0" class="${strokeFlow}"/>`;
       const dischLines = isDual
-        ? `<path d="M143,30 L154,30 L166,41 L214,41 M143,54 L154,54 L166,41" fill="none" stroke="${pipeColor}" stroke-width="2.2" class="${strokeFlow}"/>`
-        : `<line x1="146" y1="41" x2="214" y2="41" stroke="${pipeColor}" stroke-width="2.4" class="${strokeFlow}"/>`;
+        ? `<path d="M136.1,22.7 L146,22.7 L146,35.5 L215.5,35.5 M136.1,48.7 L146,48.7 L146,35.5" fill="none" stroke="${pipeColor}" stroke-width="1.9" class="${strokeFlow}"/>`
+        : `<line x1="139.6" y1="35.5" x2="215.5" y2="35.5" stroke="${pipeColor}" stroke-width="2.0" class="${strokeFlow}"/>`;
 
       svg.innerHTML = `
+        ${pidSvgStyleBlock(1.25)}
+        <defs>
+          <clipPath id="mini-pump-feed-clip">${feedClip}</clipPath>
+          <clipPath id="mini-pump-dest-clip"><path d="M34 14Q34 4 48 4Q62 4 62 14V50Q62 60 48 60Q34 60 34 50Z" transform="translate(173,13) scale(1.25,0.75)"/></clipPath>
+        </defs>
         <rect x="0" y="0" width="264" height="78" rx="6" fill="#fafafa"/>
-        <!-- Feed Tank T-101 -->
-        <rect x="8" y="21" width="38" height="36" rx="6" fill="#f4f4f5" stroke="#18181b" stroke-width="1.4"/>
-        <rect x="10" y="39" width="34" height="16" rx="4" fill="rgba(8,145,178,0.28)"/>
-        <text x="27" y="16" text-anchor="middle" font-size="6.5" font-weight="800" fill="#18181b">T-101</text>
-        <text x="27" y="34" text-anchor="middle" font-size="6" font-weight="700" fill="#334155">Feed</text>
-        <text x="27" y="67" text-anchor="middle" font-size="5.8" fill="#64748b">${Number(dwsim.pipingInput.sourcePressBarAbs).toFixed(1)} bar</text>
+        <!-- Feed Tank T-101 (PIP cone-roof-tank / vertical-vessel) -->
+        ${feedSym}
+        <rect x="5" y="39" width="36" height="20" fill="rgba(8,145,178,0.28)" clip-path="url(#mini-pump-feed-clip)"/>
+        <text x="22" y="13.5" text-anchor="middle" font-size="5.6" font-weight="800" fill="#18181b">T-101</text>
+        <text x="22" y="68" text-anchor="middle" font-size="5.2" fill="#64748b">${Number(dwsim.pipingInput.sourcePressBarAbs).toFixed(1)} bar</text>
 
         ${suctionLines}
-        <!-- Suction Instrument Bubble PI-101 -->
-        <line x1="76" y1="41" x2="76" y2="23" stroke="#64748b" stroke-width="0.9"/>
-        <circle cx="76" cy="17" r="7.5" fill="#ffffff" stroke="${cavRisk ? '#dc2626' : '#475569'}" stroke-width="1.1"/>
-        <text x="76" y="16" text-anchor="middle" font-size="4.6" font-weight="800" fill="${cavRisk ? '#dc2626' : '#0f172a'}">PI</text>
-        <text x="76" y="21.5" text-anchor="middle" font-size="4.2" fill="#475569">101</text>
-        <text x="76" y="51" text-anchor="middle" font-size="5.7" font-weight="700" fill="#334155">DN${dn1} · ${p1Bar.toFixed(1)}b</text>
-        <text x="76" y="59" text-anchor="middle" font-size="5.6" font-weight="700" fill="${cavRisk ? '#dc2626' : '#15803d'}">NPSHa ${npshaTxt}</text>
+        <!-- Suction Instrument Bubble PI-101 (PIP field-mounted-instrument) -->
+        <line x1="71.5" y1="43" x2="71.5" y2="21.2" stroke="#64748b" stroke-width="0.9"/>
+        ${renderPidSymbol('field-mounted-instrument', { x: 58, y: 8, w: 27, h: 18, color: cavRisk ? '#dc2626' : '#18181b', opaque: true, tagTop: 'PI', tagBottom: '101' })}
+        <text x="71.5" y="52" text-anchor="middle" font-size="5.1" font-weight="700" fill="#334155">DN${dn1} · ${p1Bar.toFixed(1)}b</text>
+        <text x="71.5" y="59.5" text-anchor="middle" font-size="5.0" font-weight="700" fill="${cavRisk ? '#dc2626' : '#15803d'}">NPSHa ${npshaTxt}</text>
 
-        <!-- Pump Symbol(s) -->
+        <!-- Pump Symbol(s) (PIP centrifugal-pump) -->
         ${pumpGlyph}
 
         ${dischLines}
-        <!-- Discharge Instrument Bubble PI-102 -->
-        <line x1="176" y1="41" x2="176" y2="23" stroke="#64748b" stroke-width="0.9"/>
-        <circle cx="176" cy="17" r="7.5" fill="#ffffff" stroke="#475569" stroke-width="1.1"/>
-        <text x="176" y="16" text-anchor="middle" font-size="4.6" font-weight="800" fill="#0f172a">PI</text>
-        <text x="176" y="21.5" text-anchor="middle" font-size="4.2" fill="#475569">102</text>
-        <!-- Control Valve / VFD glyph -->
-        <polygon points="189,36 196,41 189,46" fill="${dwsim.pipingInput.controlMode === 'throttle_valve' ? '#d97706' : '#0f766e'}"/>
-        <polygon points="203,36 196,41 203,46" fill="${dwsim.pipingInput.controlMode === 'throttle_valve' ? '#d97706' : '#0f766e'}"/>
-        <text x="184" y="51" text-anchor="middle" font-size="5.7" font-weight="700" fill="#334155">DN${dn2} · ${p2Bar.toFixed(1)}b</text>
-        <text x="184" y="59" text-anchor="middle" font-size="5.6" font-weight="700" fill="${dwsim.pipingInput.controlMode === 'throttle_valve' ? '#b45309' : '#0f766e'}">${ctrlLbl} · ${qTxt}</text>
+        <!-- Discharge Instrument Bubble PI-102 (PIP field-mounted-instrument) -->
+        <line x1="160.5" y1="35.5" x2="160.5" y2="18.2" stroke="#64748b" stroke-width="0.9"/>
+        ${renderPidSymbol('field-mounted-instrument', { x: 147, y: 5, w: 27, h: 18, color: '#18181b', opaque: true, tagTop: 'PI', tagBottom: '102' })}
+        <!-- Control Valve / MOV glyph (PIP control-valve / motor-operated-valve) -->
+        ${renderPidSymbol(isThrottle ? 'control-valve' : 'motor-operated-valve', { x: 179, y: 24.5, w: 30, h: 22, color: fcvCol, opaque: true })}
+        <text x="182" y="53" text-anchor="middle" font-size="5.1" font-weight="700" fill="#334155">DN${dn2} · ${p2Bar.toFixed(1)}b</text>
+        <text x="182" y="60.5" text-anchor="middle" font-size="5.0" font-weight="700" fill="${isThrottle ? '#b45309' : '#18181b'}">${ctrlLbl} · ${qTxt}</text>
 
-        <!-- Target Vessel / Coupled OPX Reactor -->
-        <rect x="214" y="19" width="42" height="40" rx="9" fill="${dwsim.pipingInput.coupledReactorId ? '#dbeafe' : '#f4f4f5'}" stroke="${dwsim.pipingInput.coupledReactorId ? '#1d4ed8' : '#18181b'}" stroke-width="1.4"/>
-        <text x="235" y="14" text-anchor="middle" font-size="6.1" font-weight="800" fill="${dwsim.pipingInput.coupledReactorId ? '#1e40af' : '#18181b'}">${dwsim.pipingInput.coupledReactorId ? 'R-101' : 'V-102'}</text>
-        <text x="235" y="38" text-anchor="middle" font-size="5.2" font-weight="800" fill="#0f172a">${shortTarget}</text>
-        <text x="235" y="47" text-anchor="middle" font-size="5.2" fill="#475569">Z=${Number(dwsim.pipingInput.dischargeStaticElevM).toFixed(1)}m</text>
-        <text x="235" y="68" text-anchor="middle" font-size="5.8" fill="#64748b">${Number(dwsim.pipingInput.destPressBarAbs).toFixed(1)} bar</text>
+        <!-- Target Vessel / Coupled OPX Reactor (PIP vertical-vessel) -->
+        ${renderPidSymbol('vertical-vessel', { x: 173, y: 13, w: 120, h: 48, color: destCol, opaque: true })}
+        <rect x="214" y="39" width="38" height="20" fill="${dwsim.pipingInput.coupledReactorId ? 'rgba(29,78,216,0.16)' : 'rgba(24,24,27,0.08)'}" clip-path="url(#mini-pump-dest-clip)"/>
+        ${dwsim.pipingInput.coupledReactorId ? renderPidSymbol('agitator', { x: 221, y: 7, w: 24, h: 16, color: destCol, opaque: true }) : ''}
+        <text x="233" y="11" text-anchor="middle" font-size="5.5" font-weight="800" fill="${destCol}">${dwsim.pipingInput.coupledReactorId ? 'R-101' : 'V-102'}</text>
+        <text x="233" y="33" text-anchor="middle" font-size="4.4" font-weight="700" fill="#0f172a">${shortTarget}</text>
+        <text x="233" y="49" text-anchor="middle" font-size="4.5" fill="#475569">Z=${Number(dwsim.pipingInput.dischargeStaticElevM).toFixed(1)}m</text>
+        <text x="233" y="68" text-anchor="middle" font-size="5.2" fill="#64748b">${Number(dwsim.pipingInput.destPressBarAbs).toFixed(1)} bar</text>
       `;
     }
 
