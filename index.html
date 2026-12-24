@@ -128,6 +128,37 @@
       color: #ffffff;
       box-shadow: none;
     }
+    .st-tab-dot {
+      display: none; width: 6px; height: 6px; border-radius: 50%;
+      background: #ef4444; margin-left: 4px; vertical-align: middle;
+    }
+    .st-tab-dot.show { display: inline-block; }
+    .diagrams-stage {
+      display: none; position: absolute; inset: 0; z-index: 25;
+      background: var(--bg); overflow: hidden;
+    }
+    .diagrams-stage.open { display: block; }
+    .diag-priority-box {
+      cursor: pointer;
+      transition: border-color 0.14s, box-shadow 0.14s, transform 0.12s;
+    }
+    .diag-priority-box:hover {
+      border-color: var(--ink) !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+    .diag-open-pill {
+      font-family: var(--font-mono); font-size: 8.2px; font-weight: 700;
+      padding: 1.5px 6px; border-radius: 9999px;
+      background: var(--lime-soft); color: var(--ink);
+      border: 1px solid rgba(24,24,27,0.14);
+      white-space: nowrap;
+    }
+    .diag-pop-btn {
+      border: none; background: transparent; color: var(--ink-2);
+      font-family: var(--font-mono); font-size: 8.5px; font-weight: 700;
+      padding: 1px 5px; border-radius: 5px; cursor: pointer;
+    }
+    .diag-pop-btn:hover { background: var(--ink); color: var(--lime); }
     .st-nav-actions {
       display: flex; align-items: center; gap: 7px; flex-shrink: 0;
     }
@@ -1027,6 +1058,7 @@
     <nav class="st-tabs" role="tablist" aria-label="Studio Panels">
       <button type="button" class="st-tab" data-studio-tab="equipment" role="tab">Equipment</button>
       <button type="button" class="st-tab active" data-studio-tab="process" role="tab">Process</button>
+      <button type="button" class="st-tab" data-studio-tab="diagrams" role="tab">Diagrams<span class="st-tab-dot" id="diag-alarm-dot"></span></button>
       <button type="button" class="st-tab" data-studio-tab="inspect" role="tab">Inspect</button>
       <button type="button" class="st-tab" data-studio-tab="datasheet" role="tab">Datasheet</button>
       <button type="button" class="st-tab" data-studio-tab="export" role="tab">Export</button>
@@ -1064,6 +1096,7 @@
       </div>
       <div id="config-toast" role="status" aria-live="polite"></div>
       <div class="hud-telemetry" id="hud-telemetry" style="display:none;"></div>
+      <section class="diagrams-stage" id="diagrams-stage" aria-label="Interactive Process Engineering Diagrams"></section>
     </main>
 
     <aside class="st-drawer" aria-label="Engineering Controls & Datasheet">
@@ -1133,6 +1166,18 @@
           <span id="rab-pkg">NRTL · OPX</span>
         </div>
 
+        <!-- PRIORITY CLICKABLE REACTOR P&ID PREVIEW -->
+        <div class="pump-pid-box diag-priority-box" id="rxr-pid-box" role="button" tabindex="0" title="Click to open full interactive Reactor P&ID, Thermal Envelope & KPIs">
+          <div class="dwsim-curve-title">
+            <span>Reactor P&amp;ID &amp; Thermal</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <span class="diag-open-pill">Interactive ↗</span>
+              <button type="button" class="diag-pop-btn" id="btn-pop-rxr-pid" title="Open in new browser tab">Pop Out</button>
+            </span>
+          </div>
+          <svg id="rxr-pid-svg" viewBox="0 0 264 78" width="100%" height="78" role="img" aria-label="Live Reactor P and ID Preview"></svg>
+        </div>
+
         <div class="sub-label" style="margin-top:0;">Quick-Select Reaction (16 Curated)</div>
         <select class="dwsim-select" id="dwsim-recipe-select" aria-label="DWSIM Chemical Recipe"></select>
         <div class="dwsim-eq" id="dwsim-recipe-eq">Ac₂O + H₂O → 2 CH₃COOH · NRTL</div>
@@ -1199,6 +1244,30 @@
           <div class="pump-active-badge" id="pump-active-badge">
             <span id="pab-config">1-Stg OH · DN80×DN50</span>
             <span id="pab-motor">7.5 kW · Plan 11</span>
+          </div>
+
+          <!-- PRIORITY CLICKABLE PLANT LOOP P&ID & H-Q DIAGRAMS -->
+          <div class="pump-pid-box diag-priority-box" id="pump-pid-box" role="button" tabindex="0" title="Click to open full interactive ISA-5.1 P&ID & KPIs">
+            <div class="dwsim-curve-title">
+              <span>Plant Loop P&amp;ID</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;">
+                <span class="pid-status-pill" id="pid-status-pill">NORMAL</span>
+                <span class="diag-open-pill">Interactive ↗</span>
+                <button type="button" class="diag-pop-btn" id="btn-pop-pump-pid" title="Open in new browser tab">Pop Out</button>
+              </span>
+            </div>
+            <svg id="pump-pid-svg" viewBox="0 0 264 78" width="100%" height="78" role="img" aria-label="Live Plant Loop P and ID Schematic"></svg>
+          </div>
+
+          <div class="dwsim-curve-box diag-priority-box" id="pump-curve-box" role="button" tabindex="0" title="Click to open full interactive H-Q / System / NPSH chart">
+            <div class="dwsim-curve-title">
+              <span>H-Q · System · POR/AOR</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;">
+                <span id="dwsim-curve-rpm">3500 RPM</span>
+                <span class="diag-open-pill">Interactive ↗</span>
+              </span>
+            </div>
+            <svg id="dwsim-pump-svg" viewBox="0 0 264 118" width="100%" height="118" role="img" aria-label="Pump Performance Curve with POR and AOR bands"></svg>
           </div>
 
           <!-- Reactor Process Coupling Bar -->
@@ -1465,21 +1534,6 @@
           </div>
 
           <div id="lcc-dashboard"></div>
-        </div>
-
-        <!-- ALWAYS-VISIBLE LIVE MINI P&ID LOOP SCHEMATIC -->
-        <div class="pump-pid-box" id="pump-pid-box">
-          <div class="dwsim-curve-title">
-            <span>Plant Loop P&amp;ID</span>
-            <span class="pid-status-pill" id="pid-status-pill">NORMAL</span>
-          </div>
-          <svg id="pump-pid-svg" viewBox="0 0 264 78" width="100%" height="78" role="img" aria-label="Live Plant Loop P and ID Schematic"></svg>
-        </div>
-
-        <!-- ALWAYS-VISIBLE UPGRADED H-Q & SYSTEM CURVE -->
-        <div class="dwsim-curve-box">
-          <div class="dwsim-curve-title"><span>H-Q · System · POR/AOR · NPSHr</span><span id="dwsim-curve-rpm">3500 RPM</span></div>
-          <svg id="dwsim-pump-svg" viewBox="0 0 264 118" width="100%" height="118" role="img" aria-label="Pump Performance Curve with POR and AOR bands"></svg>
         </div>
 
         <div class="dwsim-kpi-grid" id="dwsim-pump-kpis"></div>
@@ -1985,6 +2039,7 @@
       animatePumpAuxFX,
     } from './viewer/engine/pump/pump3dConfigurator.js';
     import { createChemicalPicker } from './viewer/engine/ui/chemicalPicker.js';
+    import { createProcessDiagramsWorkbench, renderReactorMiniPreview } from './viewer/engine/ui/processDiagrams.js';
 
     const host = document.getElementById('canvas-host');
     const labelsEl = document.getElementById('overlay-labels');
@@ -2305,22 +2360,178 @@
     }
 
     const glbBufferCache = new Map();
-    function setStudioTab(tabName) {
-      const valid = ['equipment', 'process', 'inspect', 'datasheet', 'export'].includes(tabName) ? tabName : 'process';
+    const initUrlParams = new URLSearchParams(window.location.search);
+    const isStandaloneDiagrams = initUrlParams.get('standalone') === '1';
+    const diagramsStageEl = document.getElementById('diagrams-stage');
+    const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('reactorrpc_sync') : null;
+    let isReceivingBroadcast = false;
+    let activeStudioTab = 'process';
+    let diagramsWorkbench = null;
+
+    function buildDiagramsPopOutUrl() {
+      const sp = new URLSearchParams();
+      sp.set('view', 'diagrams');
+      sp.set('standalone', '1');
+      if (activeSpec) sp.set('model', activeSpec.model_id);
+      if (activeSpec?.equipment_type === 'centrifugal_pump') {
+        const psp = encodeConfigToQueryParams(dwsim.pumpInput, dwsim.pipingInput);
+        psp.forEach((v, k) => sp.set(k, v));
+        if (dwsim.pumpInput.propertyPackage && dwsim.pumpInput.propertyPackage !== 'auto') sp.set('pkg', dwsim.pumpInput.propertyPackage);
+      } else {
+        sp.set('recipe', dwsim.activeRecipeId || 'acetic_anhydride_hydrolysis');
+        sp.set('batch_l', String(dwsim.batchL));
+        if (dwsim.rxrThermoPkg && dwsim.rxrThermoPkg !== 'auto') sp.set('pkg', dwsim.rxrThermoPkg);
+      }
+      return `${window.location.origin}${window.location.pathname}?${sp.toString()}`;
+    }
+
+    function broadcastState(kind) {
+      if (!syncChannel || isReceivingBroadcast) return;
+      try {
+        if (kind === 'pump') {
+          syncChannel.postMessage({ kind: 'pump', modelId: activeSpec?.model_id, pumpInput: dwsim.pumpInput, pipingInput: dwsim.pipingInput, lccInput: dwsim.lccInput });
+        } else {
+          syncChannel.postMessage({
+            kind: 'reactor',
+            modelId: activeSpec?.model_id,
+            activeRecipeId: dwsim.activeRecipeId,
+            rxrFoglerConfig: dwsim.rxrFoglerConfig,
+            rxrThermoPkg: dwsim.rxrThermoPkg,
+            batchL: dwsim.batchL,
+            convPct: dwsim.convPct,
+            cycleHr: dwsim.cycleHr,
+            tjC: dwsim.tjC,
+            rpm: state.rpm,
+          });
+        }
+      } catch (_) {}
+    }
+
+    function ensureDiagramsWorkbench() {
+      if (diagramsWorkbench || !diagramsStageEl) return diagramsWorkbench;
+      diagramsWorkbench = createProcessDiagramsWorkbench({
+        containerEl: diagramsStageEl,
+        isStandalone: isStandaloneDiagrams,
+        onPumpMutate: (patch) => {
+          Object.assign(dwsim.pumpInput, patch);
+          dwsim.livePumpOverride = null;
+          syncPumpControlsFromInput();
+          computePumpSimulation();
+          broadcastState('pump');
+        },
+        onPipingMutate: (patch) => {
+          Object.assign(dwsim.pipingInput, patch);
+          syncPipingControlsFromInput();
+          computePumpSimulation();
+          broadcastState('pump');
+        },
+        onReactorMutate: (patch) => {
+          if (patch.batchL !== undefined) { dwsim.batchL = patch.batchL; const el = document.getElementById('inp-batch-vol'); if (el) el.value = String(patch.batchL); }
+          if (patch.convPct !== undefined) { dwsim.convPct = patch.convPct; const el = document.getElementById('inp-conv'); if (el) el.value = String(patch.convPct); }
+          if (patch.tjC !== undefined) { dwsim.tjC = patch.tjC; const el = document.getElementById('inp-tj'); if (el) el.value = String(patch.tjC); }
+          if (patch.foglerConfig !== undefined) dwsim.rxrFoglerConfig = patch.foglerConfig;
+          if (patch.rpm !== undefined) { state.rpm = patch.rpm; const el = document.getElementById('inp-rpm'); if (el) el.value = String(patch.rpm); }
+          dwsim.liveRxrOverride = null;
+          computeReactorSimulation();
+          broadcastState('reactor');
+        },
+        onOpenWizard: (kind) => {
+          if (kind === 'pump') openPumpWizard();
+          else openReactorWizard();
+        },
+        onPopOut: () => {
+          window.open(buildDiagramsPopOutUrl(), '_blank', 'noopener');
+        },
+        onBackTo3D: () => setStudioTab('process'),
+      });
+      return diagramsWorkbench;
+    }
+
+    function refreshDiagramsIfVisible() {
+      if (activeStudioTab !== 'diagrams' && !isStandaloneDiagrams) return;
+      if (!activeSpec) return;
+      const wb = ensureDiagramsWorkbench();
+      if (!wb) return;
+      if (activeSpec.equipment_type === 'centrifugal_pump' && dwsim.lastPumpResult) {
+        wb.render({ mode: 'pump', pumpRes: dwsim.lastPumpResult, pipingRes: dwsim.lastPipingResult, lccRes: dwsim.lastLccResult, pipingInput: dwsim.pipingInput });
+      } else if (dwsim.rxrLastDesign && dwsim.rxrLastHm) {
+        wb.render({ mode: 'reactor', design: dwsim.rxrLastDesign, hm: dwsim.rxrLastHm, spec: activeSpec });
+      }
+    }
+
+    function setStudioTab(tabName, scrollSection = null) {
+      const valid = ['equipment', 'process', 'diagrams', 'inspect', 'datasheet', 'export'].includes(tabName) ? tabName : 'process';
+      activeStudioTab = valid;
       document.querySelectorAll('.st-tab').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.studioTab === valid);
       });
+      const drawerPane = valid === 'diagrams' ? 'process' : valid;
       document.querySelectorAll('.st-pane').forEach((p) => {
-        p.classList.toggle('active', p.id === `pane-${valid}`);
+        p.classList.toggle('active', p.id === `pane-${drawerPane}`);
       });
+      if (diagramsStageEl) {
+        diagramsStageEl.classList.toggle('open', valid === 'diagrams');
+      }
+      if (valid === 'diagrams') {
+        refreshDiagramsIfVisible();
+        if (scrollSection && diagramsWorkbench) diagramsWorkbench.scrollToSection(scrollSection);
+      } else {
+        requestAnimationFrame(syncViewportSize);
+      }
       const ws = document.getElementById('st-workspace');
-      if (ws && ws.classList.contains('drawer-collapsed')) {
+      if (valid !== 'diagrams' && ws && ws.classList.contains('drawer-collapsed')) {
         ws.classList.remove('drawer-collapsed');
         const tgl = document.getElementById('btn-toggle-drawer');
         if (tgl) tgl.textContent = 'Hide Panel';
         requestAnimationFrame(syncViewportSize);
       }
     }
+
+    if (syncChannel) {
+      syncChannel.addEventListener('message', (evt) => {
+        const msg = evt.data;
+        if (!msg || !activeSpec) return;
+        isReceivingBroadcast = true;
+        try {
+          if (msg.kind === 'pump' && activeSpec.equipment_type === 'centrifugal_pump') {
+            dwsim.pumpInput = { ...dwsim.pumpInput, ...msg.pumpInput };
+            dwsim.pipingInput = { ...dwsim.pipingInput, ...msg.pipingInput };
+            dwsim.lccInput = { ...dwsim.lccInput, ...msg.lccInput };
+            syncPipingControlsFromInput();
+            syncLccControlsFromInput();
+            syncPumpControlsFromInput();
+            computePumpSimulation();
+          } else if (msg.kind === 'reactor' && activeSpec.equipment_type !== 'centrifugal_pump') {
+            dwsim.activeRecipeId = msg.activeRecipeId || dwsim.activeRecipeId;
+            dwsim.rxrFoglerConfig = msg.rxrFoglerConfig || dwsim.rxrFoglerConfig;
+            dwsim.rxrThermoPkg = msg.rxrThermoPkg || dwsim.rxrThermoPkg;
+            dwsim.batchL = Number(msg.batchL ?? dwsim.batchL);
+            dwsim.convPct = Number(msg.convPct ?? dwsim.convPct);
+            dwsim.cycleHr = Number(msg.cycleHr ?? dwsim.cycleHr);
+            dwsim.tjC = Number(msg.tjC ?? dwsim.tjC);
+            state.rpm = Number(msg.rpm ?? state.rpm);
+            const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+            setV('dwsim-recipe-select', dwsim.activeRecipeId);
+            setV('rxr-thermo-pkg', dwsim.rxrThermoPkg);
+            setV('inp-batch-vol', dwsim.batchL);
+            setV('inp-conv', dwsim.convPct);
+            setV('inp-cycle', dwsim.cycleHr);
+            setV('inp-tj', dwsim.tjC);
+            setV('inp-rpm', state.rpm);
+            computeReactorSimulation();
+          }
+        } finally {
+          isReceivingBroadcast = false;
+        }
+      });
+    }
+
+    // Bind priority mini-diagram click -> open full Diagrams tab & Pop Out -> new browser tab
+    document.getElementById('pump-pid-box')?.addEventListener('click', () => setStudioTab('diagrams', 'pid'));
+    document.getElementById('pump-curve-box')?.addEventListener('click', () => setStudioTab('diagrams', 'curve'));
+    document.getElementById('rxr-pid-box')?.addEventListener('click', () => setStudioTab('diagrams', 'pid'));
+    document.getElementById('btn-pop-pump-pid')?.addEventListener('click', (e) => { e.stopPropagation(); window.open(buildDiagramsPopOutUrl(), '_blank', 'noopener'); });
+    document.getElementById('btn-pop-rxr-pid')?.addEventListener('click', (e) => { e.stopPropagation(); window.open(buildDiagramsPopOutUrl(), '_blank', 'noopener'); });
     document.querySelectorAll('.st-tab').forEach((btn) => {
       btn.addEventListener('click', () => setStudioTab(btn.dataset.studioTab));
     });
@@ -4589,6 +4800,12 @@
         }
       }
 
+      // Sync alarm indicator & interactive full-viewport Diagrams workbench
+      const alarmDot = document.getElementById('diag-alarm-dot');
+      if (alarmDot) alarmDot.classList.toggle('show', cavFail || sum.failCount > 0);
+      refreshDiagramsIfVisible();
+      broadcastState('pump');
+
       // Live Parametric 3D CAD Morphing & Procedural Engineering Hardware Sync
       if (activeSpec && activeSpec.equipment_type === 'centrifugal_pump' && reactorRoot) {
         const meta = applyPump3DConfiguration({
@@ -4674,6 +4891,7 @@
 
       const design = solveReactionRecipeDesign(designSpec, state.catalog);
       dwsim.rxrLastDesign = design;
+      dwsim.rxrLastHm = null;
       dwsim.rxrLiquidColorHex = design.recipe.liquidColorHex || 0x06b6d4;
       dwsim.optimalModelId = design.optimalModel ? design.optimalModel.model_id : null;
 
@@ -4704,6 +4922,13 @@
         reactorPressBarAbs: design.inputs.pressBarAbs,
         stoichThermoOverride: design.stoich.thermo,
       });
+      dwsim.rxrLastHm = hm;
+      const rxrMiniSvg = document.getElementById('rxr-pid-svg');
+      if (rxrMiniSvg) renderReactorMiniPreview(rxrMiniSvg, design, hm, activeSpec);
+      const rxrAlarmDot = document.getElementById('diag-alarm-dot');
+      if (rxrAlarmDot) rxrAlarmDot.classList.toggle('show', design.safety.runawayRisk === 'CRITICAL' || design.balance.tempPinch || hm.boilingRisk);
+      refreshDiagramsIfVisible();
+      broadcastState('reactor');
 
       const dutyKw = design.balance.jacketDutyKw;
       const isCooling = dutyKw < 0;
@@ -5894,9 +6119,24 @@
         state.clipPct = Math.max(-100, Math.min(100, Number(q.get('clip'))));
         document.getElementById('sl-clip').value = String(state.clipPct);
       }
-      // Stream initial GLB immediately in parallel with DIPPR DB & recipes
-      await Promise.all([loadModel(initialIdPreview), dwsimInitPromise]);
-      syncDwsimForModel(activeSpec);
+      // Standalone Diagrams Pop-Out Tab skips multi-MB GLB download (<200 ms instant launch!)
+      if (isStandaloneDiagrams) {
+        await dwsimInitPromise;
+        activeSpec = state.catalog.find((m) => m.model_id === initialIdPreview) || state.catalog[0];
+        state.activeId = activeSpec.model_id;
+        syncCategoryUI(activeSpec);
+        renderSpecsTable(activeSpec);
+        document.getElementById('st-workspace')?.classList.add('drawer-collapsed');
+        const tgl = document.getElementById('btn-toggle-drawer');
+        if (tgl) tgl.textContent = 'Show Panel';
+        setStudioTab('diagrams');
+        syncDwsimForModel(activeSpec);
+        setBusy(false, `${activeSpec.display_name} — Live Diagrams Tab Ready`);
+      } else {
+        // Stream initial GLB immediately in parallel with DIPPR DB & recipes
+        await Promise.all([loadModel(initialIdPreview), dwsimInitPromise]);
+        syncDwsimForModel(activeSpec);
+      }
       const isPumpActive = Boolean(activeSpec && activeSpec.equipment_type === 'centrifugal_pump');
       if (!isPumpActive && q.get('batch_l')) {
         const bl = Math.max(10, Number(q.get('batch_l')));
@@ -5998,7 +6238,7 @@
         }
         openPumpWizard();
       }
-      animate();
+      if (!isStandaloneDiagrams) animate();
     })();
   </script>
 </body>

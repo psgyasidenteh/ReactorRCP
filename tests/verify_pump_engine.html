@@ -44,6 +44,12 @@
     CURATED_REACTIONS,
     solveReactionRecipeDesign,
   } from '../viewer/engine/pump/index.js';
+  import {
+    createProcessDiagramsWorkbench,
+    renderReactorMiniPreview,
+    buildPumpKpiTiles,
+    buildReactorKpiTiles,
+  } from '../viewer/engine/ui/processDiagrams.js';
   import * as THREE from '../viewer/vendor/three.module.min.js';
 
   const results = [];
@@ -352,6 +358,36 @@
       batchL: 1200,
     }, catalogData.models);
     check('Custom Reaction Builder resolves arbitrary DIPPR species + solvent', custD.optimalModel && custD.thermo.packageId === 'nrtl' && custD.thermo.stream.densityKgM3 > 700, `opt=${custD.optimalModel?.model_id}, rho=${custD.thermo.stream.densityKgM3.toFixed(1)}`);
+
+    // --- PHASE 5: Interactive Process Diagrams & KPIs Workbench ---
+    const pTestIn = createDefaultPumpInput({ fluidId: 'water', tempSuctionK: 298.15 });
+    const pTestRes = runPumpDesign(pTestIn, { recipesData });
+    const pTestPip = solvePipingNetwork(createDefaultPipingInput(), pTestIn, pTestRes.stream, pTestRes);
+    const pTestLcc = computePumpLifecycleCost(pTestRes, pTestPip, createDefaultLccInput());
+    const pTiles = buildPumpKpiTiles(pTestRes, pTestPip, pTestLcc);
+    check('Pump KPI Command Strip builds 6 tiles', pTiles.length === 6 && pTiles.every((t) => t.label && t.value), pTiles.map((t) => t.label).join(', '));
+
+    const rTestD = solveReactionRecipeDesign({ mode: 'curated', reactionId: 'acetic_anhydride_hydrolysis' }, catalogData.models);
+    const rTiles = buildReactorKpiTiles(rTestD, rTestD.mixing, rTestD.optimalModel);
+    check('Reactor KPI Command Strip builds 6 tiles', rTiles.length === 6 && rTiles.every((t) => t.label && t.value), rTiles.map((t) => t.label).join(', '));
+
+    const miniSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    renderReactorMiniPreview(miniSvg, rTestD, rTestD.mixing, rTestD.optimalModel);
+    check('Reactor mini P&ID SVG renders vessel & condenser', miniSvg.innerHTML.includes('R-101') && miniSvg.innerHTML.includes('E-201'), `len=${miniSvg.innerHTML.length}`);
+
+    const wbHost = document.createElement('div');
+    let mutatedQ = null;
+    const wb = createProcessDiagramsWorkbench({
+      containerEl: wbHost,
+      onPumpMutate: (patch) => { mutatedQ = patch.flowRatedM3S; },
+    });
+    wb.render({ mode: 'pump', pumpRes: pTestRes, pipingRes: pTestPip, lccRes: pTestLcc, pipingInput: createDefaultPipingInput() });
+    const hasPid = Boolean(wbHost.querySelector('#pdw-pid-svg')) && Boolean(wbHost.querySelector('#pdw-hq-svg'));
+    wbHost.querySelector('[data-node="P-101"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const editorOpen = Boolean(wbHost.querySelector('.pdw-editor.open #ed-staging'));
+    wb.render({ mode: 'reactor', design: rTestD, hm: rTestD.mixing, spec: rTestD.optimalModel });
+    const hasRxrPid = Boolean(wbHost.querySelector('#pdw-rxr-pid-svg')) && Boolean(wbHost.querySelector('#pdw-rxr-env-svg'));
+    check('Interactive Diagrams workbench renders Pump & Reactor + node editor', hasPid && editorOpen && hasRxrPid, `pid=${hasPid}, editor=${editorOpen}, rxr=${hasRxrPid}`);
 
     const failed = results.filter((r) => !r.ok);
     const lines = results.map((r) => `${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`);
