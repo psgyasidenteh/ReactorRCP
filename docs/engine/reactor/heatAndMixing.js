@@ -11,6 +11,7 @@
  */
 
 import { getDipprRecord } from '../thermo/chemicalCatalog.js';
+import { computeWettedJacketAreaM2 } from './vesselGeometry.js';
 import { evalMixtureProperties, computeStoichiometricThermo } from '../thermo/dipprEvaluator.js';
 
 export const RECIPE_STOICHIOMETRY = {
@@ -136,7 +137,8 @@ export function solveReactorHeatAndMixing({
 
   const absDT = Math.max(5.0, Math.abs(reactorTempC - jacketTempC));
   const reqAreaCalcM2 = (Math.abs(dutyKw) * 1000) / (uCalcWM2K * absDT);
-  const vesselAreaM2 = reactorSpec?.heating_area_m2 || 1.0;
+  // Only the wall the liquid touches transfers heat, so a part-filled vessel cannot use its full jacket
+  const vesselAreaM2 = reactorSpec ? computeWettedJacketAreaM2(reactorSpec, batchL) : 1.0;
   const areaMarginPct = ((vesselAreaM2 - reqAreaCalcM2) / Math.max(0.01, reqAreaCalcM2)) * 100;
 
   // Boiling / reflux safety margin

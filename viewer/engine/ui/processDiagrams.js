@@ -346,7 +346,7 @@ export function buildReactorKpiTiles(design, hm, spec) {
   if (!design || !hm) return [];
   const dutyKw = design.balance.jacketDutyKw;
   const reqA = hm.reqAreaCalcM2;
-  const hasA = Number(spec?.heating_area_m2 || 1);
+  const hasA = Number(hm.vesselAreaM2 || spec?.heating_area_m2 || 1);
   const areaPct = (reqA / Math.max(0.01, hasA)) * 100;
   const fillPct = (design.inputs.batchL / Math.max(1, spec?.nominal_capacity_l || 1)) * 100;
   const kin = design.kinetics;
@@ -1273,13 +1273,13 @@ export function createProcessDiagramsWorkbench({
       const tRxn = design.inputs.reactorTempC;
       const tMin = -20, tMax = Math.max(180, tRxn + 60, design.inputs.jacketTempC + 20);
       const qReqAbs = Math.max(10, Math.abs(dutyKw));
-      const qCapMax = Math.max(qReqAbs * 1.6, (hm.uCalcWM2K * Number(spec?.heating_area_m2 || 2) * Math.max(40, Math.abs(tRxn - design.inputs.jacketTempC)) * 1.2) / 1000);
+      const qCapMax = Math.max(qReqAbs * 1.6, (hm.uCalcWM2K * Number(hm.vesselAreaM2 || spec?.heating_area_m2 || 2) * Math.max(40, Math.abs(tRxn - design.inputs.jacketTempC)) * 1.2) / 1000);
       const sxT = (t) => padL + ((t - tMin) / (tMax - tMin)) * pw;
       const syQ = (q) => padT + (1 - Math.max(0, Math.min(qCapMax, q)) / qCapMax) * ph;
       const capPts = [];
       for (let i = 0; i <= 40; i++) {
         const tj = tMin + (i / 40) * (tMax - tMin);
-        const qKw = (hm.uCalcWM2K * Number(spec?.heating_area_m2 || 1) * Math.abs(tRxn - tj)) / 1000;
+        const qKw = (hm.uCalcWM2K * Number(hm.vesselAreaM2 || spec?.heating_area_m2 || 1) * Math.abs(tRxn - tj)) / 1000;
         capPts.push(`${sxT(tj).toFixed(1)},${syQ(qKw).toFixed(1)}`);
       }
       const xPinch0 = sxT(tRxn - 5), xPinch1 = sxT(tRxn + 5);

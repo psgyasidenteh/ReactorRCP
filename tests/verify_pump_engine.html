@@ -465,6 +465,37 @@
     const hasRefluxCtrl = wbHost.innerHTML.includes('TCV-203') && wbHost.innerHTML.includes('E-201');
     check('Integrated ISA-5.1 P&IDs render controls for all 4 Fogler modes + graphs', hasBatchCtrl && hasCTime && hasSemiCtrl && hasCstrCtrl && hasXVol && hasRefluxCtrl, `b=${hasBatchCtrl}, cT=${hasCTime}, sb=${hasSemiCtrl}, cs=${hasCstrCtrl}, xV=${hasXVol}, rf=${hasRefluxCtrl}`);
 
+    // --- PHASE 8: Sizing, equilibrium, runaway & jacket-control regressions ---
+    const design = (reactionId, extra = {}) => solveReactionRecipeDesign({ mode: 'curated', reactionId, ...extra }, catalogData.models);
+    const hasWarning = (d, text) => d.warnings.some((w) => w.includes(text));
+
+    const p15 = design('acetic_anhydride_hydrolysis', { pressBarAbs: 1.5 });
+    const p20 = design('acetic_anhydride_hydrolysis', { pressBarAbs: 20 });
+    check('Vessel pressure rating is enforced (1.5 bar ok, 20 bar flagged)', !hasWarning(p15, 'Over design pressure') && hasWarning(p20, 'Over design pressure'), p20.warnings[0]);
+
+    const be1600 = catalogData.models.find((m) => m.model_id === 'OPX_BE_1600');
+    const areaAt = (batchL) => solveReactorHeatAndMixing({ reactorSpec: be1600, stream: p15.thermo.stream, batchL }).vesselAreaM2;
+    check('Usable jacket area follows fill level and equals datasheet area at nominal fill', areaAt(400) < areaAt(1000) && areaAt(1000) < be1600.heating_area_m2 && near(areaAt(1600), be1600.heating_area_m2, 0.01), `400 L=${areaAt(400).toFixed(2)}, 1000 L=${areaAt(1000).toFixed(2)}, 1600 L=${areaAt(1600).toFixed(2)} m2`);
+
+    const short = CURATED_REACTIONS.map((rx) => design(rx.id)).filter((d) => d.mixing.vesselAreaM2 < d.mixing.reqAreaCalcM2);
+    check('Every vessel short of wetted jacket area carries a warning', short.length > 0 && short.every((d) => hasWarning(d, 'Jacket area shortfall')), `short=${short.length}`);
+
+    const nbK = design('nitrobenzene_hydrogenation').kinetics;
+    check('Strongly exergonic hydrogenation is not equilibrium-limited', nbK.xEqT > 0.99 && nbK.thermo.kEqT > 1e10, `Xe=${(nbK.xEqT * 100).toFixed(1)}%, Keq=${nbK.thermo.kEqT.toExponential(1)}`);
+
+    const allModes = CURATED_REACTIONS.flatMap((rx) => ['batch', 'semibatch', 'cstr', 'reflux_batch'].map((foglerConfig) => design(rx.id, { foglerConfig })));
+    const understated = allModes.filter((d) => d.balance.qRxnBatchKj < 0 && d.safety.mtsrC < d.kinetics.peakTempC - 1e-6);
+    check('MTSR is never below the simulated peak temperature (64 cases)', allModes.length === 64 && understated.length === 0, `understated=${understated.length}`);
+    const fastDose = design('acetic_anhydride_hydrolysis', { foglerConfig: 'semibatch', cycleHr: 0.5 }).safety.mtsrC;
+    const slowDose = design('acetic_anhydride_hydrolysis', { foglerConfig: 'semibatch', cycleHr: 8 }).safety.mtsrC;
+    check('Slower semi-batch dosing lowers MTSR', slowDose < fastDose - 5, `0.5 h=${fastDose.toFixed(0)}C, 8 h=${slowDose.toFixed(0)}C`);
+
+    const eo = design('ethylene_oxide_hydration').kinetics;
+    const eoMin = Math.min(...eo.timeSeries.map((p) => p.tempC));
+    check('Semi-batch jacket control holds temperature instead of quenching the reaction', eoMin > 80 && eo.xFinal > 0.95, `Tmin=${eoMin.toFixed(0)}C, X=${(eo.xFinal * 100).toFixed(1)}%`);
+    // Reference peak 141 C from the same model integrated with 3000 fixed sub-steps per interval
+    check('Fast semi-batch exotherm is time-step converged (nitration peak)', near(sk.peakTempC, 141, 0.03), `Tpk=${sk.peakTempC.toFixed(1)}C`);
+
     const failed = results.filter((r) => !r.ok);
     const lines = results.map((r) => `${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`);
     lines.push(`\nSUMMARY: ${results.length - failed.length}/${results.length} PASSED (${failed.length} FAILED)`);

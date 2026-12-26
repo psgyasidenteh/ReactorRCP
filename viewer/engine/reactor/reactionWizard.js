@@ -37,7 +37,6 @@ export const FOGLER_CONFIGURATIONS = {
     shortName: 'Batch',
     ref: 'Fogler Ch. 2 / Ch. 4',
     summary: 'All reactants charged upfront. Peak exotherm occurs early; jacket must absorb full batch duty.',
-    dosingFactor: 1.0,
     condenserShare: 0.0,
     fillTargetPct: 80,
   },
@@ -47,7 +46,6 @@ export const FOGLER_CONFIGURATIONS = {
     shortName: 'Semi-Batch',
     ref: 'Fogler Ch. 6 / Ch. 12',
     summary: 'Controlled reagent dosing attenuates instantaneous heat release and cuts runaway MTSR.',
-    dosingFactor: 0.35,
     condenserShare: 0.0,
     fillTargetPct: 78,
   },
@@ -57,7 +55,6 @@ export const FOGLER_CONFIGURATIONS = {
     shortName: 'CSTR',
     ref: 'Fogler Ch. 2 / Ch. 4',
     summary: 'Steady-state backmixed vessel sized on residence time τ = V / V̇; continuous heat removal.',
-    dosingFactor: 0.65,
     condenserShare: 0.0,
     fillTargetPct: 75,
   },
@@ -67,7 +64,6 @@ export const FOGLER_CONFIGURATIONS = {
     shortName: 'Reflux',
     ref: 'Fogler Ch. 12 + Condenser',
     summary: 'Boiling vessel with overhead condenser sharing ~35% of exotherm duty with the jacket.',
-    dosingFactor: 0.85,
     condenserShare: 0.35,
     fillTargetPct: 72,
   },
@@ -347,6 +343,16 @@ function buildCustomEquation(reactants, products) {
   return `${fmtSide(reactants) || '?'} → ${fmtSide(products) || '?'}`;
 }
 
+const MIN_FILL_PCT = 15;
+
+/**
+ * Upper design pressure (bar gauge) from a datasheet rating such as "-1/+6".
+ */
+export function parseMaxPressureBarG(rating) {
+  const nums = String(rating ?? '').match(/[+-]?\d+(?:\.\d+)?/g);
+  return nums ? Math.max(...nums.map(Number)) : null;
+}
+
 /**
  * Full integrated reaction recipe sizing & safety solver.
  */
@@ -496,20 +502,6 @@ export function solveReactionRecipeDesign(wizardSpec = {}, catalogModels = []) {
 
   const mDotKgS = batchKg / Math.max(900, cycleHr * 3600);
 
-  // Thermal runaway safety (Adiabatic ΔT_ad, MTSR, Stoessel class)
-  const deltaTad = qRxnBatchKj < 0
-    ? Math.abs(qRxnBatchKj) / Math.max(1, batchKg * cpKjKgK)
-    : 0;
-  const effDeltaTad = deltaTad * fogler.dosingFactor;
-  const mtsrC = reactorTempC + effDeltaTad;
-  const tBubC = stream.thermoPackage?.bubblePointK ? stream.thermoPackage.bubblePointK - 273.15 : null;
-  let runawayRisk = 'LOW';
-  if (qRxnBatchKj < 0) {
-    if (effDeltaTad >= 140 || (tBubC !== null && mtsrC > tBubC + 45)) runawayRisk = 'CRITICAL';
-    else if (effDeltaTad >= 80 || (tBubC !== null && mtsrC > tBubC + 15)) runawayRisk = 'HIGH';
-    else if (effDeltaTad >= 35) runawayRisk = 'MODERATE';
-  }
-
   // Evaluate candidate OPX reactors using actual DD 3009 film U_calc
   const reactors = (catalogModels || [])
     .filter((m) => m.equipment_type !== 'centrifugal_pump' && Number(m.nominal_capacity_l) > 0)
@@ -520,13 +512,15 @@ export function solveReactionRecipeDesign(wizardSpec = {}, catalogModels = []) {
   const dTDrive = jacketDutyKw < 0 ? (reactorTempC - jacketTempC) : (jacketTempC - reactorTempC);
   const tempPinch = dTDrive < 5.0;
 
+  const maxPressBarAbs = (m) => (parseMaxPressureBarG(m.design_ratings?.Inside?.pressure_bar) ?? 6) + 1.013;
+
   let optimalModel = null;
   let optimalHm = null;
 
   for (const m of reactors) {
-    const pLimit = Number(m.design_ratings?.Inside?.pressure_bar ?? 6);
-    const pressOk = pressBarAbs <= pLimit + 1.013; // allow gauge/abs tolerance
-    const volOk = m.nominal_capacity_l >= targetNomL;
+    const pressOk = pressBarAbs <= maxPressBarAbs(m);
+    // Below MIN_FILL_PCT the agitator and jacket are largely out of the liquid (same limit as the UI fill check)
+    const volOk = m.nominal_capacity_l >= targetNomL && (batchL / m.nominal_capacity_l) * 100 >= MIN_FILL_PCT;
     const hm = solveReactorHeatAndMixing({
       reactorSpec: m,
       stream,
@@ -538,7 +532,7 @@ export function solveReactionRecipeDesign(wizardSpec = {}, catalogModels = []) {
       reactorPressBarAbs: pressBarAbs,
       stoichThermoOverride: stoichThermo,
     });
-    const areaOk = m.heating_area_m2 >= hm.reqAreaCalcM2 && !tempPinch;
+    const areaOk = hm.vesselAreaM2 >= hm.reqAreaCalcM2 && !tempPinch;
     if (volOk && pressOk && areaOk) {
       optimalModel = m;
       optimalHm = hm;
@@ -576,7 +570,36 @@ export function solveReactionRecipeDesign(wizardSpec = {}, catalogModels = []) {
     mixing: optimalHm,
   });
 
+  // Thermal runaway safety (Stoessel): if cooling fails at time t, everything unreacted in the vessel
+  // can still react adiabatically, so MTSR = max over the cycle of T(t) + accumulation(t) · ΔT_ad.
+  // ΔT_ad is taken at full conversion because a runaway does not stop at the target conversion.
+  const deltaTad = qRxnBatchKj < 0
+    ? Math.abs(qRxnBatchKj) / (convPct / 100) / Math.max(1, batchKg * cpKjKgK)
+    : 0;
+  let mtsrC = reactorTempC;
+  if (deltaTad > 0) {
+    if (kinetics) {
+      for (const p of kinetics.timeSeries) {
+        // Early in a semi-batch the same heat is released into a smaller mass
+        mtsrC = Math.max(mtsrC, p.tempC + p.accum * deltaTad * (batchL / Math.max(1, p.volL)));
+      }
+    } else {
+      mtsrC = reactorTempC + deltaTad;
+    }
+  }
+  const effDeltaTad = mtsrC - reactorTempC;
+  const tBubC = stream.thermoPackage?.bubblePointK ? stream.thermoPackage.bubblePointK - 273.15 : null;
+  let runawayRisk = 'LOW';
+  if (qRxnBatchKj < 0) {
+    if (effDeltaTad >= 140 || (tBubC !== null && mtsrC > tBubC + 45)) runawayRisk = 'CRITICAL';
+    else if (effDeltaTad >= 80 || (tBubC !== null && mtsrC > tBubC + 15)) runawayRisk = 'HIGH';
+    else if (effDeltaTad >= 35) runawayRisk = 'MODERATE';
+  }
+
   const warnings = [];
+  if (optimalModel && pressBarAbs > maxPressBarAbs(optimalModel)) {
+    warnings.push(`Over design pressure: ${pressBarAbs} bar abs exceeds the ${maxPressBarAbs(optimalModel).toFixed(1)} bar abs vessel rating.`);
+  }
   if (kinetics?.exceedsEquilibrium) {
     warnings.push(`Equilibrium limit: target X=${convPct}% exceeds Van 't Hoff Xe(${reactorTempC} °C) = ${(kinetics.xEqT * 100).toFixed(1)}%.`);
   }
@@ -585,13 +608,13 @@ export function solveReactionRecipeDesign(wizardSpec = {}, catalogModels = []) {
     warnings.push(`Thermal pinch (${modeLbl}): T_rxn=${reactorTempC} °C vs T_j=${jacketTempC} °C (driving ΔT=${dTDrive.toFixed(1)} K < 5 K).`);
   }
   if (runawayRisk === 'CRITICAL' || runawayRisk === 'HIGH') {
-    warnings.push(`Runaway alert (${runawayRisk}): MTSR ${mtsrC.toFixed(0)} °C — switch to Semi-Batch or Reflux.`);
+    warnings.push(`Runaway alert (${runawayRisk}): MTSR ${mtsrC.toFixed(0)} °C — ${foglerId === 'semibatch' ? 'dose more slowly, dilute or add cooling area' : 'consider Semi-Batch dosing or dilution'}.`);
   }
   if (optimalHm?.boilingRisk) {
     warnings.push(`Boiling/reflux risk: P_rxn − P_bub = ${optimalHm.boilingMarginBar.toFixed(2)} bar.`);
   }
-  if (optimalHm && optimalModel && optimalHm.reqAreaCalcM2 > optimalModel.heating_area_m2) {
-    warnings.push(`Jacket area shortfall: requires ${optimalHm.reqAreaCalcM2.toFixed(2)} m² vs ${optimalModel.heating_area_m2} m².`);
+  if (optimalHm && optimalModel && optimalHm.reqAreaCalcM2 > optimalHm.vesselAreaM2) {
+    warnings.push(`Jacket area shortfall: requires ${optimalHm.reqAreaCalcM2.toFixed(2)} m² vs ${optimalHm.vesselAreaM2.toFixed(2)} m² wetted at this fill — lengthen the cycle, split the batch or use a colder/hotter jacket.`);
   }
   if (fillPct > 88) {
     warnings.push(`High liquid fill (${fillPct.toFixed(0)}% of nominal) — low vapor disengagement headspace.`);

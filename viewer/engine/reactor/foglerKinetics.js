@@ -123,7 +123,8 @@ function computeRxnThermoAtT({ species, stoichThermo, tempK, pressPa, stream, re
   if (cpValid < species.length) dCp = 0;
 
   const dHT = dH298 + dCp * (tempK - 298.15); // Kirchhoff [J/mol]
-  const lnK298 = clamp(-dG298 / (R_GAS * 298.15), -40, 40);
+  // Bound K only after the temperature correction: strongly exergonic reactions have ln K(298) >> 40
+  const lnK298 = -dG298 / (R_GAS * 298.15);
   const lnKT = clamp(lnK298 - (dH298 / R_GAS) * (1 / Math.max(100, tempK) - 1 / 298.15), -40, 40);
   const kEqT = Math.exp(lnKT);
   const kGamma = extractActivityRatio(stream, species);
@@ -136,7 +137,7 @@ function computeRxnThermoAtT({ species, stoichThermo, tempK, pressPa, stream, re
     deltaG298KjMol: dG298 / 1000,
     deltaCpJKmol: dCp,
     deltaHTKjMol: dHT / 1000,
-    kEq298: Math.exp(lnK298),
+    kEq298: Math.exp(clamp(lnK298, -40, 40)),
     kEqT,
     kGamma,
     kCT,
@@ -297,6 +298,37 @@ function buildSpeciesMap(concArr, species) {
   return out;
 }
 
+const JACKET_CONTROL_BAND_K = 3;
+
+/**
+ * Jacket temperature delivered by a proportional reactor-temperature controller. The jacket is
+ * tempered between the setpoint (no demand) and the utility temperature (full demand), so cooling
+ * eases off once the batch reaches setpoint and heating eases off once it is hot.
+ */
+export function controlledJacketTempC(tempC, setpointC, utilityC) {
+  const dir = utilityC <= setpointC ? 1 : -1;
+  const demand = clamp((dir * (tempC - setpointC)) / JACKET_CONTROL_BAND_K, 0, 1);
+  return setpointC + demand * (utilityC - setpointC);
+}
+
+const MAX_STEP_DT_K = 0.5;   // temperature change allowed per integration step
+const MAX_STEP_DX = 0.005;   // conversion change allowed per integration step
+const MIN_STEP_FRACTION = 1 / 1000; // of an output interval, bounds the work per interval
+
+/**
+ * Adaptive step (s): resolves the jacket control loop, and keeps temperature and conversion changes
+ * small through an exotherm. Fixed steps overshoot a fast exotherm by well over 100 K.
+ */
+function adaptiveStepS({ remainingS, intervalS, uaWK, heatCapJK, setpointC, utilityC, dTdt, dXdt }) {
+  const loopRate = (uaWK / heatCapJK) * (1 + Math.abs(setpointC - utilityC) / JACKET_CONTROL_BAND_K);
+  const h = Math.min(
+    0.3 / Math.max(1e-12, loopRate),
+    MAX_STEP_DT_K / Math.max(1e-12, Math.abs(dTdt)),
+    MAX_STEP_DX / Math.max(1e-12, Math.abs(dXdt)),
+  );
+  return Math.min(remainingS, Math.max(h, intervalS * MIN_STEP_FRACTION));
+}
+
 /**
  * Main Fogler first-principles reactor solver.
  */
@@ -437,7 +469,10 @@ export function solveFoglerReactorKinetics({
   };
 
   // Thermal parameters for coupled energy balance
-  const uaWK = Math.max(50, (mixing?.uCalcWM2K || 350) * (optimalModel?.heating_area_m2 || 2.5));
+  const uWM2K = mixing?.uCalcWM2K || 350;
+  const uaRatedWK = Math.max(50, uWM2K * (optimalModel?.heating_area_m2 || 2.5));
+  const uaWK = Math.max(50, uWM2K * (mixing?.vesselAreaM2 || optimalModel?.heating_area_m2 || 2.5));
+  const jacketAt = (tC) => controlledJacketTempC(tC, reactorTempC, jacketTempC);
   const cpMixJKgK = Math.max(600, stream?.specificHeatJKgK || 2000);
   const heatCapJK = Math.max(5000, batchKg * cpMixJKgK);
   const dHJMol = thermoAtT.deltaHTKjMol * 1000;
@@ -481,7 +516,7 @@ export function solveFoglerReactorKinetics({
       const concDyn = concFromConversion(species, cA0, xDyn);
       const rateDyn = kDyn * evalRateFactorFromConc(concDyn, species, idxA, idxB, thermoAtT.kCT, thermoAtT.isReversible, kin.orderA, kin.orderB, cA0);
       const qRxnKw = (rateDyn * batchL * (-dHJMol)) / 1000; // +ve = exothermic heat release
-      const qJktKw = (uaWK * (tDynC - jacketTempC)) / 1000;  // +ve = removed by jacket
+      const qJktKw = (uaWK * (tDynC - jacketAt(tDynC))) / 1000;  // +ve = removed by jacket
       const qCondKw = (isReflux && tBubC !== null && tDynC >= tBubC - 0.1) ? Math.max(0, qRxnKw - qJktKw) : 0;
 
       if (tDynC > peakTempC) peakTempC = tDynC;
@@ -492,6 +527,7 @@ export function solveFoglerReactorKinetics({
         tHr,
         X: xIso,
         Xdyn: xDyn,
+        accum: 1 - xDyn,
         tempC: tDynC,
         volL: batchL,
         rateMolLS: rateIso,
@@ -514,20 +550,29 @@ export function solveFoglerReactorKinetics({
         const dDyn = (x, tC) => {
           const kk = clamp(kRef * Math.exp(-(eaJMol / R_GAS) * (1 / Math.max(150, tC + 273.15) - 1 / tRefK)), 1e-12, 1e5);
           const th = computeRxnThermoAtT({ species, stoichThermo, tempK: tC + 273.15, pressPa, stream, reversibleFlag: kin.reversible });
-          const r = kk * evalRateFactorFromX(x, { ...ctx, xEq: xEqT }, th.kCT);
+          // No further reaction, and so no further heat, once conversion reaches its limit
+          const r = x >= Math.min(xEqT, xLimit) ? 0 : kk * evalRateFactorFromX(x, ctx, th.kCT);
           const dx = r / cA0;
           const qR = r * batchL * (-th.deltaHTKjMol * 1000); // W released if exothermic
-          const qRem = uaWK * (tC - jacketTempC);
+          const qRem = uaWK * (tC - jacketAt(tC));
           let dT = (qR - qRem) / heatCapJK;
           if (isReflux && tBubC !== null && tC >= tBubC && dT > 0) dT = 0;
           return [dx, dT];
         };
-        const [ax1, at1] = dDyn(xDyn, tDynC);
-        const [ax2, at2] = dDyn(clamp(xDyn + 0.5 * dt * ax1, 0, xLimit), clamp(tDynC + 0.5 * dt * at1, jacketTempC - 30, reactorTempC + 260));
-        const [ax3, at3] = dDyn(clamp(xDyn + 0.5 * dt * ax2, 0, xLimit), clamp(tDynC + 0.5 * dt * at2, jacketTempC - 30, reactorTempC + 260));
-        const [ax4, at4] = dDyn(clamp(xDyn + dt * ax3, 0, xLimit), clamp(tDynC + dt * at3, jacketTempC - 30, reactorTempC + 260));
-        xDyn = clamp(xDyn + (dt / 6) * (ax1 + 2 * ax2 + 2 * ax3 + ax4), 0, Math.min(xEqT, xLimit));
-        tDynC = clamp(tDynC + (dt / 6) * (at1 + 2 * at2 + 2 * at3 + at4), Math.min(jacketTempC, feedTempC) - 15, isReflux && tBubC !== null ? tBubC : reactorTempC + 260);
+        let left = dt;
+        while (left > 1e-9 * dt) {
+          const [ax1, at1] = dDyn(xDyn, tDynC);
+          const h = adaptiveStepS({
+            remainingS: left, intervalS: dt, uaWK, heatCapJK,
+            setpointC: reactorTempC, utilityC: jacketTempC, dTdt: at1, dXdt: ax1,
+          });
+          left -= h;
+          const [ax2, at2] = dDyn(clamp(xDyn + 0.5 * h * ax1, 0, xLimit), clamp(tDynC + 0.5 * h * at1, jacketTempC - 30, reactorTempC + 260));
+          const [ax3, at3] = dDyn(clamp(xDyn + 0.5 * h * ax2, 0, xLimit), clamp(tDynC + 0.5 * h * at2, jacketTempC - 30, reactorTempC + 260));
+          const [ax4, at4] = dDyn(clamp(xDyn + h * ax3, 0, xLimit), clamp(tDynC + h * at3, jacketTempC - 30, reactorTempC + 260));
+          xDyn = clamp(xDyn + (h / 6) * (ax1 + 2 * ax2 + 2 * ax3 + ax4), 0, Math.min(xEqT, xLimit));
+          tDynC = clamp(tDynC + (h / 6) * (at1 + 2 * at2 + 2 * at3 + at4), Math.min(jacketTempC, feedTempC) - 15, isReflux && tBubC !== null ? tBubC : reactorTempC + 260);
+        }
       }
     }
     xFinal = timeSeries[timeSeries.length - 1].X;
@@ -544,6 +589,18 @@ export function solveFoglerReactorKinetics({
     const nDoseRate = species.map((s) => (s.role === 'B' && !s.isGas ? (s.c0 * batchL) / tDoseS : 0));
     const totalNA0 = Math.max(1e-6, species[idxA].c0 * batchL);
 
+    // Fraction of the full charge that could still react if dosing stopped now (Stoessel accumulation):
+    // limited by whichever of A and the co-reactants present in the vessel runs out first.
+    const accumulation = (moles) => {
+      let avail = moles[idxA];
+      for (const s of species) {
+        if (s.nu >= 0 || s.idx === idxA) continue;
+        const held = s.isGas ? s.c0 * batchL : moles[s.idx];
+        avail = Math.min(avail, held / Math.abs(s.nu));
+      }
+      return clamp(avail / totalNA0, 0, 1);
+    };
+
     let N = nInit.slice();
     let V = v0L;
     let tDynC = reactorTempC;
@@ -555,8 +612,8 @@ export function solveFoglerReactorKinetics({
       const X = clamp((totalNA0 - N[idxA]) / totalNA0, 0, Math.min(xEqT, xLimit));
       const rate = kT * evalRateFactorFromConc(conc, species, idxA, idxB, thermoAtT.kCT, thermoAtT.isReversible, kin.orderA, kin.orderB, cA0);
       const qRxnKw = (rate * V * (-dHJMol)) / 1000;
-      const uaNow = uaWK * Math.pow(clamp(V / vNomL, 0.2, 1.2), 0.8);
-      const qJktKw = (uaNow * (tDynC - jacketTempC)) / 1000;
+      const uaNow = uaRatedWK * Math.pow(clamp(V / vNomL, 0.2, 1.2), 0.8);
+      const qJktKw = (uaNow * (tDynC - jacketAt(tDynC))) / 1000;
 
       if (tDynC > peakTempC) peakTempC = tDynC;
       if (Math.abs(qRxnKw) > Math.abs(peakQRxnKw)) peakQRxnKw = qRxnKw;
@@ -565,6 +622,7 @@ export function solveFoglerReactorKinetics({
         tHr,
         X,
         Xdyn: X,
+        accum: accumulation(N),
         tempC: tDynC,
         volL: V,
         rateMolLS: rate,
@@ -575,26 +633,35 @@ export function solveFoglerReactorKinetics({
       });
 
       if (i < nPts - 1) {
-        const subSteps = 6;
-        const h = dt / subSteps;
-        for (let s = 0; s < subSteps; s++) {
-          const ts = tS + s * h;
+        let left = dt;
+        while (left > 1e-9 * dt) {
+          const ts = tS + (dt - left);
           const dosing = ts < tDoseS ? 1 : 0;
           const dV = dosing * vDotLS;
           const cNow = N.map((nm, idx) => (species[idx].isGas ? species[idx].c0 : Math.max(0, nm / Math.max(1, V))));
           const kk = clamp(kRef * Math.exp(-(eaJMol / R_GAS) * (1 / Math.max(150, tDynC + 273.15) - 1 / tRefK)), 1e-12, 1e5);
-          const r = kk * evalRateFactorFromConc(cNow, species, idxA, idxB, thermoAtT.kCT, thermoAtT.isReversible, kin.orderA, kin.orderB, cA0);
+          let r = kk * evalRateFactorFromConc(cNow, species, idxA, idxB, thermoAtT.kCT, thermoAtT.isReversible, kin.orderA, kin.orderB, cA0);
+          const uaSub = uaRatedWK * Math.pow(clamp(V / vNomL, 0.2, 1.2), 0.8);
+          const heatCapNow = Math.max(10, (V / 1000) * rhoKgM3) * cpMixJKgK;
+          const mFeedKgS = (dV / 1000) * rhoKgM3;
+          const qRem = uaSub * (tDynC - jacketAt(tDynC));
+          const qFeed = mFeedKgS * cpMixJKgK * (tDynC - feedTempC);
+          const dTdt = (rate) => (rate * V * (-dHJMol) - qRem - qFeed) / heatCapNow;
+          const h = adaptiveStepS({
+            remainingS: left, intervalS: dt, uaWK: uaSub, heatCapJK: heatCapNow,
+            setpointC: reactorTempC, utilityC: jacketTempC, dTdt: dTdt(r), dXdt: (r * V) / totalNA0,
+          });
+          left -= h;
+          // A step cannot consume (or release heat from) more reactant than is present plus dosed
+          for (const sp of species) {
+            if (sp.nu >= 0 || sp.isGas) continue;
+            r = Math.min(r, (N[sp.idx] / h + dosing * nDoseRate[sp.idx]) / (Math.abs(sp.nu) * V));
+          }
           for (let idx = 0; idx < species.length; idx++) {
             if (species[idx].isGas) continue;
             N[idx] = Math.max(0, N[idx] + h * (dosing * nDoseRate[idx] + species[idx].nu * r * V));
           }
-          const uaSub = uaWK * Math.pow(clamp(V / vNomL, 0.2, 1.2), 0.8);
-          const mNowKg = Math.max(10, (V / 1000) * rhoKgM3);
-          const mFeedKgS = (dV / 1000) * rhoKgM3;
-          const qR = r * V * (-dHJMol);
-          const qRem = uaSub * (tDynC - jacketTempC);
-          const qFeed = mFeedKgS * cpMixJKgK * (tDynC - feedTempC);
-          tDynC = clamp(tDynC + h * (qR - qRem - qFeed) / (mNowKg * cpMixJKgK), Math.min(jacketTempC, feedTempC) - 15, reactorTempC + 260);
+          tDynC = clamp(tDynC + h * dTdt(r), Math.min(jacketTempC, feedTempC) - 15, reactorTempC + 260);
           V = Math.min(batchL, V + h * dV);
         }
       }
@@ -619,7 +686,7 @@ export function solveFoglerReactorKinetics({
       const X = clamp((cA0 - C[idxA]) / cA0, 0, Math.min(xEqT, xLimit));
       const rate = kT * evalRateFactorFromConc(C, species, idxA, idxB, thermoAtT.kCT, thermoAtT.isReversible, kin.orderA, kin.orderB, cA0);
       const qRxnKw = (rate * batchL * (-dHJMol)) / 1000;
-      const qJktKw = (uaWK * (tDynC - jacketTempC)) / 1000;
+      const qJktKw = (uaWK * (tDynC - jacketAt(tDynC))) / 1000;
 
       if (tDynC > peakTempC) peakTempC = tDynC;
       if (Math.abs(qRxnKw) > Math.abs(peakQRxnKw)) peakQRxnKw = qRxnKw;
@@ -628,6 +695,7 @@ export function solveFoglerReactorKinetics({
         tHr,
         X,
         Xdyn: X,
+        accum: 1 - X,
         tempC: tDynC,
         volL: batchL,
         rateMolLS: rate,
@@ -638,21 +706,24 @@ export function solveFoglerReactorKinetics({
       });
 
       if (i < nPts - 1) {
-        const subSteps = 6;
-        const h = dt / subSteps;
-        for (let s = 0; s < subSteps; s++) {
+        let left = dt;
+        while (left > 1e-9 * dt) {
           const r = kT * evalRateFactorFromConc(C, species, idxA, idxB, thermoAtT.kCT, thermoAtT.isReversible, kin.orderA, kin.orderB, cA0);
-          const nextC = C.slice();
-          for (let idx = 0; idx < species.length; idx++) {
-            if (species[idx].isGas) continue;
-            const cIn = species[idx].nu > 0 ? 0 : species[idx].c0;
-            nextC[idx] = Math.max(0, C[idx] + h * ((cIn - C[idx]) / tauS + species[idx].nu * r));
-          }
-          C = nextC;
           const qR = r * batchL * (-dHJMol);
-          const qRem = uaWK * (tDynC - jacketTempC);
+          const qRem = uaWK * (tDynC - jacketAt(tDynC));
           const qFlow = ((v0LS / 1000) * rhoKgM3) * cpMixJKgK * (tDynC - feedTempC);
-          tDynC = clamp(tDynC + h * (qR - qRem - qFlow) / heatCapJK, Math.min(jacketTempC, feedTempC) - 15, reactorTempC + 260);
+          const dTdt = (qR - qRem - qFlow) / heatCapJK;
+          const h = adaptiveStepS({
+            remainingS: left, intervalS: dt, uaWK, heatCapJK,
+            setpointC: reactorTempC, utilityC: jacketTempC, dTdt, dXdt: r / cA0,
+          });
+          left -= h;
+          C = C.map((c, idx) => {
+            if (species[idx].isGas) return c;
+            const cIn = species[idx].nu > 0 ? 0 : species[idx].c0;
+            return Math.max(0, c + h * ((cIn - c) / tauS + species[idx].nu * r));
+          });
+          tDynC = clamp(tDynC + h * dTdt, Math.min(jacketTempC, feedTempC) - 15, reactorTempC + 260);
         }
       }
     }

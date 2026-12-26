@@ -165,6 +165,30 @@ export function computeVesselCavityProfile(spec) {
 }
 
 /**
+ * Jacket area actually in contact with the liquid (m²): the datasheet heating area scaled by the
+ * wetted wall area at the current fill relative to the wetted wall area at nominal fill.
+ */
+export function computeWettedJacketAreaM2(spec, fillVolumeL) {
+  const ratedM2 = Number(spec?.heating_area_m2 || 1.0);
+  const profile = computeVesselCavityProfile(spec);
+  const wallArea = (zTopMm) => {
+    const steps = 120;
+    const h = (zTopMm - profile.zBotInMm) / steps;
+    if (h <= 0) return 0;
+    let area = 0;
+    let r0 = 0;
+    for (let i = 1; i <= steps; i++) {
+      const r1 = profile.radiusAtZMm(profile.zBotInMm + i * h);
+      area += Math.PI * (r0 + r1) * Math.hypot(h, r1 - r0);
+      r0 = r1;
+    }
+    return area;
+  };
+  const wetted = wallArea(profile.heightForVolumeL(fillVolumeL));
+  return ratedM2 * Math.min(1, wetted / Math.max(1e-9, wallArea(profile.zNominalMm)));
+}
+
+/**
  * Builds a contoured 3D liquid volume strictly matching the vessel's inner dish & cylinder wall.
  * CAD Z-up mm -> Three.js Y-up meters (`y = z_mm * 0.001`).
  */

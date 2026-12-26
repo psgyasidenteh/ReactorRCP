@@ -4952,7 +4952,8 @@
       const dT = design.balance.dTDrive;
       const tempCross = design.balance.tempPinch;
       const reqAreaM2 = hm.reqAreaCalcM2;
-      const areaOk = activeSpec.heating_area_m2 >= reqAreaM2 && !tempCross;
+      const usableAreaM2 = hm.vesselAreaM2; // wetted at the current fill
+      const areaOk = usableAreaM2 >= reqAreaM2 && !tempCross;
       const curFillPct = (dwsim.batchL / Math.max(1, activeSpec.nominal_capacity_l)) * 100;
       const volOk = curFillPct <= 85.0 && curFillPct >= 15.0;
       const overallOk = areaOk && volOk && design.safety.runawayRisk !== 'CRITICAL';
@@ -4980,7 +4981,7 @@
         <div class="dwsim-kpi ${areaOk ? 'ok' : 'warn'}">
           <span class="dk-l">Jacket Area Req.</span>
           <span class="dk-v">${reqAreaM2.toFixed(2)} m²</span>
-          <span class="dk-sub">Unit has ${activeSpec.heating_area_m2} m² (${areaOk ? 'PASS' : 'EXCEEDS'})</span>
+          <span class="dk-sub">Unit has ${usableAreaM2.toFixed(2)} m² (${areaOk ? 'PASS' : 'EXCEEDS'})</span>
         </div>
         <div class="dwsim-kpi ${volOk ? 'ok' : (curFillPct > 85 ? 'danger' : 'warn')}">
           <span class="dk-l">True Unit Fill</span>
@@ -5016,7 +5017,7 @@
         ['Operating Conditions', `T = ${design.inputs.reactorTempC} °C · P = ${design.inputs.pressBarAbs} bar abs · Lim: ${design.stoich.limitingReactant}`],
         ['Batch Mass / Equiv. Rate', `${design.balance.batchKg.toFixed(0)} kg (ρ=${mixStream.densityKgM3.toFixed(0)} kg/m³) · ${design.balance.mDotKgS.toFixed(3)} kg/s`],
         ['Jacket / Condenser Duty', `${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(2)} kW @ Tj=${dwsim.tjC} °C${Math.abs(design.balance.condenserDutyKw) > 0.1 ? ` · Reflux ${design.balance.condenserDutyKw.toFixed(1)} kW` : ''}`],
-        ['Required vs Vessel Area', `${reqAreaM2.toFixed(2)} m² vs ${activeSpec.heating_area_m2} m² (${areaOk ? 'PASS' : 'UNDERSIZED'})`],
+        ['Required vs Vessel Area', `${reqAreaM2.toFixed(2)} m² vs ${usableAreaM2.toFixed(2)} m² (${areaOk ? 'PASS' : 'UNDERSIZED'})`],
         ['Auto-Sized Optimal Vessel', optimal ? `${optimal.display_name} (${optimal.nominal_capacity_l.toLocaleString()} L)` : '—'],
         ['Runaway Safety (Stoessel)', `ΔT_ad = ${design.safety.deltaTadEffectiveC.toFixed(1)} K · MTSR = ${design.safety.mtsrC.toFixed(0)} °C · ${design.safety.runawayRisk}`],
         ...(legacyRec && legacyRec.recipe_id === design.recipe.id && legacyRec.dwsim_solution ? [['DWSIM Ref. Product', Object.entries(legacyRec.dwsim_solution.liquid_product_mass_frac || {}).filter(([, v]) => v >= 0.01).map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join(' · ')]] : []),
@@ -5055,14 +5056,14 @@
         <span class="ht-sep">·</span>
         <span>${design.thermo.packageShort} · Q ${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(1)} kW</span>
         <span class="ht-sep">·</span>
-        <span>Fill ${curFillPct.toFixed(0)}% · Area ${reqAreaM2.toFixed(2)}/${activeSpec.heating_area_m2} m²</span>
+        <span>Fill ${curFillPct.toFixed(0)}% · Area ${reqAreaM2.toFixed(2)}/${usableAreaM2.toFixed(2)} m²</span>
         <span class="ht-sep">·</span>
         <span class="${overallOk ? 'ht-ok' : 'ht-alert'}">${overallOk ? '✓ SIZED OK' : `→ ${optimal ? optimal.display_name.replace(' OptiMix', '') : 'CHECK'}`}</span>
       `;
 
       for (const p of pins) {
         if (p.tag === 'JACKET' || p.tag === 'HALF-COIL') {
-          p.specText = `Duty: ${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(1)} kW @ Tj=${dwsim.tjC} °C · U_calc=${Math.round(hm.uCalcWM2K)} · Req ${reqAreaM2.toFixed(2)} m² vs ${activeSpec.heating_area_m2} m² (${areaOk ? 'PASS' : 'EXCEEDS'})`;
+          p.specText = `Duty: ${dutyKw >= 0 ? '+' : ''}${dutyKw.toFixed(1)} kW @ Tj=${dwsim.tjC} °C · U_calc=${Math.round(hm.uCalcWM2K)} · Req ${reqAreaM2.toFixed(2)} m² vs ${usableAreaM2.toFixed(2)} m² (${areaOk ? 'PASS' : 'EXCEEDS'})`;
         } else if (p.tag.startsWith('TP')) {
           p.specText = `${design.recipe.name} · T=${design.inputs.reactorTempC} °C · P=${design.inputs.pressBarAbs} bar · Fill ${curFillPct.toFixed(0)}% (${dwsim.batchL.toLocaleString()} L)`;
         }
